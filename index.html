@@ -5118,6 +5118,39 @@
       let activeProjectId = '';
       let activeDocId = '';
 
+      const autoRetryAttempted = new Set();
+      const activeVerifyInFlight = new Set();
+      let autoVerifyLoopActive = false;
+
+      async function autoVerifyPendingProjects() {
+        if (autoVerifyLoopActive || !window.DocCheckAI || typeof window.DocCheckAI.verifyProject !== 'function') return;
+        const pending = Object.values(DEMO_PROJECTS).filter((p) => (
+          p && Array.isArray(p.docs) && p.docs.length > 0 && !p.aiVerified && !p.overrideApproved
+          && !autoRetryAttempted.has(p.id) && !activeVerifyInFlight.has(p.id)
+        ));
+        if (!pending.length) return;
+        autoVerifyLoopActive = true;
+        try {
+          for (const p of pending) {
+            autoRetryAttempted.add(p.id);
+            activeVerifyInFlight.add(p.id);
+            try {
+              const out = await window.DocCheckAI.verifyProject(p.id);
+              const st = (out && out.result && out.result.project_status) || 'COMPLETE';
+              const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
+              showToast(`${p.id} verified automatically: ${st}${mLabel}`);
+            } catch (err) {
+              console.warn(`Auto-verify failed for ${p.id}:`, err && err.message ? err.message : err);
+            } finally {
+              activeVerifyInFlight.delete(p.id);
+            }
+          }
+          await syncFromSupabase(false);
+        } finally {
+          autoVerifyLoopActive = false;
+        }
+      }
+
       async function syncFromSupabase(showFailToast) {
         if (!window.DocCheckDB || !window.DocCheckDB.isReady()) return false;
         try {
@@ -5139,6 +5172,7 @@
           renderDashboard();
           loadProject(activeProjectId);
           loadDoc(activeDocId);
+          autoVerifyPendingProjects();
           return true;
         } catch (err) {
           console.warn('Supabase sync failed:', err && err.message ? err.message : err);
@@ -6628,27 +6662,32 @@
             document.getElementById('upload-project-form').reset();
 
             if (window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function') {
+              const pCode = res.projectRow.project_code;
+              activeVerifyInFlight.add(pCode);
+              autoRetryAttempted.add(pCode);
               bar.value = 70;
               badge.className = 'status-badge status-badge--info';
               badge.textContent = 'AI Running...';
-              status.textContent = `${res.projectRow.project_code} uploaded — AI is extracting ZIPs & verifying rules...`;
+              status.textContent = `${pCode} uploaded — AI is extracting ZIPs & verifying rules...`;
               try {
-                const aiOut = await window.DocCheckAI.verifyProject(res.projectRow.project_code);
+                const aiOut = await window.DocCheckAI.verifyProject(pCode);
                 const finalSt = (aiOut && aiOut.result && aiOut.result.project_status) || 'COMPLETE';
                 const modelNote = aiOut && aiOut.modelUsed ? ` · Model: ${aiOut.modelUsed}` : '';
                 bar.value = 100;
                 badge.className = `status-badge ${finalSt === 'PASSED' ? 'status-badge--passed' : (finalSt === 'FAILED' ? 'status-badge--failed' : 'status-badge--review')}`;
                 badge.textContent = finalSt;
-                status.textContent = `${res.projectRow.project_code} AI verification complete: ${finalSt}${modelNote}.`;
+                status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
                 await syncFromSupabase(false);
-                showToast(`${res.projectRow.project_code}: ${finalSt}${modelNote}`);
+                showToast(`${pCode}: ${finalSt}${modelNote}`);
               } catch (aiErr) {
                 bar.value = 100;
                 badge.className = 'status-badge status-badge--review';
-                badge.textContent = 'Pending AI';
-                status.textContent = `Saved ${res.projectRow.project_code} to Supabase. AI step note: ${aiErr.message}`;
+                badge.textContent = 'Needs Retry';
+                status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — open project & click Recheck with AI.`;
                 await syncFromSupabase(false);
-                showToast(`New project ${res.projectRow.project_code} saved — waiting for AI.`);
+                showToast(`${pCode} saved — AI note: ${aiErr.message}`);
+              } finally {
+                activeVerifyInFlight.delete(pCode);
               }
             } else {
               bar.value = 100;
