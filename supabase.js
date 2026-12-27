@@ -434,11 +434,17 @@
       uploadedDocs.push(docRow);
     }
 
+    const sourceNames = list
+      .slice(0, 8)
+      .map((f) => ((f && f.webkitRelativePath) ? f.webkitRelativePath : (f && f.name) || '').trim())
+      .filter(Boolean);
+    const sourceSuffix = sourceNames.length ? ` (${sourceNames.join(', ')})` : '';
+
     const { error: notifErr } = await sb.from('notifications').insert({
       project_id: projectRow.id,
       severity: 'review',
       title: 'New Project Order Received',
-      message: `${name} (${projectCode}) submitted by ${clientName} with ${uploadedDocs.length} file(s).`,
+      message: `${name} (${projectCode}) submitted by ${clientName} with ${uploadedDocs.length} file(s)${sourceSuffix}.`,
       is_read: false
     });
     if (notifErr) throw notifErr;

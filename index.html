@@ -1205,14 +1205,14 @@
       position: relative;
       display: flex;
       align-items: center;
-      flex: 1 1 210px;
+      flex: 1 1 240px;
       min-width: 0;
       max-width: 100%;
     }
 
     .search-field__icon {
       position: absolute;
-      left: 12px;
+      left: 11px;
       color: var(--text-light);
       pointer-events: none;
     }
@@ -1232,7 +1232,100 @@
 
     .search-field__input {
       height: 38px;
-      padding: 0 12px 0 36px;
+      padding: 0 98px 0 34px;
+    }
+
+    .search-field__input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-field__clear {
+      position: absolute;
+      right: 68px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg-offwhite);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .search-field__clear[hidden] {
+      display: none !important;
+    }
+
+    .search-field__clear:hover {
+      background: var(--border-light);
+      color: var(--text-navy);
+    }
+
+    .search-field__submit {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      bottom: 4px;
+      padding: 0 10px;
+      border: none;
+      border-radius: calc(var(--radius-sm) - 3px);
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 140ms ease;
+    }
+
+    .search-field__submit:hover {
+      background: #1D4ED8;
+    }
+
+    .project-card__match {
+      margin-top: 4px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--blue-primary);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-card__match[hidden] {
+      display: none !important;
+    }
+
+    .search-empty-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 22px 14px;
+      border: 1px dashed var(--border-light);
+      border-radius: 12px;
+      background: var(--bg-offwhite);
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-empty-box[hidden] {
+      display: none !important;
     }
 
     .text-input,
@@ -4587,11 +4680,13 @@
           <p class="view-subtitle">Active project submissions, AI verification status, and flagged alerts.</p>
         </div>
         <div class="view-actions">
-          <div class="search-field">
-            <label for="global-search-input" class="sr-only">Search projects or documents</label>
+          <div class="search-field" data-search-wrap="global">
+            <label for="global-search-input" class="sr-only">Search project, file, folder, or ZIP</label>
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="global-search-input" class="search-field__input"
-              placeholder="Search project or file...">
+              placeholder="Search project, file, folder, or .zip...">
+            <button type="button" id="global-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+            <button type="button" id="global-search-submit" class="search-field__submit" aria-label="Search">Search</button>
           </div>
           <button type="button" id="overview-ai-rules-btn" class="btn btn--secondary btn--sm"
             data-view-target="settings-rules">
@@ -4701,15 +4796,25 @@
             <h2 id="recent-projects-title" class="card-title">Incoming Projects</h2>
             <p class="card-subtitle">All 4 mandatory docs required — missing even 1 marks FAILED and alerts admin.</p>
           </div>
-          <div class="filter-pills" id="overview-status-pills">
-            <button type="button" class="filter-pill is-active" data-ov-status="all">All</button>
-            <button type="button" class="filter-pill" data-ov-status="passed">Passed</button>
-            <button type="button" class="filter-pill" data-ov-status="failed">Failed</button>
-            <button type="button" class="filter-pill" data-ov-status="needs-review">Review</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end;">
+            <div class="filter-pills" id="overview-status-pills">
+              <button type="button" class="filter-pill is-active" data-ov-status="all">All</button>
+              <button type="button" class="filter-pill" data-ov-status="passed">Passed</button>
+              <button type="button" class="filter-pill" data-ov-status="failed">Failed</button>
+            </div>
+            <div class="search-field" style="max-width:340px;">
+              <label for="overview-projects-search" class="sr-only">Search project, file, folder, or ZIP</label>
+              <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
+              <input type="search" id="overview-projects-search" class="search-field__input"
+                placeholder="Search project, file, folder, or .zip...">
+              <button type="button" id="overview-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+              <button type="button" id="overview-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+            </div>
           </div>
         </div>
 
         <div id="recent-projects-tbody" class="projects-grid"></div>
+        <div id="overview-search-empty" class="search-empty-box" hidden></div>
         <div id="overview-more-wrap" class="list-show-more-wrap" hidden></div>
       </section>
     </section>
@@ -4735,13 +4840,14 @@
             <button type="button" class="filter-pill is-active" data-status-filter="all">All</button>
             <button type="button" class="filter-pill" data-status-filter="passed">PASSED</button>
             <button type="button" class="filter-pill" data-status-filter="failed">FAILED (Admin Review)</button>
-            <button type="button" class="filter-pill" data-status-filter="needs-review">NEEDS REVIEW</button>
           </div>
           <div class="search-field">
-            <label for="projects-search-input" class="sr-only">Search projects</label>
+            <label for="projects-search-input" class="sr-only">Search project, file, folder, or ZIP</label>
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="projects-search-input" class="search-field__input"
-              placeholder="Search name or submitter...">
+              placeholder="Search project, file, folder, or .zip...">
+            <button type="button" id="projects-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+            <button type="button" id="projects-search-submit" class="search-field__submit" aria-label="Search">Search</button>
           </div>
         </div>
 
@@ -4757,6 +4863,7 @@
         </div>
 
         <div id="projects-grid" class="projects-grid"></div>
+        <div id="projects-search-empty" class="search-empty-box" hidden></div>
         <div id="projects-more-wrap" class="list-show-more-wrap" hidden></div>
       </div>
     </section>
@@ -4778,9 +4885,11 @@
       <div class="card">
         <div class="filter-bar">
           <div class="search-field">
-            <label for="attention-search-input" class="sr-only">Search alerts</label>
+            <label for="attention-search-input" class="sr-only">Search alerts, files, folders, or ZIPs</label>
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
-            <input type="search" id="attention-search-input" class="search-field__input" placeholder="Search issues...">
+            <input type="search" id="attention-search-input" class="search-field__input" placeholder="Search issue, project, file, folder, or .zip...">
+            <button type="button" id="attention-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+            <button type="button" id="attention-search-submit" class="search-field__submit" aria-label="Search">Search</button>
           </div>
           <select id="attention-severity-filter" class="select-input select-input--sm" aria-label="Filter by status">
             <option value="all">All Issues</option>
@@ -4823,13 +4932,14 @@
             <button type="button" class="filter-pill is-active" data-doc-filter="all">All</button>
             <button type="button" class="filter-pill" data-doc-filter="failed">Failed Only</button>
             <button type="button" class="filter-pill" data-doc-filter="passed">Passed</button>
-            <button type="button" class="filter-pill" data-doc-filter="needs-review">Needs Review</button>
           </div>
           <div class="search-field">
-            <label for="documents-search-input" class="sr-only">Search documents</label>
+            <label for="documents-search-input" class="sr-only">Search file, folder, ZIP, or project</label>
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="documents-search-input" class="search-field__input"
-              placeholder="Search file or type...">
+              placeholder="Search file, folder, .zip, or project...">
+            <button type="button" id="documents-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
+            <button type="button" id="documents-search-submit" class="search-field__submit" aria-label="Search">Search</button>
           </div>
         </div>
 
@@ -6320,6 +6430,44 @@
           }).join('');
         }
 
+        function getProjectSearchMeta(p) {
+          const candidates = [];
+          const parts = [
+            p.id,
+            p.name,
+            p.clientName,
+            p.submitterType,
+            p.note,
+            p.amountPair,
+            p.authority
+          ];
+          (p.docs || []).forEach((d) => {
+            if (d.fileName) candidates.push(d.fileName);
+            if (d.storagePath) {
+              const tail = String(d.storagePath).split('/').pop().replace(/^\d+_\d+_/, '');
+              if (tail && tail !== d.fileName) candidates.push(tail);
+            }
+            parts.push(d.id, d.fileName, d.type, d.format, d.storagePath, d.summary);
+            const detail = DEMO_DOCS[d.id];
+            if (detail) {
+              parts.push(detail.issuer, detail.refNo, detail.total, detail.seal, detail.date, detail.fix);
+              (detail.annotations || []).forEach((a) => parts.push(a.label));
+            }
+          });
+          if (typeof liveNotifications !== 'undefined' && Array.isArray(liveNotifications)) {
+            liveNotifications.forEach((n) => {
+              if (n && n.projectId === p.id) {
+                parts.push(n.title, n.message);
+                const zipHits = String(n.message || '').match(/[\w.\-\/]+\.(?:zip|pdf|png|jpg|jpeg|docx|xlsx|pptx|csv|txt)\b/gi) || [];
+                zipHits.forEach((z) => candidates.push(z));
+              }
+            });
+          }
+          const uniqCandidates = [...new Set(candidates.map((c) => String(c || '').trim()).filter(Boolean))];
+          const blob = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+          return { blob, candidates: uniqCandidates };
+        }
+
         function buildMiniProjectCard({ p, ev, withCheckbox, inspectDoc }) {
           const m = statusMeta(ev.status);
           const totalFiles = p.docs.length;
@@ -6334,8 +6482,9 @@
           const metaLine = !ev.aiVerified
             ? `${p.id} · ${totalFiles} file${totalFiles === 1 ? '' : 's'} · Waiting`
             : `${p.id} · ${passedFiles}/${totalExpected} passed · ${ev.score}%`;
+          const sMeta = getProjectSearchMeta(p);
 
-          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-status="${ev.status}" data-project-id="${p.id}" data-view-target="project-detail" tabindex="0">
+          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-status="${ev.status}" data-project-id="${p.id}" data-search="${escapeHtml(sMeta.blob)}" data-files="${escapeHtml(sMeta.candidates.join(' | '))}" data-view-target="project-detail" tabindex="0">
               <div class="project-row-main">
                 ${withCheckbox ? `<label class="proj-select-wrap" title="Select ${escapeHtml(p.id)}"><input type="checkbox" class="proj-select-cb" data-select-project="${p.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(p.name)}"></label>` : ''}
                 <div class="project-row-center">
@@ -6344,6 +6493,7 @@
                     <span class="status-badge ${m.cls}" style="padding:2px 7px;font-size:0.68rem;">${statusShort}</span>
                   </div>
                   <div class="project-row-sub">${escapeHtml(metaLine)}</div>
+                  <div class="project-card__match" hidden></div>
                   <div class="measure-track" style="height:3px;margin-top:2px;">
                     <div class="measure-fill--pass" style="width:${passPct}%;"></div>
                     <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
@@ -6404,7 +6554,11 @@
           const statusShort = status === 'passed' ? '✓ Pass' : (status === 'failed' ? '✕ Fail' : (status === 'pending' ? 'Wait' : '! Review'));
           const barCls = status === 'passed' ? 'measure-fill--pass' : (status === 'failed' ? 'measure-fill--fail' : 'measure-fill--warn');
           const barW = status === 'pending' ? 0 : 100;
-          return `<article class="project-card project-card--clickable" data-status="${status}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''} data-view-target="${canInspect ? 'inspector' : 'project-detail'}" tabindex="0">
+          const docSearchBlob = [
+            doc.id, doc.fileName, doc.type, doc.format, doc.storagePath, doc.summary,
+            project.id, project.name, project.clientName, project.note
+          ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+          return `<article class="project-card project-card--clickable" data-status="${status}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''} data-search="${escapeHtml(docSearchBlob)}" data-view-target="${canInspect ? 'inspector' : 'project-detail'}" tabindex="0">
             <div class="project-row-main">
               <div class="project-row-center">
                 <div class="project-row-title-line">
@@ -6480,7 +6634,9 @@
         function buildMiniAlertCard(a, withCheckbox) {
           const isChecked = withCheckbox && a.projectId && selectedProjectIds.has(a.projectId);
           const badgeCls = a.severity === 'review' ? 'status-badge--review' : 'status-badge--failed';
-          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-severity="${a.severity}" data-project-id="${a.projectId}" data-view-target="${a.target}" tabindex="0">
+          const projRef = a.projectId ? DEMO_PROJECTS[a.projectId] : null;
+          const sMeta = projRef ? getProjectSearchMeta(projRef) : { blob: `${a.projName} ${a.summaryLine} ${a.fullNote}`.toLowerCase(), candidates: [] };
+          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-severity="${a.severity}" data-project-id="${a.projectId}" data-search="${escapeHtml(sMeta.blob)}" data-files="${escapeHtml(sMeta.candidates.join(' | '))}" data-view-target="${a.target}" tabindex="0">
             <div class="project-row-main">
               ${withCheckbox && a.projectId ? `<label class="proj-select-wrap" title="Select ${escapeHtml(a.projectId)}"><input type="checkbox" class="proj-select-cb" data-select-project="${a.projectId}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(a.projName)}"></label>` : ''}
               <div class="project-row-center">
@@ -6489,6 +6645,7 @@
                   <span class="status-badge ${badgeCls}" style="padding:2px 7px;font-size:0.68rem;">${a.tag}</span>
                 </div>
                 <div class="project-row-sub">${escapeHtml(a.summaryLine)}</div>
+                <div class="project-card__match" hidden></div>
               </div>
               <div class="project-row-actions">
                 <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
@@ -8242,21 +8399,171 @@
         wrapEl.querySelector('button').onclick = onToggle;
       }
 
-      function filterOverviewTable() {
-        const q = document.getElementById('global-search-input').value.trim().toLowerCase();
-        const isFiltered = Boolean(q) || ovStatus !== 'all';
+      function matchesCardQuery(card, rawQuery) {
+        const q = String(rawQuery || '').trim().toLowerCase();
+        const matchEl = card.querySelector('.project-card__match');
+        if (!q) {
+          if (matchEl) { matchEl.hidden = true; matchEl.textContent = ''; }
+          return true;
+        }
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const hay = `${card.dataset.search || ''} ${card.textContent.toLowerCase()}`;
+        const hit = tokens.every((t) => hay.includes(t));
+        if (matchEl) {
+          if (hit && card.dataset.files) {
+            const files = card.dataset.files.split(' | ').filter(Boolean);
+            const matchedFile = files.find((f) => {
+              const fl = f.toLowerCase();
+              return tokens.every((t) => fl.includes(t));
+            }) || files.find((f) => tokens.some((t) => f.toLowerCase().includes(t)));
+            if (matchedFile) {
+              matchEl.textContent = `Matched: ${matchedFile}`;
+              matchEl.hidden = false;
+            } else {
+              matchEl.hidden = true;
+              matchEl.textContent = '';
+            }
+          } else {
+            matchEl.hidden = true;
+            matchEl.textContent = '';
+          }
+        }
+        return hit;
+      }
+
+      function applyProjectSearchFilter({ selector, activeStatus, query, cap, expanded, moreWrapId, itemWord, emptyBoxId, onToggleExpand, onResetAll, onClearQuery }) {
+        const rawQ = String(query || '').trim();
+        const isFiltered = Boolean(rawQ) || activeStatus !== 'all';
+        const cards = Array.from(document.querySelectorAll(selector));
         const matched = [];
-        document.querySelectorAll('#recent-projects-tbody .project-card').forEach((card) => {
-          const ok = (ovStatus === 'all' || card.dataset.status === ovStatus) && (!q || card.textContent.toLowerCase().includes(q));
+        let queryHitsAnyStatus = 0;
+
+        cards.forEach((card) => {
+          const queryOk = matchesCardQuery(card, rawQ);
+          if (queryOk) queryHitsAnyStatus += 1;
+          const statusOk = activeStatus === 'all' || card.dataset.status === activeStatus;
+          const ok = statusOk && queryOk;
           card.hidden = !ok;
           if (ok) matched.push(card);
         });
-        applyListCap(matched, 4, isFiltered || ovShowAll, document.getElementById('overview-more-wrap'), 'projects', () => {
-          ovShowAll = !ovShowAll;
-          filterOverviewTable();
+
+        applyListCap(matched, cap, isFiltered || expanded, document.getElementById(moreWrapId), itemWord, onToggleExpand);
+
+        const emptyEl = document.getElementById(emptyBoxId);
+        if (emptyEl) {
+          if (cards.length > 0 && matched.length === 0 && (rawQ || activeStatus !== 'all')) {
+            emptyEl.hidden = false;
+            if (rawQ && activeStatus !== 'all' && queryHitsAnyStatus > 0) {
+              emptyEl.innerHTML = `<span>No matching ${escapeHtml(activeStatus)} results for "<strong>${escapeHtml(rawQ)}</strong>" — <strong>${queryHitsAnyStatus}</strong> match${queryHitsAnyStatus === 1 ? '' : 'es'} under <strong>All</strong>.</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn--primary btn--xs" data-empty-act="show-all">Show All Matches</button><button type="button" class="btn btn--secondary btn--xs" data-empty-act="clear">Clear Search</button></div>`;
+            } else {
+              emptyEl.innerHTML = `<span>No project, file, folder, or .zip matched ${rawQ ? `"<strong>${escapeHtml(rawQ)}</strong>"` : 'this filter'}.</span><button type="button" class="btn btn--secondary btn--xs" data-empty-act="clear">Clear Filter</button>`;
+            }
+            emptyEl.querySelectorAll('[data-empty-act]').forEach((b) => {
+              b.onclick = () => {
+                if (b.dataset.emptyAct === 'show-all' && onResetAll) onResetAll();
+                else if (onClearQuery) onClearQuery();
+              };
+            });
+          } else {
+            emptyEl.hidden = true;
+            emptyEl.innerHTML = '';
+          }
+        }
+      }
+
+      let ovSearchValue = '';
+      function setOverviewSearchValue(val) {
+        ovSearchValue = String(val || '');
+        ['global-search-input', 'overview-projects-search'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.value !== ovSearchValue) el.value = ovSearchValue;
+        });
+        ['global-search-clear', 'overview-search-clear'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) btn.hidden = !ovSearchValue.trim();
         });
       }
-      document.getElementById('global-search-input').addEventListener('input', filterOverviewTable);
+
+      function filterOverviewTable() {
+        applyProjectSearchFilter({
+          selector: '#recent-projects-tbody .project-card',
+          activeStatus: ovStatus,
+          query: ovSearchValue,
+          cap: 4,
+          expanded: ovShowAll,
+          moreWrapId: 'overview-more-wrap',
+          itemWord: 'projects',
+          emptyBoxId: 'overview-search-empty',
+          onToggleExpand: () => { ovShowAll = !ovShowAll; filterOverviewTable(); },
+          onResetAll: () => {
+            ovStatus = 'all';
+            document.querySelectorAll('#overview-status-pills .filter-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.ovStatus === 'all'));
+            filterOverviewTable();
+          },
+          onClearQuery: () => {
+            ovStatus = 'all';
+            document.querySelectorAll('#overview-status-pills .filter-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.ovStatus === 'all'));
+            setOverviewSearchValue('');
+            filterOverviewTable();
+          }
+        });
+      }
+
+      function wireSearchInputs(configs) {
+        configs.forEach(({ inputIds, clearIds, submitIds, getValue, setValue, onFilter, onCommit }) => {
+          const syncClear = (v) => clearIds.forEach((id) => {
+            const b = document.getElementById(id);
+            if (b) b.hidden = !String(v || '').trim();
+          });
+          inputIds.forEach((id) => {
+            const inp = document.getElementById(id);
+            if (!inp) return;
+            inp.addEventListener('input', () => {
+              setValue(inp.value);
+              syncClear(inp.value);
+              onFilter();
+            });
+            inp.addEventListener('search', () => {
+              setValue(inp.value);
+              syncClear(inp.value);
+              onFilter();
+            });
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                setValue(inp.value);
+                syncClear(inp.value);
+                onFilter();
+                if (onCommit) onCommit(inp.value);
+              }
+            });
+          });
+          clearIds.forEach((id, idx) => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+              setValue('');
+              syncClear('');
+              onFilter();
+              const targetInp = document.getElementById(inputIds[idx] || inputIds[0]);
+              if (targetInp) targetInp.focus();
+            });
+          });
+          submitIds.forEach((id, idx) => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+              const srcInp = document.getElementById(inputIds[idx] || inputIds[0]);
+              const val = srcInp ? srcInp.value : getValue();
+              setValue(val);
+              syncClear(val);
+              onFilter();
+              if (onCommit) onCommit(val);
+            });
+          });
+        });
+      }
+
       document.querySelectorAll('#overview-status-pills .filter-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
           document.querySelectorAll('#overview-status-pills .filter-pill').forEach((p) => p.classList.remove('is-active'));
@@ -8270,17 +8577,31 @@
       let projStatus = 'all';
       let projShowAll = false;
       function filterProjects() {
-        const q = document.getElementById('projects-search-input').value.trim().toLowerCase();
-        const isFiltered = Boolean(q) || projStatus !== 'all';
-        const matched = [];
-        document.querySelectorAll('#projects-grid .project-card').forEach((c) => {
-          const ok = (projStatus === 'all' || c.dataset.status === projStatus) && (!q || c.textContent.toLowerCase().includes(q));
-          c.hidden = !ok;
-          if (ok) matched.push(c);
-        });
-        applyListCap(matched, 6, isFiltered || projShowAll, document.getElementById('projects-more-wrap'), 'projects', () => {
-          projShowAll = !projShowAll;
-          filterProjects();
+        const inp = document.getElementById('projects-search-input');
+        const q = inp ? inp.value : '';
+        applyProjectSearchFilter({
+          selector: '#projects-grid .project-card',
+          activeStatus: projStatus,
+          query: q,
+          cap: 6,
+          expanded: projShowAll,
+          moreWrapId: 'projects-more-wrap',
+          itemWord: 'projects',
+          emptyBoxId: 'projects-search-empty',
+          onToggleExpand: () => { projShowAll = !projShowAll; filterProjects(); },
+          onResetAll: () => {
+            projStatus = 'all';
+            document.querySelectorAll('#projects-status-filters .filter-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.statusFilter === 'all'));
+            filterProjects();
+          },
+          onClearQuery: () => {
+            projStatus = 'all';
+            document.querySelectorAll('#projects-status-filters .filter-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.statusFilter === 'all'));
+            if (inp) inp.value = '';
+            const cBtn = document.getElementById('projects-search-clear');
+            if (cBtn) cBtn.hidden = true;
+            filterProjects();
+          }
         });
         syncBulkBarsUI();
       }
@@ -8292,16 +8613,15 @@
           filterProjects();
         });
       });
-      document.getElementById('projects-search-input').addEventListener('input', filterProjects);
 
       let attShowAll = false;
       function filterAttention() {
-        const q = document.getElementById('attention-search-input').value.trim().toLowerCase();
+        const q = document.getElementById('attention-search-input').value;
         const sev = document.getElementById('attention-severity-filter').value;
-        const isFiltered = Boolean(q) || sev !== 'all';
+        const isFiltered = Boolean(q.trim()) || sev !== 'all';
         const matched = [];
         document.querySelectorAll('#attention-queue-list .project-card').forEach((row) => {
-          const ok = (sev === 'all' || row.dataset.severity === sev) && (!q || row.textContent.toLowerCase().includes(q));
+          const ok = (sev === 'all' || row.dataset.severity === sev) && matchesCardQuery(row, q);
           row.hidden = !ok;
           if (ok) matched.push(row);
         });
@@ -8311,14 +8631,13 @@
         });
         syncBulkBarsUI();
       }
-      document.getElementById('attention-search-input').addEventListener('input', filterAttention);
       document.getElementById('attention-severity-filter').addEventListener('change', filterAttention);
 
       let docStatus = 'all';
       function filterDocs() {
-        const q = document.getElementById('documents-search-input').value.trim().toLowerCase();
+        const q = document.getElementById('documents-search-input').value;
         document.querySelectorAll('#documents-tbody .project-card').forEach((card) => {
-          card.hidden = !((docStatus === 'all' || card.dataset.status === docStatus) && (!q || card.textContent.toLowerCase().includes(q)));
+          card.hidden = !((docStatus === 'all' || card.dataset.status === docStatus) && matchesCardQuery(card, q));
         });
       }
       document.querySelectorAll('#documents-tab-pills .filter-pill').forEach((pill) => {
@@ -8329,7 +8648,45 @@
           filterDocs();
         });
       });
-      document.getElementById('documents-search-input').addEventListener('input', filterDocs);
+
+      wireSearchInputs([
+        {
+          inputIds: ['global-search-input', 'overview-projects-search'],
+          clearIds: ['global-search-clear', 'overview-search-clear'],
+          submitIds: ['global-search-submit', 'overview-search-submit'],
+          getValue: () => ovSearchValue,
+          setValue: setOverviewSearchValue,
+          onFilter: filterOverviewTable,
+          onCommit: (val) => {
+            const sec = document.getElementById('overview-recent-projects-section');
+            if (sec && String(val || '').trim()) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        },
+        {
+          inputIds: ['projects-search-input'],
+          clearIds: ['projects-search-clear'],
+          submitIds: ['projects-search-submit'],
+          getValue: () => (document.getElementById('projects-search-input')?.value || ''),
+          setValue: (v) => { const el = document.getElementById('projects-search-input'); if (el) el.value = v; },
+          onFilter: filterProjects
+        },
+        {
+          inputIds: ['attention-search-input'],
+          clearIds: ['attention-search-clear'],
+          submitIds: ['attention-search-submit'],
+          getValue: () => (document.getElementById('attention-search-input')?.value || ''),
+          setValue: (v) => { const el = document.getElementById('attention-search-input'); if (el) el.value = v; },
+          onFilter: filterAttention
+        },
+        {
+          inputIds: ['documents-search-input'],
+          clearIds: ['documents-search-clear'],
+          submitIds: ['documents-search-submit'],
+          getValue: () => (document.getElementById('documents-search-input')?.value || ''),
+          setValue: (v) => { const el = document.getElementById('documents-search-input'); if (el) el.value = v; },
+          onFilter: filterDocs
+        }
+      ]);
 
       /* Upload (Supports Individual Files, Folders, Dropped Folders, ZIPs & All Document Types) */
       const ignoredOsFiles = new Set(['.ds_store', 'thumbs.db', 'desktop.ini']);
