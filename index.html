@@ -3509,6 +3509,7 @@
     .doc-real-media-wrap {
       position: relative;
       width: 100%;
+      isolation: isolate;
     }
 
     .doc-real-canvas,
@@ -3566,7 +3567,7 @@
     .annotation-red-ink {
       position: absolute;
       inset: 1px;
-      border-radius: inherit;
+      border-radius: 3px;
       background: #DC2626;
       mix-blend-mode: lighten;
       pointer-events: none;
@@ -3619,6 +3620,13 @@
     .annotation-num-badge.is-badge-right {
       left: auto;
       right: -21px;
+    }
+
+    .annotation-num-badge.is-badge-top {
+      top: -17px;
+      right: -4px;
+      left: auto;
+      transform: none;
     }
 
     .inspector-viewer__footer {
@@ -3991,7 +3999,18 @@
       .settings-nav {
         position: static;
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .settings-nav::-webkit-scrollbar {
+        display: none;
       }
 
       .settings-nav__label {
@@ -4000,7 +4019,17 @@
 
       .settings-nav-btn {
         width: auto;
-        flex: 0 1 auto;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        gap: 4px;
+        padding: 6px 8px;
+        border-radius: 9px;
+        font-size: 0.72rem;
+      }
+
+      .settings-nav .settings-nav-count {
+        font-size: 0.63rem;
+        padding: 1px 5px;
       }
 
       .setting-options-grid,
@@ -4125,6 +4154,22 @@
     }
 
     @media (max-width: 640px) {
+      .settings-nav {
+        gap: 2px;
+        padding: 4px;
+      }
+
+      .settings-nav-btn {
+        padding: 6px 5px;
+        font-size: 0.67rem;
+        gap: 3px;
+      }
+
+      .settings-nav .settings-nav-count {
+        font-size: 0.59rem;
+        padding: 1px 4px;
+      }
+
       body[data-nav-dock="left"] .app-main,
       body[data-nav-dock="right"] .app-main,
       .app-main {
@@ -7038,54 +7083,223 @@
         }
       }
 
-      function renderDocAnnotations(d) {
-        const layer = document.getElementById('document-annotation-layer');
-        const hiList = document.getElementById('inspector-highlights-list');
-        if (!layer) return;
-        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
-        const shapeLabel = insp.shapeMode === 'box' ? 'Red Box' : 'Red Circle';
-
-        const pageAnns = anns.filter((a) => !a.page || Number(a.page) === insp.page);
-        if (hiList) {
-          hiList.innerHTML = anns.length
-            ? anns.map((a, idx) => {
-              const isVis = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
-              return `<div class="selected-file-item"><div><strong>#${idx + 1} ${shapeLabel} (Page ${a.page || 1})</strong><span class="cell-sub">${escapeHtml(a.label)}</span></div><button type="button" class="icon-btn ${isVis ? 'is-active' : ''}" data-action="toggle-annotation" data-target="${escapeHtml(a.id)}" aria-label="Toggle Highlight"><i class="lucide-icon" data-lucide="eye"></i></button></div>`;
-            }).join('')
-            : '<p style="font-size:0.82rem;color:var(--text-muted);">No error highlights on this document.</p>';
-          initIcons();
-        }
-
-        syncInspectorHighlightButtons();
-        renderInspectorErrorBar(d, anns);
-
-        if (!pageAnns.length || insp.highlightMode === 'none') {
-          layer.innerHTML = '';
-          return;
-        }
-
-        const extractKeywords = (label) => {
-          const kws = [];
-          const l = String(label || '').toLowerCase();
-          if (/amount|total|mismatch|price|\$/i.test(l) && d.total && d.total !== 'Pending AI Read') kws.push(d.total, d.total.replace(/\.00$/, ''));
-          if (/date|time|timing|chronolog/i.test(l) && d.date) {
-            kws.push(d.date);
-            const parts = String(d.date).split(/\s+/);
-            if (parts.length >= 2) kws.push(parts.slice(1).join(' '));
-            if (parts[0]) kws.push(parts[0]);
+      let _textMeasureCtx = null;
+      function measureTextSubRatio(str, charIdx, fontFamily) {
+        const s = String(str || '');
+        if (!s.length || charIdx <= 0) return 0;
+        if (charIdx >= s.length) return 1;
+        try {
+          if (!_textMeasureCtx) {
+            const c = document.createElement('canvas');
+            _textMeasureCtx = c.getContext('2d');
           }
-          if (/authority|signer|designation|supervisor|director|stamp|seal/i.test(l) && d.seal && d.seal !== 'Pending AI Read') {
-            kws.push(d.seal.split(/[—(]/)[0].trim());
-            const m = d.seal.match(/[—(]\s*([^)]+)/);
-            if (m && m[1]) kws.push(m[1].trim());
+          if (_textMeasureCtx) {
+            _textMeasureCtx.font = `16px ${fontFamily || 'sans-serif'}`;
+            const fullW = _textMeasureCtx.measureText(s).width;
+            if (fullW > 0) {
+              const partW = _textMeasureCtx.measureText(s.slice(0, charIdx)).width;
+              return Math.max(0, Math.min(1, partW / fullW));
+            }
           }
-          const numHits = String(label || '').match(/[\$€£]?\d[\d,.]{1,}/g) || [];
-          numHits.forEach((n) => kws.push(n, n.replace(/^[\$€£]/, '')));
-          String(label || '').split(/[^a-zA-Z0-9]+/).forEach((w) => {
-            if (w.length >= 5 && !/^(error|check|match|issue|found|wrong|valid|invalid|should|mismatch|document)$/i.test(w)) kws.push(w);
+        } catch { }
+        return charIdx / s.length;
+      }
+
+      function buildGroupedPdfLines(textContent, viewport, scale) {
+        const items = (textContent && textContent.items) || [];
+        const styles = (textContent && textContent.styles) || {};
+        const rawTokens = [];
+        items.forEach((it) => {
+          const rawStr = String(it.str || '');
+          const trimStr = rawStr.trim();
+          if (!trimStr) return;
+          const trimOffset = rawStr.indexOf(trimStr);
+          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
+          const fontH = Math.hypot(tx[2], tx[3]) || 14;
+          const x = tx[4];
+          const yTop = tx[5] - fontH * 0.9;
+          const w = it.width > 0 ? (it.width * scale) : Math.max(18, rawStr.length * fontH * 0.52);
+          const st = it.fontName && styles[it.fontName] ? styles[it.fontName] : null;
+          rawTokens.push({
+            rawStr,
+            trimStr,
+            trimOffset,
+            top: (yTop / viewport.height) * 100,
+            left: (x / viewport.width) * 100,
+            right: ((x + w) / viewport.width) * 100,
+            height: ((fontH * 1.15) / viewport.height) * 100,
+            fontFamily: (st && st.fontFamily) || 'sans-serif'
           });
-          return [...new Set(kws.filter((k) => k && k.length >= 3))];
+        });
+
+        const groupedLines = [];
+        rawTokens.forEach((tk) => {
+          const match = groupedLines.find((g) => Math.abs(g.top - tk.top) < 0.85);
+          if (match) {
+            match.tokens.push(tk);
+            match.top = Math.min(match.top, tk.top);
+            match.left = Math.min(match.left, tk.left);
+            match.right = Math.max(match.right, tk.right);
+            match.height = Math.max(match.height, tk.height);
+          } else {
+            groupedLines.push({
+              top: tk.top,
+              left: tk.left,
+              right: tk.right,
+              height: tk.height,
+              tokens: [tk]
+            });
+          }
+        });
+
+        return groupedLines.map((g) => {
+          g.tokens.sort((a, b) => a.left - b.left);
+          let text = '';
+          g.tokens.forEach((tk, i) => {
+            if (i > 0 && (tk.left - g.tokens[i - 1].right) > 0.25) text += ' ';
+            tk.lineStart = text.length;
+            text += tk.trimStr;
+            tk.lineEnd = text.length;
+          });
+          return {
+            text,
+            top: g.top,
+            left: g.left,
+            width: Math.max(4, g.right - g.left),
+            height: g.height,
+            tokens: g.tokens
+          };
+        });
+      }
+
+      function lineSubSpanToRect(line, matchStart, matchEnd) {
+        if (!line || !Array.isArray(line.tokens) || !line.tokens.length) return null;
+        const overlapping = line.tokens.filter((tk) => tk.lineEnd > matchStart && tk.lineStart < matchEnd);
+        if (!overlapping.length) return null;
+        const firstTk = overlapping[0];
+        const lastTk = overlapping[overlapping.length - 1];
+        const localStart = firstTk.trimOffset + Math.max(0, matchStart - firstTk.lineStart);
+        const localEnd = lastTk.trimOffset + Math.min(lastTk.trimStr.length, matchEnd - lastTk.lineStart);
+        const rStart = measureTextSubRatio(firstTk.rawStr, localStart, firstTk.fontFamily);
+        const rEnd = measureTextSubRatio(lastTk.rawStr, localEnd, lastTk.fontFamily);
+        const rectLeft = firstTk.left + rStart * (firstTk.right - firstTk.left);
+        const rectRight = lastTk.left + rEnd * (lastTk.right - lastTk.left);
+        const rectTop = Math.min(...overlapping.map((t) => t.top));
+        const rectBottom = Math.max(...overlapping.map((t) => t.top + t.height));
+        return {
+          top: rectTop,
+          left: rectLeft,
+          right: Math.max(rectLeft + 1, rectRight),
+          width: Math.max(1.2, rectRight - rectLeft),
+          height: Math.max(1.4, rectBottom - rectTop)
         };
+      }
+
+      function extractDocKeywords(label, d) {
+        const kws = [];
+        const l = String(label || '').toLowerCase();
+        if (/amount|total|mismatch|price|\$/i.test(l) && d && d.total && d.total !== 'Pending AI Read') {
+          kws.push(d.total, d.total.replace(/\.00$/, ''));
+        }
+        if (/date|time|timing|chronolog/i.test(l) && d && d.date) {
+          kws.push(d.date);
+          const parts = String(d.date).split(/\s+/);
+          if (parts.length >= 2) kws.push(parts.slice(1).join(' '));
+          if (parts[0]) kws.push(parts[0]);
+        }
+        if (/authority|signer|designation|supervisor|director|stamp|seal/i.test(l) && d && d.seal && d.seal !== 'Pending AI Read') {
+          kws.push(d.seal.split(/[—(]/)[0].trim());
+          const m = d.seal.match(/[—(]\s*([^)]+)/);
+          if (m && m[1]) kws.push(m[1].trim());
+        }
+        const numHits = String(label || '').match(/[\$€£]?\d[\d,.]{1,}/g) || [];
+        numHits.forEach((n) => kws.push(n, n.replace(/^[\$€£]/, '')));
+        String(label || '').split(/[^a-zA-Z0-9]+/).forEach((w) => {
+          if (w.length >= 5 && !/^(error|check|match|issue|found|wrong|valid|invalid|should|mismatch|document|invoice|quotation|purchase|gatestamp|total|amount|authority|designation|approved|timing|before|after|super)$/i.test(w)) kws.push(w);
+        });
+        return [...new Set(kws.filter((k) => k && k.length >= 3))];
+      }
+
+      function findErrorSubSpan(lineText, annLabel, d, kws) {
+        const line = String(lineText || '');
+        if (!line.trim()) return null;
+
+        // 1. Prioritize parenthetical error notes (e.g., "(Timing Error: Before Quotation)")
+        // so preceding labels and valid values remain unhighlighted black ink.
+        const errNoteRe = /\b(error|mismatch|missing|invalid|unapproved|unauthorized|not\s+in|before|after|exceed|late|fail|wrong|warning|discrepancy|expired|conflict|rejected)\b/i;
+        const labelWords = String(annLabel || '')
+          .split(/[^a-zA-Z0-9$€£]+/)
+          .filter((w) => w.length >= 3);
+        const parens = [];
+        const parenRe = /\([^()]{3,}\)/g;
+        let pm;
+        while ((pm = parenRe.exec(line)) !== null) {
+          const inner = pm[0].slice(1, -1);
+          const innerLower = inner.toLowerCase();
+          let score = errNoteRe.test(inner) ? 25 : 0;
+          labelWords.forEach((w) => {
+            if (innerLower.includes(w.toLowerCase())) score += 4;
+          });
+          if (pm.index + pm[0].length >= line.length - 2) score += 4;
+          if (inner.length >= 12) score += 3;
+          parens.push({ start: pm.index, end: pm.index + pm[0].length, score });
+        }
+        parens.sort((a, b) => b.score - a.score || b.start - a.start);
+        if (parens.length && parens[0].score >= 8) {
+          return { start: parens[0].start, end: parens[0].end, isSubSpan: true, isParenNote: true };
+        }
+
+        // 2. If no parenthetical error note exists on this line, isolate only the erroneous value
+        // (skipping field labels like "Authority:" or "Date & Time:") rather than highlighting the full line.
+        let regionStart = 0;
+        const labelMatch = line.match(/^([^:]{2,42}):\s+/);
+        if (labelMatch && !/\d$/.test(labelMatch[1])) {
+          regionStart = labelMatch[0].length;
+        }
+        const sub = line.slice(regionStart);
+        const subLower = sub.toLowerCase();
+        const kwList = [...new Set([
+          ...((kws || []).filter(Boolean)),
+          ...(d && d.total && d.total !== 'Pending AI Read' ? [d.total] : []),
+          ...(d && d.seal && d.seal !== 'Pending AI Read' ? [d.seal.split(/[—(]/)[0].trim()] : [])
+        ])].filter((k) => k.length >= 3).sort((a, b) => b.length - a.length);
+
+        let minHit = Infinity;
+        let maxHit = -1;
+        kwList.forEach((kw) => {
+          const idx = subLower.indexOf(kw.toLowerCase());
+          if (idx !== -1) {
+            minHit = Math.min(minHit, regionStart + idx);
+            maxHit = Math.max(maxHit, regionStart + idx + kw.length);
+          }
+        });
+
+        if (maxHit > minHit && (maxHit - minHit) < line.length - 1) {
+          return { start: minHit, end: maxHit, isSubSpan: true, isParenNote: false };
+        }
+        if (regionStart > 0 && regionStart < line.length - 1) {
+          let endTrim = line.length;
+          while (endTrim > regionStart && /\s/.test(line[endTrim - 1])) endTrim -= 1;
+          if (endTrim > regionStart) {
+            return { start: regionStart, end: endTrim, isSubSpan: true, isParenNote: false };
+          }
+        }
+        return null;
+      }
+
+      function resolveDocAnnotationRects(d, textLines, opts = {}) {
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+        const page = Number(opts.page) || 1;
+        const shapeMode = opts.shapeMode === 'box' ? 'box' : 'circle';
+        const highlightMode = opts.highlightMode || 'all';
+        const selectedAnnId = opts.selectedAnnId || null;
+        const forceShowAll = Boolean(opts.forceShowAll);
+        const pageAnns = anns.filter((a) => !a.page || Number(a.page) === page);
+        const lines = Array.isArray(textLines) ? textLines : [];
+
+        if (!pageAnns.length || (!forceShowAll && highlightMode === 'none')) {
+          return { anns, pageAnns, resolved: [], shapeMode };
+        }
 
         const defaultAnchors = [
           { top: 20, left: 8, width: 82, height: 6 },
@@ -7093,28 +7307,30 @@
           { top: 48, left: 8, width: 82, height: 6 },
           { top: 62, left: 8, width: 82, height: 6 }
         ];
-
-        const isBox = insp.shapeMode === 'box';
-        const padX = isBox ? 0.6 : 1.7;
-        const padY = 0.22;
+        const isBox = shapeMode === 'box';
+        const padX = isBox ? 0.65 : 1.55;
+        const padY = isBox ? 0.22 : 0.28;
         const minW = isBox ? 6 : 8;
         const minH = 1.9;
 
         const findBestTextHit = (a, kws) => {
-          if (!insp.pageTextRects.length || !kws.length) return null;
+          if (!lines.length || !kws.length) return null;
           let bboxYMid = null;
           if (Array.isArray(a.bbox) && a.bbox.length === 4) {
             bboxYMid = (Number(a.bbox[0]) + Number(a.bbox[2])) / 20;
           }
           let best = null;
           let bestScore = 0;
-          insp.pageTextRects.forEach((tr) => {
+          lines.forEach((tr) => {
             const lower = tr.text.toLowerCase();
             let s = 0;
             kws.forEach((k) => {
               const kl = k.toLowerCase();
               if (lower.includes(kl)) s += Math.min(10, kl.length);
             });
+            if (s > 0 && /\([^()]*\b(error|mismatch|missing|invalid|unapproved|unauthorized|not\s+in|before|after|exceed|late|fail|wrong|warning|discrepancy|expired|conflict|rejected)\b[^()]*\)/i.test(tr.text)) {
+              s += 12;
+            }
             if (s > 0 && bboxYMid !== null) {
               const dist = Math.abs((tr.top + tr.height / 2) - bboxYMid);
               if (dist < 6) s += 4;
@@ -7127,23 +7343,55 @@
 
         const resolved = [];
         pageAnns.forEach((a, idx) => {
-          const shouldShow = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
+          const shouldShow = forceShowAll || highlightMode === 'all' || (highlightMode === 'single' && selectedAnnId === a.id);
           if (!shouldShow) return;
           const globalIdx = anns.findIndex((x) => x.id === a.id);
           const errNum = (globalIdx >= 0 ? globalIdx : idx) + 1;
 
           let rect = null;
-          const kws = extractKeywords(a.label);
+          let inkStyle = null;
+          let badgeMode = 'left';
+          const kws = extractDocKeywords(a.label, d);
           const textHit = findBestTextHit(a, kws);
           if (textHit) {
+            // Outer red circle/box wraps the FULL error line so users see full context
             const top = Math.max(0.8, textHit.top - padY);
             const left = Math.max(0.8, textHit.left - padX);
-            rect = {
-              top,
-              left,
-              width: Math.min(98 - left, Math.max(minW, textHit.width + padX * 2)),
-              height: Math.min(42, Math.max(minH, textHit.height + padY * 2))
-            };
+            const width = Math.min(98 - left, Math.max(minW, textHit.width + padX * 2));
+            const height = Math.min(42, Math.max(minH, textHit.height + padY * 2));
+            rect = { top, left, width, height };
+            badgeMode = (left + width < 91) ? 'right' : (left >= 5 ? 'left' : 'top');
+
+            // Inner red-ink filter covers ONLY the error note / wrong value inside the circle
+            const subSpan = findErrorSubSpan(textHit.text, a.label, d, kws);
+            const subRect = subSpan ? lineSubSpanToRect(textHit, subSpan.start, subSpan.end) : null;
+            if (subSpan && subRect) {
+              let leftTextIdx = subSpan.start - 1;
+              while (leftTextIdx >= 0 && /\s/.test(textHit.text[leftTextIdx])) leftTextIdx -= 1;
+              let rightTextIdx = subSpan.end;
+              while (rightTextIdx < textHit.text.length && /\s/.test(textHit.text[rightTextIdx])) rightTextIdx += 1;
+              const hasLeftText = leftTextIdx >= 0;
+              const hasRightText = rightTextIdx < textHit.text.length;
+
+              let leftInkPad = 0.35;
+              if (hasLeftText) {
+                const prevRect = lineSubSpanToRect(textHit, leftTextIdx, leftTextIdx + 1);
+                const gapLeft = prevRect ? Math.max(0, subRect.left - prevRect.right) : 0.5;
+                leftInkPad = Math.min(0.22, Math.max(0.04, gapLeft * 0.42));
+              }
+              let rightInkPad = 0.55;
+              if (hasRightText) {
+                const nextRect = lineSubSpanToRect(textHit, rightTextIdx, rightTextIdx + 1);
+                const gapRight = nextRect ? Math.max(0, nextRect.left - subRect.right) : 0.5;
+                rightInkPad = Math.min(0.22, Math.max(0.04, gapRight * 0.42));
+              }
+
+              const inkLeft = Math.max(left, subRect.left - leftInkPad);
+              const inkWidth = Math.max(1.0, Math.min(left + width - inkLeft, subRect.width + leftInkPad + rightInkPad));
+              const relLeft = Math.max(0, ((inkLeft - left) / width) * 100);
+              const relWidth = Math.max(2, Math.min(100 - relLeft, (inkWidth / width) * 100));
+              inkStyle = { leftPct: relLeft, widthPct: relWidth };
+            }
           } else if (Array.isArray(a.bbox) && a.bbox.length === 4) {
             const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
             const rawTop = Math.max(0, ymin / 10);
@@ -7158,12 +7406,15 @@
               width: Math.min(98 - left, Math.max(minW, rawW + padX * 2)),
               height: Math.min(98 - top, Math.max(minH, rawH + padY * 2))
             };
+            badgeMode = (rect.left + rect.width < 91) ? 'right' : (rect.left >= 5 ? 'left' : 'top');
           }
-          if (!rect) rect = { ...defaultAnchors[idx % defaultAnchors.length] };
-          resolved.push({ a, errNum, rect });
+          if (!rect) {
+            rect = { ...defaultAnchors[idx % defaultAnchors.length] };
+            badgeMode = (rect.left + rect.width < 91) ? 'right' : 'left';
+          }
+          resolved.push({ a, errNum, rect, inkStyle, badgeMode });
         });
 
-        // Prevent vertically adjacent circles/boxes from touching or overlapping borders
         const byTop = [...resolved].sort((x, y) => x.rect.top - y.rect.top);
         for (let i = 0; i < byTop.length - 1; i += 1) {
           const cur = byTop[i].rect;
@@ -7182,16 +7433,91 @@
             }
           }
         }
+        return { anns, pageAnns, resolved, shapeMode };
+      }
 
-        layer.innerHTML = resolved.map(({ a, errNum, rect }) => {
-          const isFocused = insp.highlightMode === 'single' && insp.selectedAnnId === a.id;
-          const shapeClass = isBox ? 'annotation-box annotation-box--red' : 'annotation-circle annotation-circle--red';
+      function renderAnnotationMarkersHtml(resolved, shapeMode, highlightMode, selectedAnnId) {
+        const isBox = shapeMode === 'box';
+        const shapeClass = isBox ? 'annotation-box annotation-box--red' : 'annotation-circle annotation-circle--red';
+        return resolved.map(({ a, errNum, rect, inkStyle, badgeMode }) => {
+          const isFocused = highlightMode === 'single' && selectedAnnId === a.id;
           const focusCls = isFocused ? ' is-focused' : '';
-          const badgePosCls = rect.left < 5 ? ' is-badge-right' : '';
+          const badgePosCls = badgeMode === 'top' ? ' is-badge-top' : (badgeMode === 'right' || rect.left < 5 ? ' is-badge-right' : '');
           const rawLabel = String(a.label || 'Flagged Error');
           const styleStr = `top:${rect.top.toFixed(2)}%;left:${rect.left.toFixed(2)}%;width:${rect.width.toFixed(2)}%;height:${rect.height.toFixed(2)}%;`;
-          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0" title="#${errNum} · ${escapeHtml(rawLabel)}"><span class="annotation-red-ink" aria-hidden="true"></span><span class="annotation-num-badge${badgePosCls}">${errNum}</span></div>`;
+          const inkCss = inkStyle
+            ? ` style="left:${inkStyle.leftPct.toFixed(2)}%;width:${inkStyle.widthPct.toFixed(2)}%;right:auto;"`
+            : '';
+          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0" title="#${errNum} · ${escapeHtml(rawLabel)}"><span class="annotation-red-ink"${inkCss} aria-hidden="true"></span><span class="annotation-num-badge${badgePosCls}">${errNum}</span></div>`;
         }).join('');
+      }
+
+      function renderHighlightableText(rawText, d) {
+        const src = String(rawText || '').slice(0, 40000) || '(Empty document)';
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+        if (!anns.length) return escapeHtml(src);
+
+        const annEntries = anns.map((a) => ({
+          label: String(a.label || ''),
+          kws: extractDocKeywords(a.label, d)
+        }));
+
+        return src.split('\n').map((line) => {
+          if (!line.trim()) return escapeHtml(line);
+          let bestEntry = null;
+          let bestScore = 0;
+          const lower = line.toLowerCase();
+          annEntries.forEach((entry) => {
+            let s = 0;
+            entry.kws.forEach((k) => {
+              if (lower.includes(k.toLowerCase())) s += Math.min(10, k.length);
+            });
+            if (s > bestScore) { bestScore = s; bestEntry = entry; }
+          });
+          const hasErrParen = /\([^()]*\b(error|mismatch|missing|invalid|unapproved|unauthorized|not\s+in|before|after|exceed|late|fail|wrong|warning|discrepancy|expired|conflict|rejected)\b[^()]*\)/i.test(line);
+          if (bestScore >= 4 || hasErrParen) {
+            const sub = findErrorSubSpan(
+              line,
+              bestEntry ? bestEntry.label : '',
+              d,
+              bestEntry ? bestEntry.kws : []
+            );
+            if (sub && sub.end > sub.start) {
+              return `${escapeHtml(line.slice(0, sub.start))}<mark class="paper-red-mistake">${escapeHtml(line.slice(sub.start, sub.end))}</mark>${escapeHtml(line.slice(sub.end))}`;
+            }
+          }
+          return escapeHtml(line);
+        }).join('\n');
+      }
+
+      function renderDocAnnotations(d) {
+        const layer = document.getElementById('document-annotation-layer');
+        const hiList = document.getElementById('inspector-highlights-list');
+        if (!layer) return;
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+        const shapeLabel = insp.shapeMode === 'box' ? 'Red Box' : 'Red Circle';
+
+        if (hiList) {
+          hiList.innerHTML = anns.length
+            ? anns.map((a, idx) => {
+              const isVis = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
+              return `<div class="selected-file-item"><div><strong>#${idx + 1} ${shapeLabel} (Page ${a.page || 1})</strong><span class="cell-sub">${escapeHtml(a.label)}</span></div><button type="button" class="icon-btn ${isVis ? 'is-active' : ''}" data-action="toggle-annotation" data-target="${escapeHtml(a.id)}" aria-label="Toggle Highlight"><i class="lucide-icon" data-lucide="eye"></i></button></div>`;
+            }).join('')
+            : '<p style="font-size:0.82rem;color:var(--text-muted);">No error highlights on this document.</p>';
+          initIcons();
+        }
+
+        syncInspectorHighlightButtons();
+        renderInspectorErrorBar(d, anns);
+
+        const { resolved, shapeMode } = resolveDocAnnotationRects(d, insp.pageTextRects, {
+          page: insp.page,
+          shapeMode: insp.shapeMode,
+          highlightMode: insp.highlightMode,
+          selectedAnnId: insp.selectedAnnId
+        });
+
+        layer.innerHTML = renderAnnotationMarkersHtml(resolved, shapeMode, insp.highlightMode, insp.selectedAnnId);
       }
 
       async function renderPdfPage(pageNum, seq) {
@@ -7209,47 +7535,8 @@
         await page.render({ canvasContext: ctx, viewport }).promise;
         if (seq !== insp.renderSeq) return;
 
-        // Group PDF text items into exact horizontal lines for 100% accurate non-overlapping highlighting
         const textContent = await page.getTextContent();
-        const items = (textContent && textContent.items) || [];
-        const rawTokens = [];
-        items.forEach((it) => {
-          const str = (it.str || '').trim();
-          if (!str) return;
-          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
-          const fontH = Math.hypot(tx[2], tx[3]) || 14;
-          const x = tx[4];
-          const yTop = tx[5] - fontH * 0.9;
-          const w = (it.width * scale) || 40;
-          rawTokens.push({
-            text: str,
-            top: (yTop / viewport.height) * 100,
-            left: (x / viewport.width) * 100,
-            right: ((x + w) / viewport.width) * 100,
-            height: ((fontH * 1.15) / viewport.height) * 100
-          });
-        });
-
-        const groupedLines = [];
-        rawTokens.forEach((tk) => {
-          const match = groupedLines.find((g) => Math.abs(g.top - tk.top) < 0.85);
-          if (match) {
-            match.text += ` ${tk.text}`;
-            match.top = Math.min(match.top, tk.top);
-            match.left = Math.min(match.left, tk.left);
-            match.right = Math.max(match.right, tk.right);
-            match.height = Math.max(match.height, tk.height);
-          } else {
-            groupedLines.push({ ...tk });
-          }
-        });
-        insp.pageTextRects = groupedLines.map((g) => ({
-          text: g.text,
-          top: g.top,
-          left: g.left,
-          width: Math.max(4, g.right - g.left),
-          height: g.height
-        }));
+        insp.pageTextRects = buildGroupedPdfLines(textContent, viewport, scale);
         renderDocAnnotations(insp.docData);
       }
 
@@ -7342,25 +7629,6 @@
         }
         if (dlBtn) dlBtn.hidden = false;
 
-        const renderHighlightableText = (rawText) => {
-          const safeSrc = escapeHtml(String(rawText || '').slice(0, 40000) || '(Empty document)');
-          const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
-          if (!anns.length) return safeSrc;
-          const terms = [];
-          if (d.results && d.results.amount && d.results.amount.s !== 'passed' && d.total && d.total !== 'Pending AI Read') terms.push(d.total);
-          if (d.results && d.results.dates && d.results.dates.s !== 'passed' && d.date) terms.push(d.date);
-          if (d.results && d.results.authority && d.results.authority.s !== 'passed' && d.seal && d.seal !== 'Pending AI Read') {
-            terms.push(d.seal.split(/[—(]/)[0].trim());
-          }
-          anns.forEach((a) => {
-            const mNums = String(a.label || '').match(/[\$€£]?\d[\d,.]{2,}/g) || [];
-            mNums.forEach((n) => terms.push(n));
-          });
-          const uniq = [...new Set(terms.map((t) => t.trim()).filter((t) => t.length >= 3))];
-          if (!uniq.length) return safeSrc;
-          const pattern = new RegExp(`(${uniq.map((u) => escapeHtml(u).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-          return safeSrc.replace(pattern, '<mark class="paper-red-mistake">$1</mark>');
-        };
         const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
         const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
         const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
@@ -7402,7 +7670,7 @@
             const resp = await fetch(signedUrl);
             const txt = await resp.text();
             if (seq !== insp.renderSeq) return;
-            textPre.innerHTML = renderHighlightableText(txt);
+            textPre.innerHTML = renderHighlightableText(txt, d);
             fallback.hidden = true;
             mediaWrap.hidden = false;
             textPre.hidden = false;
@@ -7416,7 +7684,7 @@
             const extractedTxt = await extractOfficePreviewText(buf, ext);
             if (seq !== insp.renderSeq) return;
             if (extractedTxt) {
-              textPre.innerHTML = renderHighlightableText(extractedTxt);
+              textPre.innerHTML = renderHighlightableText(extractedTxt, d);
               fallback.hidden = true;
               mediaWrap.hidden = false;
               textPre.hidden = false;
@@ -8347,25 +8615,139 @@
               html: 'text/html; charset=utf-8',
               htm: 'text/html; charset=utf-8'
             };
+            const docData = insp.docData || null;
+            const anns = docData && Array.isArray(docData.annotations) ? docData.annotations : [];
+            const activeMode = insp.highlightMode === 'none' ? 'all' : insp.highlightMode;
+            const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
+            const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
             const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
-            if (officeExts.includes(ext)) {
-              const officeTxt = await extractOfficePreviewText(buf, ext);
-              const dlBlobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
-              if (win && win.document) {
-                win.document.open();
-                win.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(meta.fileName)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:24px;background:#f1f5f9;color:#0f172a}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}a.btn{background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}pre{background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:14px}</style></head><body><header><strong>${escapeHtml(meta.fileName)}</strong><a class="btn" href="${dlBlobUrl}" download="${escapeHtml(meta.fileName)}">Download Original</a></header><pre>${escapeHtml(officeTxt || 'Binary Office file — click Download Original above.')}</pre></body></html>`);
-                win.document.close();
-              } else {
+            const rawMime = mimeMap[ext] || (window.DocCheckDB && window.DocCheckDB.guessMimeType ? window.DocCheckDB.guessMimeType(meta.fileName, '') : 'application/octet-stream');
+            const dlBlobUrl = URL.createObjectURL(new Blob([buf], { type: rawMime }));
+
+            const writeAnnotatedTab = (title, bodyHtml, totalMarks) => {
+              if (!win || !win.document) {
                 window.open(dlBlobUrl, '_blank');
+                return;
               }
+              const barBadge = totalMarks
+                ? `<span class="err-pill">${totalMarks} Red Highlight${totalMarks === 1 ? '' : 's'}</span>`
+                : `<span class="ok-pill">No Flagged Errors</span>`;
+              const toggleBtnHtml = totalMarks
+                ? `<button type="button" class="btn btn-sec" id="dc-toggle-red">Hide Red Marks</button>`
+                : '';
+              win.document.open();
+              win.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{margin:0;background:#E2E8F0;color:#0F172A;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+.doc-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#FFFFFF;border-bottom:1px solid #CBD5E1;box-shadow:0 2px 10px rgba(15,23,42,.06);}
+.doc-bar__title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.95rem;font-weight:700;}
+.err-pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;}
+.ok-pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0;}
+.doc-bar__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn{border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:.82rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn-pri{background:#2563EB;color:#FFFFFF;}
+.btn-sec{background:#F1F5F9;color:#0F172A;border-color:#CBD5E1;}
+.doc-pages{max-width:920px;margin:20px auto 40px;padding:0 14px;display:flex;flex-direction:column;gap:22px;}
+.page-frame{position:relative;background:#FFFFFF;border-radius:10px;border:1px solid #CBD5E1;box-shadow:0 10px 28px rgba(15,23,42,.1);isolation:isolate;overflow:visible;}
+.page-frame img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;}
+.page-tag{position:absolute;bottom:10px;right:12px;font-size:.7rem;font-weight:700;color:#64748B;background:rgba(255,255,255,.9);padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;pointer-events:none;}
+.annotation-layer{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+.annotation-marker{position:absolute;box-sizing:border-box;pointer-events:none;}
+.annotation-box--red{border:2px solid #DC2626;background:transparent;border-radius:5px;}
+.annotation-circle--red{border:2px solid #DC2626;background:transparent;border-radius:999px;}
+.annotation-red-ink{position:absolute;inset:1px;border-radius:3px;background:#DC2626;mix-blend-mode:lighten;pointer-events:none;}
+.annotation-num-badge{position:absolute;top:50%;left:-21px;transform:translateY(-50%);min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#DC2626;color:#FFFFFF;font-size:.64rem;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.22);}
+.annotation-num-badge.is-badge-right{left:auto;right:-21px;}
+.annotation-num-badge.is-badge-top{top:-17px;right:-4px;left:auto;transform:none;}
+pre.doc-text-sheet{margin:0;padding:28px;background:#FFFFFF;border-radius:10px;border:1px solid #CBD5E1;box-shadow:0 10px 28px rgba(15,23,42,.1);white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:.86rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.paper-red-mistake{color:#DC2626;font-weight:700;background:rgba(239,68,68,.08);border-bottom:1.5px solid #DC2626;border-radius:2px;padding:0 2px;}
+body.hide-red .annotation-layer{display:none;}
+body.hide-red .paper-red-mistake{color:inherit;font-weight:inherit;background:transparent;border-bottom:none;padding:0;}
+@media print{body{background:#FFFFFF;}.doc-bar,.page-tag{display:none !important;}.doc-pages{margin:0;padding:0;max-width:none;gap:0;}.page-frame,pre.doc-text-sheet{box-shadow:none;border:none;border-radius:0;page-break-after:always;break-after:page;}}
+</style></head><body>
+<header class="doc-bar"><div class="doc-bar__title"><span>${escapeHtml(title)}</span>${barBadge}</div><div class="doc-bar__actions">${toggleBtnHtml}<button type="button" class="btn btn-sec" id="dc-print-pdf">Print / Save PDF</button><a class="btn btn-pri" href="${dlBlobUrl}" download="${escapeHtml(title)}">Download Original</a></div></header>
+<main class="doc-pages">${bodyHtml}</main>
+</body></html>`);
+              win.document.close();
+              const printBtn = win.document.getElementById('dc-print-pdf');
+              if (printBtn) printBtn.addEventListener('click', () => win.print());
+              const toggleBtn = win.document.getElementById('dc-toggle-red');
+              if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                  const hidden = win.document.body.classList.toggle('hide-red');
+                  toggleBtn.textContent = hidden ? 'Show Red Marks' : 'Hide Red Marks';
+                });
+              }
+            };
+
+            if (ext === 'pdf' && window.pdfjsLib) {
+              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+              const pageHtmlList = [];
+              let markCount = 0;
+              for (let p = 1; p <= (pdf.numPages || 1); p += 1) {
+                const page = await pdf.getPage(p);
+                const vp1 = page.getViewport({ scale: 1 });
+                const scale = (840 / vp1.width) * 1.5;
+                const viewport = page.getViewport({ scale });
+                const c = document.createElement('canvas');
+                c.width = viewport.width;
+                c.height = viewport.height;
+                await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+                const textContent = await page.getTextContent();
+                const pageLines = buildGroupedPdfLines(textContent, viewport, scale);
+                const { resolved, shapeMode } = resolveDocAnnotationRects(docData, pageLines, {
+                  page: p,
+                  shapeMode: insp.shapeMode,
+                  highlightMode: activeMode,
+                  selectedAnnId: insp.selectedAnnId,
+                  forceShowAll: insp.highlightMode === 'none'
+                });
+                markCount += resolved.length;
+                const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
+                const imgData = c.toDataURL('image/png');
+                pageHtmlList.push(`<div class="page-frame"><img src="${imgData}" alt="Page ${p}" /><div class="annotation-layer">${markersHtml}</div>${pdf.numPages > 1 ? `<span class="page-tag">Page ${p} / ${pdf.numPages}</span>` : ''}</div>`);
+              }
+              writeAnnotatedTab(meta.fileName || 'Document.pdf', pageHtmlList.join(''), markCount);
               return;
             }
-            const mime = mimeMap[ext] || (window.DocCheckDB && window.DocCheckDB.guessMimeType ? window.DocCheckDB.guessMimeType(meta.fileName, '') : 'application/octet-stream');
-            const blobUrl = URL.createObjectURL(new Blob([buf], { type: mime }));
+
+            if (imgExts.includes(ext)) {
+              const { resolved, shapeMode } = resolveDocAnnotationRects(docData, [], {
+                page: 1,
+                shapeMode: insp.shapeMode,
+                highlightMode: activeMode,
+                selectedAnnId: insp.selectedAnnId,
+                forceShowAll: insp.highlightMode === 'none'
+              });
+              const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
+              const imgHtml = `<div class="page-frame"><img src="${dlBlobUrl}" alt="${escapeHtml(meta.fileName || 'Document')}" /><div class="annotation-layer">${markersHtml}</div></div>`;
+              writeAnnotatedTab(meta.fileName || 'Image', imgHtml, resolved.length);
+              return;
+            }
+
+            if (textExts.includes(ext)) {
+              const rawTxt = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+              const markedHtml = renderHighlightableText(rawTxt, docData);
+              const markMatches = (markedHtml.match(/class="paper-red-mistake"/g) || []).length;
+              writeAnnotatedTab(meta.fileName || 'Document', `<pre class="doc-text-sheet">${markedHtml}</pre>`, markMatches);
+              return;
+            }
+
+            if (officeExts.includes(ext)) {
+              const officeTxt = await extractOfficePreviewText(buf, ext);
+              const markedHtml = officeTxt
+                ? renderHighlightableText(officeTxt, docData)
+                : escapeHtml('Binary Office file — click Download Original above.');
+              const markMatches = (markedHtml.match(/class="paper-red-mistake"/g) || []).length;
+              writeAnnotatedTab(meta.fileName || 'Document', `<pre class="doc-text-sheet">${markedHtml}</pre>`, markMatches);
+              return;
+            }
+
             if (win) {
-              win.location.replace(blobUrl);
+              win.location.replace(dlBlobUrl);
             } else {
-              window.open(blobUrl, '_blank');
+              window.open(dlBlobUrl, '_blank');
             }
           } catch (err) {
             if (win) win.location.replace(meta.signedUrl);
