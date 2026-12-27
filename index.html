@@ -348,7 +348,7 @@
       align-items: center;
       color: var(--text-navy);
       font: 800 0.98rem/1 var(--font-nav);
-      letter-spacing: -0.06em;
+      letter-spacing: -0.03em;
       white-space: nowrap;
       padding: 4px 2px;
     }
@@ -1662,12 +1662,16 @@
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
+      paint-order: stroke;
+      stroke: var(--bg-surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
       pointer-events: none;
       transition: opacity 160ms ease;
     }
 
     .line-point-label.is-dimmed {
-      opacity: 0.12;
+      display: none;
     }
 
     .graph-kpi-strip {
@@ -4590,7 +4594,7 @@
             <i class="lucide-icon" data-lucide="grip-vertical" aria-hidden="true"></i>
           </button>
           <a href="#overview" class="past-nav-brand" data-view-target="overview">
-            <span>DOCCHECK<i aria-hidden="true"></i></span>
+            <span>DocCheck<i aria-hidden="true"></i></span>
           </a>
         </div>
 
@@ -4706,8 +4710,8 @@
             <p class="card-subtitle">Tap any colored line below to see what it shows in simple words.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="tag-chip tag-chip--blue" id="overview-graph-summary-pill">0 Projects · 0 Files · 0%
-              Clean</span>
+            <span class="tag-chip tag-chip--blue" id="overview-graph-summary-pill">0/0 Projects Passed (0%) · 0
+              Files</span>
             <button type="button" class="btn btn--secondary btn--xs" data-view-target="settings-rules">Edit AI
               Rules</button>
           </div>
@@ -4738,12 +4742,12 @@
           </button>
           <button type="button" class="line-pill" data-graph-series="docs-pass-pct">
             <span class="line-swatch" style="background:#10B981;"></span>
-            <span>Passed Files %</span>
+            <span>Files Passed %</span>
             <strong id="legend-docs-pass-pct">—</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="overall-clean-pct">
             <span class="line-swatch" style="background:#06B6D4;"></span>
-            <span>Total Clean %</span>
+            <span>Projects Passed %</span>
             <strong id="legend-overall-clean-pct">—</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="alert-pct">
@@ -6008,9 +6012,15 @@
           out += `<text class="line-axis-text" x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end">${t}%</text>`;
         });
 
+        let lastAxisX = -Infinity;
         safeLabels.forEach((lbl, i) => {
-          const x = xAt(i).toFixed(1);
-          out += `<text class="line-axis-text" x="${x}" y="${H - 10}" text-anchor="middle">${escapeHtml(lbl)}</text>`;
+          const x = xAt(i);
+          const isEdge = i === 0 || i === xCount - 1;
+          const xStep = xCount > 10 ? Math.ceil(xCount / 9) : 1;
+          if (!isEdge && (i % xStep !== 0 || (x - lastAxisX) < 52 || (xAt(xCount - 1) - x) < 50)) return;
+          lastAxisX = x;
+          const anchor = xCount <= 1 ? 'middle' : (i === 0 ? 'start' : (i === xCount - 1 ? 'end' : 'middle'));
+          out += `<text class="line-axis-text" x="${x.toFixed(1)}" y="${H - 10}" text-anchor="${anchor}">${escapeHtml(lbl)}</text>`;
         });
 
         if (!hasData) {
@@ -6028,27 +6038,29 @@
           return aSel - bSel;
         });
 
-        // Compute non-overlapping point label offsets at each X column when showing all lines
-        const labelOffsets = {};
-        if (selectedGraphSeriesKey === 'all') {
-          safeLabels.forEach((_, xIdx) => {
-            const placedYs = [];
-            const entries = orderedSeries.map((s) => ({
-              key: s.key,
-              y: yAt(s.values[xIdx] ?? 0)
-            })).sort((a, b) => a.y - b.y);
-            const candidates = [-11, 16, -24, 28, -37];
-            entries.forEach((ent) => {
-              const chosen = candidates.find((off) => {
-                const candidateY = ent.y + off;
-                return candidateY >= 12 && candidateY <= padT + plotH - 2
-                  && placedYs.every((py) => Math.abs(candidateY - py) >= 13);
-              }) ?? (ent.y < padT + 22 ? 16 : -11);
-              placedYs.push(ent.y + chosen);
-              labelOffsets[`${ent.key}:${xIdx}`] = chosen;
-            });
-          });
-        }
+        const placedBoxes = [];
+        const tryPlaceLabel = (x, y, text, anchor) => {
+          const w = Math.max(24, String(text || '').length * 6.8 + 8);
+          const h = 14;
+          let x1 = x - w / 2;
+          if (anchor === 'start') x1 = x - 2;
+          else if (anchor === 'end') x1 = x - w + 2;
+          x1 = Math.max(padL - 4, Math.min(W - padR + 4 - w, x1));
+          const x2 = x1 + w;
+          const yOffsets = y < padT + 26 ? [16, 28, -11] : [-12, 16, -24, 28, -36];
+          for (const off of yOffsets) {
+            const cy = y + off;
+            const y1 = cy - h + 2;
+            const y2 = cy + 2;
+            if (y1 < 8 || y2 > padT + plotH + 4) continue;
+            const collides = placedBoxes.some((b) => x1 < b.x2 && x2 > b.x1 && y1 < b.y2 && y2 > b.y1);
+            if (!collides) {
+              placedBoxes.push({ x1, y1, x2, y2 });
+              return off;
+            }
+          }
+          return null;
+        };
 
         orderedSeries.forEach((s) => {
           const vals = s.values;
@@ -6066,23 +6078,35 @@
           out += `<path class="line-series-path ${isFocused ? 'is-focused' : ''} ${isDimmed ? 'is-dimmed' : ''}" d="${d}" stroke="${s.color}"${dashAttr} data-graph-line="${escapeHtml(s.key)}"></path>`;
           out += `<path class="line-hit-path" d="${d}" data-graph-line="${escapeHtml(s.key)}"><title>${escapeHtml(s.label)} — Click to inspect % and counts</title></path>`;
 
+          // Draw dots first, then place non-overlapping concise % labels (full details live cleanly in banner cards & hover tooltips)
+          const labelCandidates = [];
           pts.forEach(([x, y], i) => {
             const val = vals[i];
             const prev = i > 0 ? vals[i - 1] : val;
             const delta = i > 0 ? val - prev : 0;
             const r = isFocused ? 5.8 : 4.6;
             const det = s.details && s.details[i] ? s.details[i] : `${val}%`;
-            const showLabel = isFocused || i === vals.length - 1 || (safeLabels.length <= 5 && !isDimmed);
-            const yOff = isFocused ? (y < padT + 26 ? 18 : -12) : (labelOffsets[`${s.key}:${i}`] ?? -10);
             const deltaPart = isFocused && i > 0 && delta !== 0 ? ` (${delta > 0 ? '+' : ''}${delta}%)` : '';
-            const lblText = isFocused ? `${det}${deltaPart}` : `${val}%`;
             const anchor = xCount <= 1 ? 'middle' : (i === 0 ? 'start' : (i === xCount - 1 ? 'end' : 'middle'));
 
             out += `<circle class="line-series-dot ${isDimmed ? 'is-dimmed' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${s.color}" data-graph-line="${escapeHtml(s.key)}"><title>${escapeHtml(s.label)} (${escapeHtml(safeLabels[i])}): ${escapeHtml(det)}${escapeHtml(deltaPart)}</title></circle>`;
-            if (showLabel) {
-              out += `<text class="line-point-label ${isDimmed ? 'is-dimmed' : ''}" x="${x.toFixed(1)}" y="${(y + yOff).toFixed(1)}" text-anchor="${anchor}" fill="${s.color}">${escapeHtml(lblText)}</text>`;
-            }
+
+            if (isDimmed) return;
+            const wantLabel = isFocused || i === vals.length - 1 || (safeLabels.length <= 5);
+            if (!wantLabel) return;
+            const isPeak = i > 0 && i < vals.length - 1 && ((val >= prev && val > vals[i + 1]) || (val <= prev && val < vals[i + 1]));
+            const priority = i === vals.length - 1 ? 0 : (i === 0 ? 1 : (isPeak ? 2 : 3 + i));
+            labelCandidates.push({ i, x, y, anchor, text: `${val}%`, priority });
           });
+
+          if (!isDimmed) {
+            labelCandidates.sort((a, b) => a.priority - b.priority);
+            labelCandidates.forEach((cand) => {
+              const yOff = tryPlaceLabel(cand.x, cand.y, cand.text, cand.anchor);
+              if (yOff === null) return;
+              out += `<text class="line-point-label" x="${cand.x.toFixed(1)}" y="${(cand.y + yOff).toFixed(1)}" text-anchor="${cand.anchor}" fill="${s.color}">${escapeHtml(cand.text)}</text>`;
+            });
+          }
         });
 
         svg.innerHTML = out;
@@ -6317,9 +6341,9 @@
         document.getElementById('kpi-docs-failed').textContent = String(docsFailed);
         document.getElementById('kpi-missing-mandatory').textContent = String(docsMissing);
 
-        const cleanOverallPct = docsReceived ? Math.round((docsPassed / docsReceived) * 100) : 0;
+        const projPassOverallPct = totalProjects ? Math.round((passedProjects / totalProjects) * 100) : 0;
         const summaryPill = document.getElementById('overview-graph-summary-pill');
-        if (summaryPill) summaryPill.textContent = `${totalProjects} Projects · ${docsReceived} Files · ${cleanOverallPct}% Clean`;
+        if (summaryPill) summaryPill.textContent = `${passedProjects}/${totalProjects} Projects Passed (${projPassOverallPct}%) · ${docsReceived} Files`;
 
         // Single Big Unified Percentage & Counts Graph (0% - 100%)
         const chrono = [...list].reverse();
@@ -6337,8 +6361,8 @@
           alertPctVals.push(0); alertPctDetails.push('0% Start');
         }
 
-        let runTotalDocs = 0;
-        let runPassedDocs = 0;
+        let runTotalProjects = 0;
+        let runPassedProjects = 0;
         chrono.forEach(({ p, ev }) => {
           const totalF = p.docs.length;
           const passedF = p.overrideApproved ? totalF : ev.passedDocsCount;
@@ -6348,17 +6372,17 @@
           const denom = Math.max(totalF + ev.missingTypes.length, 4);
           const alertPct = p.overrideApproved ? 0 : Math.min(100, Math.round((issueF / denom) * 100));
 
-          runTotalDocs += totalF;
-          runPassedDocs += passedF;
-          const cumPct = runTotalDocs ? Math.round((runPassedDocs / runTotalDocs) * 100) : 0;
+          runTotalProjects += 1;
+          if (p.overrideApproved || ev.status === 'passed') runPassedProjects += 1;
+          const cumPct = runTotalProjects ? Math.round((runPassedProjects / runTotalProjects) * 100) : 0;
 
           lineLabels.push(p.id);
           aiScoreVals.push(aiScorePct);
           aiScoreDetails.push(`${aiScorePct}% (${ev.aiVerified ? (p.overrideApproved ? 'Approved' : (ev.status === 'passed' ? 'Passed' : (ev.status === 'failed' ? 'Failed' : 'Review'))) : 'Waiting'})`);
           docPassPctVals.push(docPassPct);
-          docPassPctDetails.push(`${passedF} of ${totalF} passed (${docPassPct}%)`);
+          docPassPctDetails.push(`${passedF} of ${totalF} files passed (${docPassPct}%)`);
           overallCleanVals.push(cumPct);
-          overallCleanDetails.push(`${runPassedDocs} of ${runTotalDocs} clean so far (${cumPct}%)`);
+          overallCleanDetails.push(`${runPassedProjects} of ${runTotalProjects} projects passed (${cumPct}%)`);
           alertPctVals.push(alertPct);
           alertPctDetails.push(issueF ? `${issueF} problem${issueF === 1 ? '' : 's'} (${alertPct}%)` : 'No problems (0%)');
         });
@@ -6383,19 +6407,19 @@
           },
           {
             key: 'docs-pass-pct',
-            label: 'Passed Files %',
+            label: 'Files Passed %',
             color: '#10B981',
             values: docPassPctVals,
             details: docPassPctDetails,
-            meaning: 'Shows how many files passed inside each project (for example: 2 out of 3 passed = 67%, all 4 passed = 100%).'
+            meaning: 'Shows what % of files passed inside each project (for example: 2 of 3 files passed = 67%, all 4 passed = 100%).'
           },
           {
             key: 'overall-clean-pct',
-            label: 'Total Clean %',
+            label: 'Projects Passed %',
             color: '#06B6D4',
             values: overallCleanVals,
             details: overallCleanDetails,
-            meaning: 'Shows your running average of clean passed files across all projects added up so far.'
+            meaning: 'Shows what % of total projects passed overall up to that point (for example: 6 of 12 projects passed = 50%).'
           },
           {
             key: 'alert-pct',
