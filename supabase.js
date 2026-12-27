@@ -55,6 +55,40 @@
     return String(name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
   }
 
+  function guessMimeType(fileName, fallbackType) {
+    const ext = (String(fileName || '').includes('.') ? String(fileName).split('.').pop() : '').toLowerCase();
+    const map = {
+      pdf: 'application/pdf',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      bmp: 'image/bmp',
+      svg: 'image/svg+xml',
+      tif: 'image/tiff',
+      tiff: 'image/tiff',
+      heic: 'image/heic',
+      heif: 'image/heif',
+      txt: 'text/plain; charset=utf-8',
+      log: 'text/plain; charset=utf-8',
+      md: 'text/markdown; charset=utf-8',
+      csv: 'text/csv; charset=utf-8',
+      json: 'application/json; charset=utf-8',
+      xml: 'application/xml; charset=utf-8',
+      html: 'text/html; charset=utf-8',
+      htm: 'text/html; charset=utf-8',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      odt: 'application/vnd.oasis.opendocument.text',
+      ods: 'application/vnd.oasis.opendocument.spreadsheet',
+      zip: 'application/zip'
+    };
+    if (ext && map[ext]) return map[ext];
+    return fallbackType && fallbackType !== 'application/octet-stream' ? fallbackType : 'application/octet-stream';
+  }
+
   /**
    * Fetches projects, documents, approved authorities, AI rules, and notifications from Supabase.
    */
@@ -180,7 +214,7 @@
         badgeText,
         badgeClass: uiSt === 'failed' ? 'status-badge--failed' : (uiSt === 'passed' ? 'status-badge--passed' : (uiSt === 'pending' ? 'status-badge--info' : 'status-badge--review')),
         ocr: d.ocr_confidence != null ? `${d.ocr_confidence}%` : 'Pending',
-        modelUsed: (d.extracted_data && d.extracted_data.modelUsed) ? d.extracted_data.modelUsed : (docAiDone ? 'Gemini AI' : 'Pending AI'),
+        modelUsed: (d.extracted_data && d.extracted_data.modelUsed) ? d.extracted_data.modelUsed : (docAiDone ? 'Unrecorded (Recheck)' : 'Pending AI'),
         docType: d.doc_type,
         refNo: d.ref_no || d.doc_code,
         issuer: d.issuer || (parent ? parent.client_name : 'Submitted File'),
@@ -307,7 +341,7 @@
         const targetPath = `${projectCode}/${Date.now()}_${i}_${sanitizeFilename(rawName)}`;
         const { error: upErr } = await sb.storage
           .from(STORAGE_BUCKET)
-          .upload(targetPath, f, { upsert: true, contentType: f.type || undefined });
+          .upload(targetPath, f, { upsert: true, contentType: guessMimeType(rawName, f.type) });
         if (upErr) storageErrors.push(`${displayName}: ${upErr.message}`);
         else storagePath = targetPath;
       }
@@ -477,7 +511,7 @@
     const rawName = file.name || 'document';
     const ext = (rawName.includes('.') ? rawName.split('.').pop() : 'FILE').toUpperCase();
     const targetPath = `${projectCode}/${Date.now()}_${sanitizeFilename(rawName)}`;
-    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(targetPath, file, { upsert: true, contentType: file.type || undefined });
+    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(targetPath, file, { upsert: true, contentType: guessMimeType(rawName, file.type) });
     if (upErr) throw upErr;
 
     if (docRow.storage_path) {
@@ -525,7 +559,7 @@
       docCodesUsed.push(dCode);
       const ext = (rawName.includes('.') ? rawName.split('.').pop() : 'FILE').toUpperCase();
       const targetPath = `${projectCode}/${Date.now()}_${i}_${sanitizeFilename(rawName)}`;
-      const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(targetPath, f, { upsert: true, contentType: f.type || undefined });
+      const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(targetPath, f, { upsert: true, contentType: guessMimeType(rawName, f.type) });
       if (upErr) throw upErr;
 
       const { error: docErr } = await sb.from('documents').insert({
@@ -575,6 +609,44 @@
     }).eq('id', projRow.id);
   }
 
+  async function clearProjectOverride(projectCode) {
+    const sb = getClient();
+    if (!sb || !projectCode) return;
+    await sb.from('projects').update({ override_approved: false }).eq('project_code', projectCode);
+  }
+
+  async function deleteProject(projectCode) {
+    const sb = getClient();
+    if (!sb) throw new Error('Supabase JS client not loaded');
+    if (!projectCode) throw new Error('projectCode is required');
+
+    const { data: projRow, error: projErr } = await sb.from('projects').select('id').eq('project_code', projectCode).maybeSingle();
+    if (projErr) throw projErr;
+    if (!projRow) return;
+
+    const { data: docRows } = await sb.from('documents').select('id, storage_path').eq('project_id', projRow.id);
+    const pathsToDelete = new Set((docRows || []).map((d) => d.storage_path).filter(Boolean));
+
+    // Also sweep storage folder & extracted subfolder for complete cleanup
+    const collectFolder = async (prefix) => {
+      const { data: items } = await sb.storage.from(STORAGE_BUCKET).list(prefix, { limit: 200 });
+      (items || []).forEach((it) => {
+        if (it && it.name && it.id) pathsToDelete.add(`${prefix}/${it.name}`);
+      });
+    };
+    await collectFolder(projectCode).catch(() => {});
+    await collectFolder(`${projectCode}/extracted`).catch(() => {});
+
+    if (pathsToDelete.size > 0) {
+      await sb.storage.from(STORAGE_BUCKET).remove(Array.from(pathsToDelete)).catch(() => {});
+    }
+
+    await sb.from('notifications').delete().eq('project_id', projRow.id);
+    await sb.from('documents').delete().eq('project_id', projRow.id);
+    const { error: delProjErr } = await sb.from('projects').delete().eq('id', projRow.id);
+    if (delProjErr) throw delProjErr;
+  }
+
   global.DocCheckDB = {
     SUPABASE_URL,
     STORAGE_BUCKET,
@@ -585,6 +657,8 @@
     replaceProjectDocument,
     addProjectDocuments,
     removeProjectDocument,
+    clearProjectOverride,
+    deleteProject,
     approveProject,
     createNotification,
     markAllNotificationsRead,
@@ -595,6 +669,7 @@
     removeAiRule,
     restoreDefaultAiRules,
     getSignedFileUrl,
+    guessMimeType,
     toDbStatus
   };
 })(window);

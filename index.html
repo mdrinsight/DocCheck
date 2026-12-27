@@ -3342,8 +3342,13 @@
 
       .past-nav-links,
       .nav-drag-handle,
-      #navDockCycleBtn {
-        display: none;
+      #navDockCycleBtn,
+      #setting-dock-box {
+        display: none !important;
+      }
+
+      .setting-options-grid {
+        grid-template-columns: 1fr;
       }
 
       .nav-mobile-toggle {
@@ -4071,6 +4076,8 @@
           <button type="button" class="btn btn--secondary btn--sm" data-view-target="upload">+ Submit Project</button>
           <button type="button" id="pd-inspect-first-btn" class="btn btn--primary btn--sm"
             data-view-target="inspector">Inspect Docs</button>
+          <button type="button" id="pd-delete-project-btn" class="btn btn--ghost btn--sm"
+            style="color:var(--red-ink);border:1px solid var(--red-line);">Delete Project</button>
         </div>
       </div>
 
@@ -4478,7 +4485,7 @@
                   </div>
                 </div>
 
-                <div class="setting-option-box">
+                <div class="setting-option-box" id="setting-dock-box">
                   <div class="setting-option-box__head">
                     <strong>Menu Position</strong>
                     <span>Place navigation bar at top, left, or right</span>
@@ -5363,7 +5370,7 @@
                   <td>${mandatoryText}</td>
                   <td><div class="score-cell"><progress class="score-bar ${m.bar}" value="${ev.score}" max="100"></progress><span class="score-value">${ev.aiVerified ? `${ev.score}%` : '—'}</span></div></td>
                   <td><span class="status-badge ${m.cls}">${m.label}</span>${notifyTag}</td>
-                  <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review' : 'Open'}</button>${inspectDoc ? `<button type="button" class="btn btn--secondary btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${inspectDoc.id}">Inspect</button>` : ''}</div></td>
+                  <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review' : 'Open'}</button>${inspectDoc ? `<button type="button" class="btn btn--secondary btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${inspectDoc.id}">Inspect</button>` : ''}<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);" data-delete-project="${p.id}">Delete</button></div></td>
                 </tr>`;
             }).join('')
             : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:26px;">No projects uploaded yet. Click <strong>+ Submit Project</strong> to add your first batch.</td></tr>';
@@ -5427,7 +5434,10 @@
 
                   <div class="project-card__footer">
                     <span class="tag-chip ${ev.status === 'passed' ? 'tag-chip--blue' : ''}">${!ev.aiVerified ? 'Click to verify with AI' : (missingCount ? `Missed: ${ev.missingTypes.join(', ')}` : (ev.adminNotified ? 'Click to inspect mistakes' : 'All Documents Verified ✓'))}</span>
-                    <button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review Docs →' : 'View Docs →'}</button>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);" data-delete-project="${p.id}">Delete</button>
+                      <button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review Docs →' : 'View Docs →'}</button>
+                    </div>
                   </div>
                 </article>`;
             }).join('')
@@ -5682,21 +5692,23 @@
           if (revBtnEmpty) revBtnEmpty.hidden = true;
           const recheckEmpty = document.getElementById('pd-recheck-controls');
           if (recheckEmpty) recheckEmpty.hidden = true;
+          const delBtnEmpty = document.getElementById('pd-delete-project-btn');
+          if (delBtnEmpty) delBtnEmpty.hidden = true;
           return;
         }
         activeProjectId = id;
         const ev = evaluateProject(p);
         const m = statusMeta(ev.status);
 
+        const delBtnPd = document.getElementById('pd-delete-project-btn');
+        if (delBtnPd) delBtnPd.hidden = false;
+
         const recheckWrap = document.getElementById('pd-recheck-controls');
         const runAiBtn = document.getElementById('pd-run-ai-btn');
         if (recheckWrap && runAiBtn) {
-          const isFailedOrReview = ev.aiVerified && (ev.status === 'failed' || ev.status === 'needs-review') && !p.overrideApproved;
-          const isPendingAi = !ev.aiVerified && !p.overrideApproved;
-          const showRecheck = isFailedOrReview || isPendingAi;
-          recheckWrap.hidden = !showRecheck;
-          recheckWrap.style.display = showRecheck ? 'flex' : 'none';
-          runAiBtn.textContent = isPendingAi ? 'Verify with AI' : 'Recheck with AI';
+          recheckWrap.hidden = false;
+          recheckWrap.style.display = 'flex';
+          runAiBtn.textContent = !ev.aiVerified ? 'Verify with AI' : 'Recheck with AI';
         }
 
         const revBtn = document.getElementById('pd-mark-reviewed-btn');
@@ -5718,7 +5730,7 @@
         document.getElementById('pd-code').textContent = id;
         document.getElementById('pd-client').textContent = p.client;
         document.getElementById('pd-submitted').textContent = p.submitted;
-        document.getElementById('pd-model-used').textContent = p.modelUsed || (ev.aiVerified ? 'Gemini AI' : 'Pending AI');
+        document.getElementById('pd-model-used').textContent = p.modelUsed || (ev.aiVerified ? 'Unrecorded (Recheck)' : 'Pending AI');
         document.getElementById('pd-mandatory-count').textContent = !ev.aiVerified
           ? `${p.docs.length} uploaded (Pending AI)`
           : (ev.missingTypes.length ? `${ev.presentCount} / 4 (${ev.missingTypes.length} Missing — FAILED)` : '4 / 4 Present');
@@ -6088,12 +6100,12 @@
         }
 
         insp.signedUrl = signedUrl;
+        const ext = (d.fileExt || (d.title.split('.').pop() || '')).toLowerCase();
+        insp.openFileMeta = { signedUrl, fileName: d.title || 'document', ext };
         if (openLink) {
           openLink.href = signedUrl;
           openLink.hidden = false;
         }
-
-        const ext = (d.fileExt || (d.title.split('.').pop() || '')).toLowerCase();
         const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
         const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
         const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
@@ -6365,7 +6377,53 @@
         if (e.key === 'Escape' && !navNotificationsPane.hidden) setNavNotificationsOpen(false);
       });
 
+      async function handleDeleteProject(projectId, triggerBtn) {
+        if (!projectId) return;
+        const p = DEMO_PROJECTS[projectId];
+        const label = p ? `${p.name} (${projectId})` : projectId;
+        if (!window.confirm(`Delete project "${label}"? This removes the project and all its documents.`)) return;
+
+        const origText = triggerBtn ? triggerBtn.textContent : '';
+        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'Deleting...'; }
+        try {
+          if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+            await window.DocCheckDB.deleteProject(projectId);
+          }
+          clearProjectReviewed(projectId);
+          if (p && Array.isArray(p.docs)) {
+            p.docs.forEach((d) => { if (d && d.id) delete DEMO_DOCS[d.id]; });
+          }
+          delete DEMO_PROJECTS[projectId];
+          liveNotifications = liveNotifications.filter((n) => n.projectId !== projectId);
+
+          if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+            await syncFromSupabase(false);
+          } else {
+            renderDashboard();
+          }
+          if (activeProjectId === projectId) {
+            const nextId = Object.keys(DEMO_PROJECTS)[0] || '';
+            loadProject(nextId);
+            const curView = document.querySelector('.view-panel:not([hidden])');
+            if (curView && curView.dataset.view === 'project-detail') {
+              switchView('projects');
+            }
+          }
+          showToast(`Deleted project ${projectId}.`);
+        } catch (err) {
+          showToast(`Delete failed: ${err && err.message ? err.message : 'Check permissions'}`);
+        } finally {
+          if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origText; }
+        }
+      }
+
       document.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-project]');
+        if (delBtn) {
+          e.stopPropagation();
+          handleDeleteProject(delBtn.dataset.deleteProject, delBtn);
+          return;
+        }
         const t = e.target.closest('[data-view-target]');
         if (!t) return;
         if (t.tagName === 'A') e.preventDefault();
@@ -6624,6 +6682,76 @@
         });
       }
 
+      const pdDeleteProjBtn = document.getElementById('pd-delete-project-btn');
+      if (pdDeleteProjBtn) {
+        pdDeleteProjBtn.addEventListener('click', () => {
+          if (activeProjectId) handleDeleteProject(activeProjectId, pdDeleteProjBtn);
+        });
+      }
+
+      const openFileLinkEl = document.getElementById('inspector-open-file-link');
+      if (openFileLinkEl) {
+        openFileLinkEl.addEventListener('click', async (e) => {
+          const meta = insp.openFileMeta;
+          if (!meta || !meta.signedUrl) return;
+          e.preventDefault();
+          const win = window.open('', '_blank');
+          if (win && win.document) {
+            win.document.title = meta.fileName || 'Document';
+            win.document.body.innerHTML = '<p style="font-family:system-ui,sans-serif;padding:24px;color:#334155;">Opening document...</p>';
+          }
+          try {
+            const resp = await fetch(meta.signedUrl);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const buf = await resp.arrayBuffer();
+            const ext = String(meta.ext || '').toLowerCase();
+            const mimeMap = {
+              pdf: 'application/pdf',
+              jpg: 'image/jpeg',
+              jpeg: 'image/jpeg',
+              png: 'image/png',
+              webp: 'image/webp',
+              gif: 'image/gif',
+              bmp: 'image/bmp',
+              svg: 'image/svg+xml',
+              tif: 'image/tiff',
+              tiff: 'image/tiff',
+              txt: 'text/plain; charset=utf-8',
+              log: 'text/plain; charset=utf-8',
+              md: 'text/plain; charset=utf-8',
+              csv: 'text/csv; charset=utf-8',
+              json: 'application/json; charset=utf-8',
+              xml: 'application/xml; charset=utf-8',
+              html: 'text/html; charset=utf-8',
+              htm: 'text/html; charset=utf-8'
+            };
+            const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
+            if (officeExts.includes(ext)) {
+              const officeTxt = await extractOfficePreviewText(buf, ext);
+              const dlBlobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
+              if (win && win.document) {
+                win.document.open();
+                win.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(meta.fileName)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:24px;background:#f1f5f9;color:#0f172a}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}a.btn{background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}pre{background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:14px}</style></head><body><header><strong>${escapeHtml(meta.fileName)}</strong><a class="btn" href="${dlBlobUrl}" download="${escapeHtml(meta.fileName)}">Download Original</a></header><pre>${escapeHtml(officeTxt || 'Binary Office file — click Download Original above.')}</pre></body></html>`);
+                win.document.close();
+              } else {
+                window.open(dlBlobUrl, '_blank');
+              }
+              return;
+            }
+            const mime = mimeMap[ext] || (window.DocCheckDB && window.DocCheckDB.guessMimeType ? window.DocCheckDB.guessMimeType(meta.fileName, '') : 'application/octet-stream');
+            const blobUrl = URL.createObjectURL(new Blob([buf], { type: mime }));
+            if (win) {
+              win.location.replace(blobUrl);
+            } else {
+              window.open(blobUrl, '_blank');
+            }
+          } catch (err) {
+            if (win) win.location.replace(meta.signedUrl);
+            else window.open(meta.signedUrl, '_blank', 'noopener');
+          }
+        });
+      }
+
       document.getElementById('pd-run-ai-btn').addEventListener('click', async () => {
         if (!activeProjectId || !window.DocCheckAI) return;
         const btn = document.getElementById('pd-run-ai-btn');
@@ -6636,6 +6764,10 @@
         btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
         try {
           clearProjectReviewed(activeProjectId);
+          if (DEMO_PROJECTS[activeProjectId]) DEMO_PROJECTS[activeProjectId].overrideApproved = false;
+          if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.clearProjectOverride === 'function') {
+            await window.DocCheckDB.clearProjectOverride(activeProjectId);
+          }
           const out = await window.DocCheckAI.verifyProject(activeProjectId, chosenModel);
           const st = (out && out.result && out.result.project_status) || 'COMPLETE';
           const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
