@@ -259,7 +259,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 0 10px 0 14px;
+      padding: 0 10px;
     }
 
     .nav-left-cluster {
@@ -420,8 +420,16 @@
       color: var(--text-slate);
       display: grid;
       place-items: center;
+      flex-shrink: 0;
       cursor: pointer;
       transition: all 180ms var(--ease);
+    }
+
+    .theme-toggle-btn svg,
+    .nav-orb-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
     }
 
     .theme-toggle-btn:hover,
@@ -527,6 +535,10 @@
     }
 
     .mobile-nav-drawer a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 10px 14px;
       border-radius: 10px;
       font: 700 12.5px/1.2 var(--font-nav);
@@ -1720,7 +1732,7 @@
       font-size: 0.69rem;
       font-weight: 700;
       color: var(--red-ink);
-      margin-top: 3px;
+      margin-top: 0;
     }
 
     /* Organized Settings Shell */
@@ -2257,24 +2269,153 @@
        ========================================================================= */
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
     }
 
     .project-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 20px;
+      border-radius: 13px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      transition: border-color 160ms ease, box-shadow 160ms ease;
+      gap: 8px;
+      transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
     }
 
     .project-card:hover {
       border-color: var(--blue-border);
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .project-card.is-selected {
+      border-color: var(--blue-primary);
+      background: var(--blue-soft);
+    }
+
+    .project-row-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .proj-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .proj-select-cb {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      accent-color: var(--blue-primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .project-row-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .project-row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .project-row-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .project-row-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn--sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .icon-btn--sm svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .bulk-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: var(--bg-offwhite);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+    }
+
+    .bulk-select-bar.has-selection {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .bulk-select-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--text-navy);
+      cursor: pointer;
+    }
+
+    .project-card__details {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      animation: fadeSlide 150ms var(--ease);
+    }
+
+    .project-card__details[hidden] {
+      display: none;
+    }
+
+    .list-show-more-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 10px;
     }
 
     .project-card__top {
@@ -2384,9 +2525,55 @@
     /* Upload */
     .upload-layout {
       display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
       gap: 20px;
       align-items: start;
+    }
+
+    .upload-form-card {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .upload-right-col {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .upload-live-result {
+      grid-column: 1;
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-color: var(--blue-border);
+      min-width: 0;
+    }
+
+    .upload-result-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .upload-result-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .upload-result-score {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-navy);
     }
 
     .form-grid {
@@ -2531,11 +2718,170 @@
       color: var(--text-muted);
     }
 
-    /* Project Detail */
-    .workspace-summary-grid {
+    /* Project Detail — Extreme Minimal Hero & Collapsible Metadata */
+    .pd-hero-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pd-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .pd-score-cluster {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .pd-score-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pd-score-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-navy);
+    }
+
+    .pd-score-caption {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pd-recheck-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pd-recheck-cluster .select-input--sm {
+      max-width: 190px;
+      height: 32px;
+      font-size: 0.78rem;
+    }
+
+    .pd-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pd-progress-wrap .progress-bar {
+      height: 6px;
+    }
+
+    .pd-status-note {
+      font-size: 0.8rem;
+      color: var(--text-slate);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .pd-hero-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pd-hero-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pd-details-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-offwhite);
+      color: var(--text-slate);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .pd-details-toggle:hover {
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+      background: var(--blue-soft);
+    }
+
+    .pd-meta-collapse {
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .pd-meta-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .pd-meta-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .pd-meta-cell dt {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .pd-meta-cell dd {
+      margin: 0;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-navy);
+      overflow-wrap: anywhere;
+    }
+
+    .pd-stack-col {
+      display: flex;
+      flex-direction: column;
       gap: 14px;
+    }
+
+    .pd-rules-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pd-rules-summary-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .summary-label {
@@ -2579,40 +2925,43 @@
       gap: 18px;
     }
 
-    .checklist-items,
-    .rules-summary-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    .checklist-card {
+      padding: 9px 11px;
     }
 
-    .checklist-item {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 12px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-offwhite);
-    }
-
-    .checklist-item.is-passed {
+    .checklist-card.is-passed {
       background: var(--green-bg);
       border-color: var(--green-line);
     }
 
-    .checklist-item.is-passed svg {
+    .checklist-card.is-passed .check-icon-badge svg {
       color: var(--green-ink);
     }
 
-    .checklist-item.is-failed {
+    .checklist-card.is-failed {
       background: var(--red-bg);
       border-color: var(--red-line);
     }
 
-    .checklist-item.is-failed svg {
+    .checklist-card.is-failed .check-icon-badge svg {
       color: var(--red-ink);
+    }
+
+    .check-icon-badge--xs {
+      width: 24px;
+      height: 24px;
+    }
+
+    .check-icon-badge--xs svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .checklist-items,
+    .rules-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .check-icon-badge {
@@ -2657,30 +3006,32 @@
     .measure-box {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 11px 12px;
+      gap: 5px;
+      padding: 8px 10px;
       border-radius: 10px;
       background: var(--bg-offwhite);
       border: 1px solid var(--border-subtle);
+      min-width: 0;
     }
 
     .measure-box__head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
+      gap: 6px;
+      font-size: 0.72rem;
       color: var(--text-slate);
     }
 
     .measure-box__head strong {
       color: var(--text-navy);
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .measure-track {
       width: 100%;
-      height: 9px;
+      height: 6px;
       border-radius: 999px;
       background: var(--bg-subtle);
       overflow: hidden;
@@ -2750,11 +3101,11 @@
     .pd-measuring-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 11px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 340px) {
       .pd-measuring-grid {
         grid-template-columns: 1fr;
       }
@@ -2850,8 +3201,107 @@
       min-height: 440px;
       max-height: 680px;
       overflow: auto;
-      padding: clamp(12px, 3vw, 24px);
+      padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px);
       display: block;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .insp-error-bar {
+      padding: 9px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .insp-err-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .insp-err-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-offwhite);
+      color: var(--text-slate);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 210px;
+      transition: all 140ms ease;
+    }
+
+    .insp-err-pill span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .insp-err-pill:hover {
+      border-color: var(--red-solid);
+      color: var(--red-ink);
+    }
+
+    .insp-err-pill.is-active {
+      background: var(--red-bg);
+      border-color: var(--red-solid);
+      color: var(--red-ink);
+    }
+
+    .insp-err-pill--neutral.is-active {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #FFFFFF;
+    }
+
+    .insp-err-callout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-line);
+      font-size: 0.78rem;
+      color: var(--text-navy);
+      line-height: 1.4;
+    }
+
+    .insp-err-callout__body {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .insp-err-callout__nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .issue-num-pill {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-right: 5px;
+      vertical-align: middle;
     }
 
     .document-stage {
@@ -2971,8 +3421,6 @@
       color: #0F172A;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 620px;
-      overflow: auto;
     }
 
     .annotation-layer {
@@ -2986,46 +3434,101 @@
       position: absolute;
       pointer-events: auto;
       cursor: pointer;
-      transition: all 140ms ease;
+      transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
       box-sizing: border-box;
+      z-index: 4;
+    }
+
+    .annotation-marker:hover {
+      z-index: 18;
     }
 
     .annotation-box--red {
-      border: 2.5px solid #DC2626;
-      background: rgba(220, 38, 38, 0.11);
-      border-radius: 6px;
-      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18);
+      border: 3px solid #DC2626;
+      background: rgba(239, 68, 68, 0.10);
+      border-radius: 7px;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.96), 0 0 0 4.5px rgba(220, 38, 38, 0.28), 0 4px 14px rgba(220, 38, 38, 0.30);
     }
 
     .annotation-circle--red {
-      border: 3px solid #EF4444;
-      background: rgba(239, 68, 68, 0.09);
-      border-radius: 50%;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+      border: 3.5px solid #DC2626;
+      background: rgba(239, 68, 68, 0.10);
+      border-radius: 999px;
+      box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.96), 0 0 0 5.5px rgba(220, 38, 38, 0.30), 0 4px 16px rgba(220, 38, 38, 0.35);
+    }
+
+    @keyframes annFocusPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 6px rgba(220, 38, 38, 0.45), 0 6px 22px rgba(220, 38, 38, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 9px rgba(220, 38, 38, 0.24), 0 8px 26px rgba(220, 38, 38, 0.52);
+      }
     }
 
     .annotation-marker.is-focused {
-      box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.34);
-      transform: scale(1.03);
-      z-index: 6;
+      border-width: 3.5px;
+      background: rgba(239, 68, 68, 0.15);
+      animation: annFocusPulse 1.8s ease-in-out infinite;
+      transform: scale(1.02);
+      z-index: 25;
+    }
+
+    .annotation-num-badge {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #B91C1C;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+      pointer-events: none;
     }
 
     .annotation-tag {
       position: absolute;
-      top: -19px;
+      bottom: calc(100% + 7px);
       left: 50%;
       transform: translateX(-50%);
-      background: #DC2626;
+      background: #B91C1C;
       color: #FFFFFF;
-      font-size: 0.64rem;
+      border: 1.5px solid #FFFFFF;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      max-width: min(240px, calc(100vw - 80px));
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      line-height: 1.28;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: normal;
+      width: max-content;
+      max-width: min(230px, 60vw);
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.34);
+      pointer-events: auto;
+    }
+
+    .annotation-tag.is-tag-bottom {
+      bottom: auto;
+      top: calc(100% + 7px);
+    }
+
+    .annotation-tag.is-tag-left {
+      left: 0;
+      transform: none;
+    }
+
+    .annotation-tag.is-tag-right {
+      left: auto;
+      right: 0;
+      transform: none;
     }
 
     .inspector-viewer__footer {
@@ -3244,6 +3747,16 @@
         grid-template-columns: 1fr;
       }
 
+      body[data-nav-dock="left"] .upload-form-card,
+      body[data-nav-dock="left"] .upload-right-col,
+      body[data-nav-dock="left"] .upload-live-result,
+      body[data-nav-dock="right"] .upload-form-card,
+      body[data-nav-dock="right"] .upload-right-col,
+      body[data-nav-dock="right"] .upload-live-result {
+        grid-column: auto;
+        grid-row: auto;
+      }
+
       body[data-nav-dock="left"] .projects-grid,
       body[data-nav-dock="right"] .projects-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3259,6 +3772,13 @@
       .inspector-layout,
       .upload-layout {
         grid-template-columns: 1fr;
+      }
+
+      .upload-form-card,
+      .upload-right-col,
+      .upload-live-result {
+        grid-column: auto;
+        grid-row: auto;
       }
 
       .kpi-grid,
@@ -3398,7 +3918,7 @@
         grid-template-columns: 1fr;
       }
 
-      /* Mobile & Tablet: Stack data tables cleanly as full-width cards so ZERO columns are hidden */
+      /* Mobile & Tablet: Stack data tables cleanly as full-width flex cards so ZERO columns collide or get squeezed */
       .table-responsive {
         border: none;
         background: transparent;
@@ -3418,11 +3938,12 @@
       .data-table tbody tr {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
         gap: 6px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
+        padding: 11px 13px;
+        margin-bottom: 9px;
         border: 1px solid var(--border-light);
-        border-radius: 12px;
+        border-radius: 13px;
         background: var(--bg-surface);
         box-shadow: var(--shadow-subtle);
       }
@@ -3435,37 +3956,57 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 6px 10px;
         flex-wrap: wrap;
-        gap: 6px 12px;
         width: 100%;
-        padding: 6px 0;
-        border-bottom: 1px dashed var(--border-subtle);
-        font-size: 0.82rem;
+        padding: 1px 0;
+        border-bottom: none;
+        font-size: 0.78rem;
         text-align: right;
         overflow-wrap: anywhere;
       }
 
+      .data-table td:nth-child(1) {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 2px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
       .data-table td:last-child {
-        border-bottom: none;
-        padding-bottom: 2px;
+        justify-content: flex-end;
+        padding-top: 7px;
+        margin-top: 2px;
+        border-top: 1px dashed var(--border-subtle);
       }
 
       .data-table td::before {
         content: attr(data-label);
-        font-size: 0.69rem;
-        font-weight: 800;
+        font-size: 0.66rem;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
         color: var(--text-muted);
+        margin-right: auto;
         text-align: left;
         flex-shrink: 0;
+      }
+
+      .data-table td:nth-child(1)::before,
+      .data-table td:last-child::before {
+        content: none;
       }
 
       .data-table td[colspan] {
         display: block;
         text-align: center;
-        border-bottom: none;
         padding: 18px 8px;
+        border-bottom: none;
       }
 
       .data-table td[colspan]::before {
@@ -3473,14 +4014,23 @@
       }
 
       .data-table td .score-cell {
-        min-width: 0;
-        flex: 1 1 140px;
+        min-width: 115px;
+        flex: 0 1 185px;
         max-width: 210px;
         justify-content: flex-end;
+        gap: 8px;
       }
 
       .data-table td .cell-sub {
         text-align: right;
+      }
+
+      .data-table td:nth-child(1) .cell-sub {
+        text-align: left;
+      }
+
+      .pd-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -3488,34 +4038,206 @@
       body[data-nav-dock="left"] .app-main,
       body[data-nav-dock="right"] .app-main,
       .app-main {
-        padding: 82px 12px 84px !important;
+        padding: 78px 10px 84px !important;
+      }
+
+      .view-panel {
+        gap: 12px;
+      }
+
+      .view-title {
+        font-size: 1.24rem;
+      }
+
+      .view-subtitle {
+        font-size: 0.79rem;
       }
 
       .past-nav-header {
-        padding: 0 10px;
+        padding: 0 8px;
       }
 
       .past-navbar {
-        padding: 0 8px 0 12px;
-        gap: 6px;
+        padding: 0 8px 0 11px;
+        gap: 5px;
       }
 
       .past-nav-brand {
-        font-size: 0.94rem;
+        font-size: 0.92rem;
+      }
+
+      .nav-left-cluster {
+        gap: 6px;
+      }
+
+      .card {
+        padding: 12px 13px;
+        border-radius: 13px;
+      }
+
+      .card-header {
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+
+      .filter-bar {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .filter-pill {
+        height: 28px;
+        padding: 0 10px;
+        font-size: 0.73rem;
+      }
+
+      .main-graph-card {
+        padding: 13px;
+        gap: 10px;
+      }
+
+      .graph-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px 6px;
+        padding: 7px 9px;
+        border-radius: 10px;
+        background: var(--bg-offwhite);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .graph-kpi-chip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        padding: 2px 3px;
+        border: none;
+        background: transparent;
+        border-radius: 0;
+        font-size: 0.65rem;
+        line-height: 1.2;
+      }
+
+      .graph-kpi-chip strong {
+        font-size: 0.84rem;
+      }
+
+      .line-legend-pills {
+        gap: 5px;
+      }
+
+      button.line-pill {
+        padding: 4px 8px;
+        font-size: 0.71rem;
+      }
+
+      .line-svg {
+        height: 205px;
+      }
+
+      .graph-focus-banner {
+        padding: 10px 11px;
+        font-size: 0.76rem;
       }
 
       .mandatory-inline-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding-top: 8px;
+      }
+
+      .mandatory-mini-pill {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+
+      .project-card {
+        padding: 10px 11px;
+      }
+
+      .project-row-main {
+        gap: 6px;
+      }
+
+      .project-row-actions {
+        gap: 4px;
+      }
+
+      .project-row-actions .btn--xs {
+        height: 26px;
+        padding: 0 8px;
+        font-size: 0.71rem;
+      }
+
+      .project-row-title {
+        font-size: 0.87rem;
+      }
+
+      .attention-item {
+        padding: 10px 11px;
+        gap: 8px;
       }
 
       .kpi-grid,
-      .workspace-summary-grid,
       .form-grid {
         grid-template-columns: 1fr;
       }
 
-      .card {
-        padding: 15px 16px;
+      .pd-hero-card {
+        padding: 12px 13px;
+        gap: 9px;
+      }
+
+      .pd-score-num {
+        font-size: 1.48rem;
+      }
+
+      .pd-recheck-cluster {
+        width: 100%;
+      }
+
+      .pd-recheck-cluster .select-input--sm {
+        max-width: none;
+        flex: 1 1 140px;
+      }
+
+      .pd-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .checklist-item {
+        padding: 8px 10px;
+        gap: 6px 8px;
+      }
+
+      .checklist-item .check-icon-badge {
+        width: 24px;
+        height: 24px;
+      }
+
+      .checklist-item .check-icon-badge svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .checklist-item__actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px dashed var(--border-subtle);
+      }
+
+      .measure-pills {
+        font-size: 0.67rem;
+        gap: 4px;
+      }
+
+      .measure-pill--pass,
+      .measure-pill--fail,
+      .measure-pill--muted {
+        padding: 1px 6px;
       }
 
       .view-actions {
@@ -3535,10 +4257,25 @@
         font-size: 0.74rem;
       }
 
+      .document-viewport {
+        min-height: 290px;
+        max-height: 62vh;
+        padding: 14px 10px;
+      }
+
+      .insp-error-bar {
+        padding: 8px 10px;
+      }
+
+      .insp-err-pill {
+        max-width: 170px;
+        font-size: 0.69rem;
+      }
+
       .annotation-tag {
-        white-space: normal;
-        line-height: 1.2;
-        top: -28px;
+        font-size: 0.64rem;
+        padding: 2px 6px;
+        max-width: min(190px, 56vw);
       }
 
       .past-nav-project span {
@@ -3571,6 +4308,10 @@
       <div class="past-nav-glass" aria-hidden="true"></div>
       <nav class="past-navbar" aria-label="Main navigation">
         <div class="nav-left-cluster">
+          <button type="button" id="navBackBtn" class="nav-orb-btn" data-nav-back="1"
+            aria-label="Go Back" title="Go Back" hidden>
+            <i class="lucide-icon" data-lucide="arrow-left" aria-hidden="true"></i>
+          </button>
           <button type="button" id="navDragHandle" class="nav-drag-handle"
             title="Drag to move nav (Top, Left, or Right)" aria-label="Drag navigation bar to Top, Left, or Right">
             <i class="lucide-icon" data-lucide="grip-vertical" aria-hidden="true"></i>
@@ -3638,13 +4379,15 @@
       </nav>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
+    <!-- Mobile Navigation Drawer (Exact Match to PC Menu) -->
     <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
-      <a href="#overview" class="is-current" data-view-target="overview">Overview</a>
-      <a href="#projects" data-view-target="projects">Projects</a>
-      <a href="#attention" data-view-target="attention">Attention Required</a>
-      <a href="#failed-documents" data-view-target="failed-documents">Failed Documents</a>
-      <a href="#settings" data-view-target="settings">Settings &amp; Authorities</a>
+      <a href="#overview" class="is-current" data-view-target="overview"><span>Overview</span></a>
+      <a href="#projects" data-view-target="projects"><span>Projects</span></a>
+      <a href="#attention" data-view-target="attention">
+        <span>Attention</span>
+        <span class="nav-alert-pill" data-badge-count="attention">0</span>
+      </a>
+      <a href="#settings" data-view-target="settings"><span>Settings</span></a>
     </div>
   </header>
 
@@ -3652,6 +4395,7 @@
        MAIN WORKSPACE
        ========================================================================= -->
   <main id="main-content" class="app-main" tabindex="-1">
+    <input type="file" id="pd-file-action-input" class="sr-only" tabindex="-1" aria-hidden="true">
 
     <!-- =======================================================================
          VIEW 1: ORGANIZED SAAS DASHBOARD OVERVIEW
@@ -3680,12 +4424,11 @@
       </div>
 
       <!-- 1. BIGGER UNIFIED PERCENTAGE & ALERTS GRAPH FIRST ON OVERVIEW -->
-      <section id="overview-main-graph-card" class="main-graph-card" aria-label="Verification & Alerts Graph">
+      <section id="overview-main-graph-card" class="main-graph-card" aria-label="Project Check Graph">
         <div class="card-header" style="margin-bottom:2px;padding-bottom:12px;">
           <div>
-            <h2 class="card-title">Verification &amp; Alerts Graph (%)</h2>
-            <p class="card-subtitle">Click any colored line or pill to see exact %, rise/drop %, and project document
-              counts (0%–100%).</p>
+            <h2 class="card-title">Project Check Graph</h2>
+            <p class="card-subtitle">Tap any colored line below to see what it shows in simple words.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="tag-chip tag-chip--blue" id="overview-graph-summary-pill">0 Projects · 0 Files · 0%
@@ -3708,29 +4451,29 @@
         </div>
 
         <div class="line-legend-pills" id="graph-series-pills"
-          aria-label="Interactive graph lines — click to highlight">
+          aria-label="Graph lines — tap any line to explain it">
           <button type="button" class="line-pill is-selected" data-graph-series="all">
-            <span>All Lines</span>
-            <strong id="legend-all-pct">100% Scale</strong>
+            <span>Show All</span>
+            <strong id="legend-all-pct">0%–100%</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="ai-score">
             <span class="line-swatch" style="background:#2563EB;"></span>
-            <span>AI Verification %</span>
+            <span>Project Score %</span>
             <strong id="legend-ai-score-pct">—</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="docs-pass-pct">
             <span class="line-swatch" style="background:#10B981;"></span>
-            <span>Docs Passed %</span>
+            <span>Passed Files %</span>
             <strong id="legend-docs-pass-pct">—</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="overall-clean-pct">
             <span class="line-swatch" style="background:#06B6D4;"></span>
-            <span>Overall Clean %</span>
+            <span>Total Clean %</span>
             <strong id="legend-overall-clean-pct">—</strong>
           </button>
           <button type="button" class="line-pill" data-graph-series="alert-pct">
             <span class="line-swatch line-swatch--dashed" style="color:#EF4444;"></span>
-            <span>Failed / Alert %</span>
+            <span>Problems Found %</span>
             <strong id="legend-alert-pct">—</strong>
           </button>
         </div>
@@ -3742,10 +4485,8 @@
 
         <div id="graph-focus-banner" class="graph-focus-banner" aria-live="polite">
           <div class="graph-focus-banner__main">
-            <div class="graph-focus-banner__title">Tip: Click any colored line on the graph to see what it shows and
-              exact % numbers.</div>
-            <div class="graph-focus-banner__desc">All metrics are plotted from 0% to 100% across submitted projects.
-            </div>
+            <div class="graph-focus-banner__title">Tap any colored line on the graph to see what it shows.</div>
+            <div class="graph-focus-banner__desc">All numbers go from 0% to 100% across your uploaded projects.</div>
           </div>
         </div>
 
@@ -3770,10 +4511,10 @@
           </div>
         </div>
 
-        <div class="attention-list attention-spotlight-grid" id="overview-attention-list"></div>
+        <div class="projects-grid" id="overview-attention-list"></div>
       </section>
 
-      <!-- 3. FULL-WIDTH INCOMING PROJECTS TABLE -->
+      <!-- 3. FULL-WIDTH INCOMING PROJECTS (MAX MINIMAL) -->
       <section id="overview-recent-projects-section" class="card" aria-labelledby="recent-projects-title">
         <div class="card-header">
           <div>
@@ -3788,22 +4529,8 @@
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table id="recent-projects-table" class="data-table">
-            <caption class="sr-only">Incoming projects</caption>
-            <thead>
-              <tr>
-                <th scope="col">Project</th>
-                <th scope="col">Submitted By</th>
-                <th scope="col">4 Mandatory Docs</th>
-                <th scope="col">Score</th>
-                <th scope="col">Status &amp; Admin Alert</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody id="recent-projects-tbody"></tbody>
-          </table>
-        </div>
+        <div id="recent-projects-tbody" class="projects-grid"></div>
+        <div id="overview-more-wrap" class="list-show-more-wrap" hidden></div>
       </section>
     </section>
 
@@ -3838,7 +4565,19 @@
           </div>
         </div>
 
+        <div id="projects-bulk-bar" class="bulk-select-bar">
+          <label class="bulk-select-toggle">
+            <input type="checkbox" id="projects-select-all-cb" class="proj-select-cb">
+            <span id="projects-select-count-label">Select Projects</span>
+          </label>
+          <div id="projects-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="projects-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
+            <button type="button" id="projects-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
+          </div>
+        </div>
+
         <div id="projects-grid" class="projects-grid"></div>
+        <div id="projects-more-wrap" class="list-show-more-wrap" hidden></div>
       </div>
     </section>
 
@@ -3870,12 +4609,24 @@
           </select>
         </div>
 
-        <div id="attention-queue-list" class="attention-list"></div>
+        <div id="attention-bulk-bar" class="bulk-select-bar">
+          <label class="bulk-select-toggle">
+            <input type="checkbox" id="attention-select-all-cb" class="proj-select-cb">
+            <span id="attention-select-count-label">Select Alerts</span>
+          </label>
+          <div id="attention-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="attention-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
+            <button type="button" id="attention-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
+          </div>
+        </div>
+
+        <div id="attention-queue-list" class="projects-grid"></div>
+        <div id="attention-more-wrap" class="list-show-more-wrap" hidden></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         VIEW 4: DOCUMENTS REPOSITORY
+         VIEW 4: DOCUMENTS REPOSITORY (MAX MINIMAL)
          ======================================================================= -->
     <section id="view-documents" class="view-panel" data-view="documents" aria-labelledby="documents-heading" hidden>
       <div class="view-header">
@@ -3902,54 +4653,25 @@
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table id="documents-table" class="data-table">
-            <caption class="sr-only">Documents list</caption>
-            <thead>
-              <tr>
-                <th scope="col">File Name</th>
-                <th scope="col">AI Detected Type</th>
-                <th scope="col">Project</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody id="documents-tbody"></tbody>
-          </table>
-        </div>
+        <div id="documents-tbody" class="projects-grid"></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         VIEW 5: FAILED DOCUMENTS
+         VIEW 5: FAILED DOCUMENTS (MAX MINIMAL + PER-DOCUMENT REPLACE)
          ======================================================================= -->
     <section id="view-failed-documents" class="view-panel" data-view="failed-documents"
       aria-labelledby="failed-docs-heading" hidden>
       <div class="view-header">
         <div>
           <h1 id="failed-docs-heading" class="view-title">Failed Documents</h1>
-          <p class="view-subtitle">Documents marked FAILED by verification rules.</p>
+          <p class="view-subtitle">Documents marked FAILED by AI — inspect errors or replace any specific file below.</p>
         </div>
-        <button type="button" class="btn btn--primary btn--sm" data-view-target="upload">Upload Replacement</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-nav-back="1">← Back</button>
       </div>
 
       <div class="card">
-        <div class="table-responsive">
-          <table id="failed-docs-table" class="data-table">
-            <caption class="sr-only">Failed documents</caption>
-            <thead>
-              <tr>
-                <th scope="col">File Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">Project</th>
-                <th scope="col">Failure Reason</th>
-                <th scope="col">Status &amp; Review</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody id="failed-docs-tbody"></tbody>
-          </table>
-        </div>
+        <div id="failed-docs-tbody" class="projects-grid"></div>
       </div>
     </section>
 
@@ -3963,11 +4685,11 @@
           <p class="view-subtitle">Upload 5, 15, or more documents individually or as a ZIP archive. AI extracts and
             verifies automatically.</p>
         </div>
-        <button type="button" class="btn btn--ghost btn--sm" data-view-target="overview">← Back to Overview</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-nav-back="1">← Back</button>
       </div>
 
       <div class="upload-layout">
-        <form id="upload-project-form" class="card">
+        <form id="upload-project-form" class="card upload-form-card">
           <div class="card-header">
             <h2 class="card-title">1. Project Details</h2>
             <span class="tag-chip tag-chip--blue">Customer / Employee</span>
@@ -3997,7 +4719,46 @@
           </div>
         </form>
 
-        <div style="display:flex;flex-direction:column;gap:18px;">
+        <section id="upload-live-result-card" class="card upload-live-result" aria-live="polite" hidden>
+          <div class="upload-result-head">
+            <div style="min-width:0;flex:1 1 180px;">
+              <div class="eyebrow-row" style="margin-bottom:4px;">
+                <span class="tag-chip tag-chip--blue">Latest Submission</span>
+                <span id="upload-result-code" class="mono-id">—</span>
+                <span id="upload-result-model" class="tag-chip">AI</span>
+              </div>
+              <h2 id="upload-result-title" class="card-title" style="overflow-wrap:anywhere;">Verification Result</h2>
+            </div>
+            <div class="upload-result-score-wrap">
+              <span id="upload-result-score" class="upload-result-score">—</span>
+              <span id="upload-result-badge" class="status-badge status-badge--info">PENDING</span>
+            </div>
+          </div>
+
+          <progress id="upload-result-bar" class="progress-bar" value="0" max="100"></progress>
+          <p id="upload-result-note" class="pd-status-note">Waiting for verification...</p>
+
+          <div id="upload-result-measuring" class="pd-measuring-grid"></div>
+          <ul id="upload-result-checklist" class="checklist-items"></ul>
+
+          <div class="pd-hero-foot">
+            <div class="pd-hero-foot-actions">
+              <button type="button" id="upload-result-recheck-btn" class="btn btn--secondary btn--xs">Recheck AI</button>
+              <button type="button" id="upload-result-inspect-btn" class="btn btn--secondary btn--xs"
+                data-view-target="inspector">Inspect Docs</button>
+              <button type="button" id="upload-result-open-btn" class="btn btn--primary btn--xs"
+                data-view-target="project-detail">Full Project →</button>
+            </div>
+            <button type="button" id="upload-result-rules-btn" class="pd-details-toggle" aria-expanded="false"
+              aria-controls="upload-result-rules-wrap">Show Rules ▾</button>
+          </div>
+
+          <div id="upload-result-rules-wrap" hidden>
+            <ul id="upload-result-rules-list" class="rules-summary-list"></ul>
+          </div>
+        </section>
+
+        <div class="upload-right-col">
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">2. Upload Documents, Folders, or ZIP</h2>
@@ -4051,114 +4812,99 @@
     </section>
 
     <!-- =======================================================================
-         VIEW 7: PROJECT DETAILS WORKSPACE
+         VIEW 7: PROJECT DETAILS WORKSPACE (EXTREME MINIMALIST)
          ======================================================================= -->
     <section id="view-project-detail" class="view-panel" data-view="project-detail"
       aria-labelledby="project-detail-heading" hidden>
       <div class="view-header">
         <div>
           <div class="eyebrow-row">
-            <button type="button" class="btn btn--ghost btn--xs" data-view-target="projects">← Projects</button>
+            <button type="button" class="btn btn--ghost btn--xs" data-nav-back="1">← Back</button>
             <span id="project-detail-code-badge" class="mono-id">—</span>
           </div>
           <h1 id="project-detail-heading" class="view-title">No Project Selected</h1>
           <p id="project-detail-subtitle" class="view-subtitle">Submit or open a project to view its 4 mandatory
             document checks.</p>
         </div>
-        <div class="view-actions">
-          <div id="pd-recheck-controls" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" hidden>
-            <label for="pd-recheck-model-select" class="sr-only">AI Model for Recheck</label>
-            <select id="pd-recheck-model-select" class="select-input select-input--sm" title="Choose AI model"></select>
-            <button type="button" id="pd-run-ai-btn" class="btn btn--secondary btn--sm">Recheck with AI</button>
-          </div>
+        <div class="view-actions pd-header-actions">
           <button type="button" id="pd-mark-reviewed-btn" class="btn btn--secondary btn--sm" hidden>Mark
             Reviewed</button>
-          <button type="button" class="btn btn--secondary btn--sm" data-view-target="upload">+ Submit Project</button>
           <button type="button" id="pd-inspect-first-btn" class="btn btn--primary btn--sm"
             data-view-target="inspector">Inspect Docs</button>
-          <button type="button" id="pd-delete-project-btn" class="btn btn--ghost btn--sm"
-            style="color:var(--red-ink);border:1px solid var(--red-line);">Delete Project</button>
+          <button type="button" class="btn btn--secondary btn--sm" data-view-target="upload">+ New</button>
+          <button type="button" id="pd-delete-project-btn" class="icon-btn icon-btn--danger"
+            aria-label="Delete Project" title="Delete Project"><i class="lucide-icon" data-lucide="trash-2"></i></button>
         </div>
       </div>
 
-      <div class="workspace-summary-grid">
-        <article class="card">
-          <p class="summary-label">Submission</p>
-          <dl class="kv-list">
-            <div>
-              <dt>Project ID</dt>
-              <dd id="pd-code" class="mono-id">—</dd>
+      <article class="card pd-hero-card">
+        <div class="pd-hero-top">
+          <div class="pd-score-cluster">
+            <div class="pd-score-row">
+              <span id="pd-score-value" class="pd-score-num">0%</span>
+              <span id="pd-status-badge" class="status-badge status-badge--info">READY</span>
             </div>
-            <div>
-              <dt>Submitted By</dt>
-              <dd id="pd-client">—</dd>
-            </div>
-            <div>
-              <dt>Submitted</dt>
-              <dd id="pd-submitted">—</dd>
-            </div>
-            <div>
-              <dt>AI Model Used</dt>
-              <dd id="pd-model-used" class="mono-id">—</dd>
-            </div>
-          </dl>
-        </article>
-        <article class="card">
-          <p class="summary-label">Rule Check Summary</p>
-          <dl class="kv-list">
-            <div>
-              <dt>Mandatory Docs</dt>
-              <dd id="pd-mandatory-count">0 / 4</dd>
-            </div>
-            <div>
-              <dt>Quotation / Invoice</dt>
-              <dd id="pd-amount-pair">—</dd>
-            </div>
-            <div>
-              <dt>Date Order</dt>
-              <dd id="pd-authority">—</dd>
-            </div>
-          </dl>
-        </article>
-        <article class="card">
-          <p class="summary-label">Verification %</p>
-          <div style="font-size:2rem;font-weight:800;line-height:1;" id="pd-score-value">0%</div>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;" id="pd-score-caption">Waiting for
-            project</div>
-          <progress id="pd-score-bar" class="progress-bar" value="0" max="100"></progress>
-        </article>
-        <article class="card">
-          <p class="summary-label">Project Status</p>
-          <span id="pd-status-badge" class="status-badge status-badge--info" style="margin-bottom:8px;">READY</span>
-          <p id="pd-status-note" style="font-size:0.81rem;color:var(--text-muted);margin-bottom:10px;">No project loaded
-            yet.</p>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn--secondary btn--xs" data-action="request-correction">Ask Fix</button>
-            <button type="button" class="btn btn--primary btn--xs" data-action="approve-project">Approve</button>
+            <span id="pd-score-caption" class="pd-score-caption">Waiting for project</span>
           </div>
-        </article>
-      </div>
+          <div id="pd-recheck-controls" class="pd-recheck-cluster" hidden>
+            <label for="pd-recheck-model-select" class="sr-only">AI Model for Recheck</label>
+            <select id="pd-recheck-model-select" class="select-input select-input--sm" title="Choose AI model"></select>
+            <button type="button" id="pd-run-ai-btn" class="btn btn--secondary btn--sm">Recheck AI</button>
+          </div>
+        </div>
 
-      <div class="workspace-two-col">
+        <div class="pd-progress-wrap">
+          <progress id="pd-score-bar" class="progress-bar" value="0" max="100"></progress>
+          <p id="pd-status-note" class="pd-status-note">No project loaded yet.</p>
+        </div>
+
+        <div class="pd-hero-foot">
+          <div class="pd-hero-foot-actions">
+            <button type="button" class="btn btn--primary btn--xs" data-action="approve-project">✓ Approve</button>
+            <button type="button" class="btn btn--secondary btn--xs" data-action="request-correction">Ask Fix</button>
+          </div>
+          <button type="button" id="pd-toggle-meta-btn" class="pd-details-toggle" aria-expanded="false"
+            aria-controls="pd-meta-collapse">Info &amp; Details ▾</button>
+        </div>
+
+        <div id="pd-meta-collapse" class="pd-meta-collapse" hidden>
+          <dl class="pd-meta-grid">
+            <div class="pd-meta-cell"><dt>Project ID</dt><dd id="pd-code" class="mono-id">—</dd></div>
+            <div class="pd-meta-cell"><dt>Submitted By</dt><dd id="pd-client">—</dd></div>
+            <div class="pd-meta-cell"><dt>Submitted</dt><dd id="pd-submitted">—</dd></div>
+            <div class="pd-meta-cell"><dt>AI Model</dt><dd id="pd-model-used" class="mono-id">—</dd></div>
+            <div class="pd-meta-cell"><dt>Mandatory</dt><dd id="pd-mandatory-count">0 / 4</dd></div>
+            <div class="pd-meta-cell"><dt>Quote / Inv</dt><dd id="pd-amount-pair">—</dd></div>
+            <div class="pd-meta-cell"><dt>Date Order</dt><dd id="pd-authority">—</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <div class="pd-stack-col">
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Documents Check (Passed, Failed &amp; Missing)</h2>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="pd-add-files-btn" class="btn btn--secondary btn--xs">+ Add / Upload File</button>
+            <h2 class="card-title">Documents Check</h2>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="pd-add-files-btn" class="btn btn--secondary btn--xs">+ Add File</button>
               <span id="pd-mandatory-badge" class="tag-chip tag-chip--blue">4 / 4 Checked</span>
             </div>
           </div>
-          <input type="file" id="pd-file-action-input" hidden>
-          <div id="pd-doc-measuring" class="pd-measuring-grid" aria-label="Document and mandatory checks measuring">
-          </div>
+          <div id="pd-doc-measuring" class="pd-measuring-grid" aria-label="Document and mandatory checks measuring"></div>
           <ul id="pd-mandatory-checklist" class="checklist-items"></ul>
         </section>
 
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">AI Rule &amp; Admin Review Breakdown</h2>
+        <section class="card" id="pd-rules-card">
+          <div class="pd-rules-summary-row">
+            <div>
+              <h2 class="card-title">AI Rule Breakdown</h2>
+              <p id="pd-rules-summary-note" class="pd-rules-summary-note">Tap Show Rules to view every AI verification check.</p>
+            </div>
+            <button type="button" id="pd-toggle-rules-btn" class="pd-details-toggle" aria-expanded="false"
+              aria-controls="pd-rules-breakdown-wrap">Show Rules ▾</button>
           </div>
-          <ul id="pd-rules-breakdown" class="rules-summary-list"></ul>
+          <div id="pd-rules-breakdown-wrap" style="margin-top:11px;" hidden>
+            <ul id="pd-rules-breakdown" class="rules-summary-list"></ul>
+          </div>
         </section>
       </div>
     </section>
@@ -4172,7 +4918,7 @@
         <div>
           <div class="eyebrow-row">
             <button type="button" id="inspector-back-project-btn" class="btn btn--ghost btn--xs"
-              data-view-target="projects">← Back to Projects</button>
+              data-nav-back="1">← Back</button>
             <span id="inspector-doc-id-badge" class="mono-id">—</span>
             <span id="inspector-format-badge" class="tag-chip tag-chip--blue">No file</span>
             <span id="inspector-model-badge" class="tag-chip">Model: —</span>
@@ -4219,6 +4965,11 @@
               <a id="inspector-open-file-link" href="#" target="_blank" rel="noopener" class="btn btn--ghost btn--xs"
                 hidden>Open File ↗</a>
             </div>
+          </div>
+
+          <div id="inspector-error-bar" class="insp-error-bar" hidden>
+            <div id="inspector-err-pills" class="insp-err-pills"></div>
+            <div id="inspector-err-callout" class="insp-err-callout" hidden></div>
           </div>
 
           <div id="document-preview-viewport" class="document-viewport">
@@ -4416,6 +5167,9 @@
       aria-labelledby="notifications-heading" hidden>
       <div class="view-header">
         <div>
+          <div class="eyebrow-row">
+            <button type="button" class="btn btn--ghost btn--xs" data-nav-back="1">← Back</button>
+          </div>
           <h1 id="notifications-heading" class="view-title">Administrator Notifications</h1>
           <p class="view-subtitle">Failed projects and rule errors automatically notify the admin here for review.</p>
         </div>
@@ -4883,8 +5637,8 @@
         if (!series || !series.length || !labels.length) {
           banner.innerHTML = `
             <div class="graph-focus-banner__main">
-              <div class="graph-focus-banner__title">No project percentage data yet</div>
-              <div class="graph-focus-banner__desc">Upload your first project batch to see AI Verification %, Docs Passed %, Overall Clean %, and Failed / Alert %.</div>
+              <div class="graph-focus-banner__title">No project scores to show yet</div>
+              <div class="graph-focus-banner__desc">Upload your first project to see simple % scores for how many files passed or failed.</div>
             </div>`;
           return;
         }
@@ -4892,15 +5646,12 @@
         if (selectedGraphSeriesKey === 'all') {
           const latestChips = series.map((s) => {
             const v = s.values[s.values.length - 1] ?? 0;
-            const prev = s.values.length > 1 ? s.values[s.values.length - 2] : v;
-            const delta = v - prev;
-            const deltaTxt = s.values.length > 1 && delta !== 0 ? ` (${delta > 0 ? '+' : ''}${delta}%)` : '';
-            return `<span class="graph-kpi-chip"><span class="line-swatch" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span><strong>${v}%${deltaTxt}</strong></span>`;
+            return `<span class="graph-kpi-chip"><span class="line-swatch" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span><strong>${v}%</strong></span>`;
           }).join('');
           banner.innerHTML = `
             <div class="graph-focus-banner__main">
-              <div class="graph-focus-banner__title">Showing all 4 percentage lines (0% – 100% scale)</div>
-              <div class="graph-focus-banner__desc">Click any line on the graph or any legend pill above to see what that line tracks, rise/drop %, and project document counts.</div>
+              <div class="graph-focus-banner__title">All 4 lines shown (0% to 100%)</div>
+              <div class="graph-focus-banner__desc">Tap any colored line on the graph—or any pill button above—to see what it means in plain words.</div>
             </div>
             <div class="graph-focus-banner__stats">${latestChips}</div>`;
           return;
@@ -4908,13 +5659,17 @@
 
         const sel = series.find((s) => s.key === selectedGraphSeriesKey) || series[0];
         const latestVal = sel.values[sel.values.length - 1] ?? 0;
-        const firstVal = sel.values[0] ?? 0;
         const prevVal = sel.values.length > 1 ? sel.values[sel.values.length - 2] : latestVal;
+        const prevName = labels.length > 1 ? labels[labels.length - 2] : '';
         const stepDelta = latestVal - prevVal;
-        const overallDelta = latestVal - firstVal;
-        const stepLabel = sel.values.length > 1
-          ? `${stepDelta >= 0 ? '▲ +' : '▼ '}${stepDelta}% vs previous (${prevVal}% → ${latestVal}%)`
-          : `Single batch: ${latestVal}%`;
+
+        let stepLabel = `Only 1 project so far: ${latestVal}%`;
+        if (sel.values.length > 1) {
+          if (stepDelta > 0) stepLabel = `Went up +${stepDelta}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
+          else if (stepDelta < 0) stepLabel = `Dropped ${Math.abs(stepDelta)}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
+          else stepLabel = `Same as ${prevName} (${latestVal}%)`;
+        }
+
         const trailHtml = labels.map((lbl, idx) => {
           const det = sel.details && sel.details[idx] ? sel.details[idx] : `${sel.values[idx]}%`;
           return `<span class="graph-kpi-chip"><span>${escapeHtml(lbl)}:</span><strong>${escapeHtml(det)}</strong></span>`;
@@ -4925,14 +5680,14 @@
             <div class="graph-focus-banner__title">
               <span class="line-swatch" style="background:${sel.color};"></span>
               <span>${escapeHtml(sel.label)}</span>
-              <span class="tag-chip tag-chip--blue">${latestVal}% Latest</span>
-              <span class="graph-kpi-chip"><strong>${escapeHtml(stepLabel)}</strong>${sel.values.length > 2 ? `<span>· Net ${overallDelta >= 0 ? '+' : ''}${overallDelta}%</span>` : ''}</span>
+              <span class="tag-chip tag-chip--blue">Now ${latestVal}%</span>
+              <span class="graph-kpi-chip"><strong>${escapeHtml(stepLabel)}</strong></span>
             </div>
             <div class="graph-focus-banner__desc">${escapeHtml(sel.meaning)}</div>
             <div class="graph-kpi-strip" style="margin-top:4px;">${trailHtml}</div>
           </div>
           <div class="graph-focus-banner__stats">
-            <button type="button" class="btn btn--secondary btn--xs" data-graph-series="all">Show All Lines</button>
+            <button type="button" class="btn btn--secondary btn--xs" data-graph-series="all">Back to All Lines</button>
           </div>`;
       }
 
@@ -5308,13 +6063,13 @@
 
           lineLabels.push(p.id);
           aiScoreVals.push(aiScorePct);
-          aiScoreDetails.push(`${aiScorePct}% (${ev.aiVerified ? (p.overrideApproved ? 'Approved' : ev.status.toUpperCase()) : 'Pending AI'})`);
+          aiScoreDetails.push(`${aiScorePct}% (${ev.aiVerified ? (p.overrideApproved ? 'Approved' : (ev.status === 'passed' ? 'Passed' : (ev.status === 'failed' ? 'Failed' : 'Review'))) : 'Waiting'})`);
           docPassPctVals.push(docPassPct);
-          docPassPctDetails.push(`${docPassPct}% (${passedF}/${totalF})`);
+          docPassPctDetails.push(`${passedF} of ${totalF} passed (${docPassPct}%)`);
           overallCleanVals.push(cumPct);
-          overallCleanDetails.push(`${cumPct}% (${runPassedDocs}/${runTotalDocs} cumulative)`);
+          overallCleanDetails.push(`${runPassedDocs} of ${runTotalDocs} clean so far (${cumPct}%)`);
           alertPctVals.push(alertPct);
-          alertPctDetails.push(`${alertPct}% (${issueF} issue${issueF === 1 ? '' : 's'})`);
+          alertPctDetails.push(issueF ? `${issueF} problem${issueF === 1 ? '' : 's'} (${alertPct}%)` : 'No problems (0%)');
         });
 
         const setLegPct = (id, vals) => {
@@ -5329,41 +6084,42 @@
         renderMultiLineGraph('overview-main-graph-svg', lineLabels, [
           {
             key: 'ai-score',
-            label: 'AI Verification %',
+            label: 'Project Score %',
             color: '#2563EB',
             values: aiScoreVals,
             details: aiScoreDetails,
-            meaning: 'Overall AI verification score (%) given to each project batch across all active rules.'
+            meaning: 'Shows each project’s check score out of 100%. Higher means the project followed more rules cleanly.'
           },
           {
             key: 'docs-pass-pct',
-            label: 'Docs Passed %',
+            label: 'Passed Files %',
             color: '#10B981',
             values: docPassPctVals,
             details: docPassPctDetails,
-            meaning: 'Percentage of submitted files inside each project that passed AI checks (e.g., 2/3 = 67%, 12/15 = 80%).'
+            meaning: 'Shows how many files passed inside each project (for example: 2 out of 3 passed = 67%, all 4 passed = 100%).'
           },
           {
             key: 'overall-clean-pct',
-            label: 'Overall Clean %',
+            label: 'Total Clean %',
             color: '#06B6D4',
             values: overallCleanVals,
             details: overallCleanDetails,
-            meaning: 'Running cumulative percentage of clean passed files across all projects submitted up to that point.'
+            meaning: 'Shows your running average of clean passed files across all projects added up so far.'
           },
           {
             key: 'alert-pct',
-            label: 'Failed / Alert %',
+            label: 'Problems Found %',
             color: '#EF4444',
             dashed: true,
             values: alertPctVals,
             details: alertPctDetails,
-            meaning: 'Percentage of files or mandatory slots flagged as FAILED or needing admin review in each project.'
+            meaning: 'Shows how much of each project had errors or missing files. 0% means zero mistakes! Lower is better.'
           }
         ]);
 
-        const attNavBadge = document.querySelector('[data-badge-count="attention"]');
-        if (attNavBadge) attNavBadge.textContent = String(adminReviewTotal);
+        document.querySelectorAll('[data-badge-count="attention"]').forEach((el) => {
+          el.textContent = String(adminReviewTotal);
+        });
 
         const barsWrap = document.getElementById('chart-mandatory-bars');
         if (barsWrap) {
@@ -5383,102 +6139,136 @@
           }).join('');
         }
 
-        // Overview Table
+        function buildMiniProjectCard({ p, ev, withCheckbox, inspectDoc }) {
+          const m = statusMeta(ev.status);
+          const totalFiles = p.docs.length;
+          const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
+          const failedOrReviewFiles = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
+          const missingCount = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
+          const totalExpected = totalFiles + missingCount;
+          const passPct = totalExpected ? Math.round((passedFiles / totalExpected) * 100) : 0;
+          const failPct = totalExpected ? Math.round(((failedOrReviewFiles + missingCount) / totalExpected) * 100) : 0;
+          const statusShort = ev.status === 'passed' ? '✓ Pass' : (ev.status === 'failed' ? '✕ Fail' : (ev.aiVerified ? '! Review' : 'Wait'));
+          const isChecked = withCheckbox && selectedProjectIds.has(p.id);
+          const metaLine = !ev.aiVerified
+            ? `${p.id} · ${totalFiles} file${totalFiles === 1 ? '' : 's'} · Waiting`
+            : `${p.id} · ${passedFiles}/${totalExpected} passed · ${ev.score}%`;
+
+          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-status="${ev.status}" data-project-id="${p.id}" data-view-target="project-detail" tabindex="0">
+              <div class="project-row-main">
+                ${withCheckbox ? `<label class="proj-select-wrap" title="Select ${escapeHtml(p.id)}"><input type="checkbox" class="proj-select-cb" data-select-project="${p.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(p.name)}"></label>` : ''}
+                <div class="project-row-center">
+                  <div class="project-row-title-line">
+                    <span class="project-row-title">${escapeHtml(p.name)}</span>
+                    <span class="status-badge ${m.cls}" style="padding:2px 7px;font-size:0.68rem;">${statusShort}</span>
+                  </div>
+                  <div class="project-row-sub">${escapeHtml(metaLine)}</div>
+                  <div class="measure-track" style="height:3px;margin-top:2px;">
+                    <div class="measure-fill--pass" style="width:${passPct}%;"></div>
+                    <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
+                  </div>
+                </div>
+                <div class="project-row-actions">
+                  <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                  <button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review' : 'Open'}</button>
+                  <button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-delete-project="${p.id}" aria-label="Delete ${escapeHtml(p.name)}" title="Delete project"><i class="lucide-icon" data-lucide="trash-2"></i></button>
+                </div>
+              </div>
+
+              <div class="project-card__details" hidden>
+                <p class="project-card__desc">${escapeHtml(ev.note)}</p>
+                <div class="measure-pills">
+                  <span class="measure-pill--pass">✓ ${passedFiles} Passed</span>
+                  ${failedOrReviewFiles ? `<span class="measure-pill--fail">✕ ${failedOrReviewFiles} Failed</span>` : ''}
+                  ${missingCount ? `<span class="measure-pill--fail">✕ ${missingCount} Missed</span>` : ''}
+                  ${!ev.aiVerified ? `<span class="measure-pill--muted">Waiting for AI</span>` : ''}
+                  <span class="measure-pill--muted">${escapeHtml(p.clientName)} · ${p.submitted}</span>
+                  ${inspectDoc ? `<button type="button" class="btn btn--secondary btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${inspectDoc.id}">Inspect Docs</button>` : ''}
+                </div>
+                <div class="project-card__stats">
+                  <div><strong class="${passedFiles === totalExpected && totalExpected > 0 ? 'text-success' : ''}">${passedFiles} / ${totalExpected}</strong>Passed / Total</div>
+                  <div><strong class="${(failedOrReviewFiles + missingCount) ? 'text-danger' : ''}">${failedOrReviewFiles + missingCount}</strong>Failed / Missed</div>
+                  <div><strong>${ev.aiVerified ? `${ev.score}%` : 'Pending'}</strong>AI Score</div>
+                </div>
+              </div>
+            </article>`;
+        }
+
+        function buildMiniDocCard({ project, doc, status, reason, isMissing, missingTypes }) {
+          if (isMissing) {
+            const missLabel = missingTypes.join(', ');
+            return `<article class="project-card project-card--clickable" data-status="failed" data-project-id="${project.id}" data-view-target="project-detail" tabindex="0">
+              <div class="project-row-main">
+                <div class="project-row-center">
+                  <div class="project-row-title-line">
+                    <span class="project-row-title">Missing: ${escapeHtml(missLabel)}</span>
+                    <span class="status-badge status-badge--failed" style="padding:2px 7px;font-size:0.68rem;">✕ Miss</span>
+                  </div>
+                  <div class="project-row-sub">${escapeHtml(project.name)} (${project.id}) · Mandatory Doc</div>
+                  <div class="measure-track" style="height:3px;margin-top:2px;"><div class="measure-fill--fail" style="width:100%;"></div></div>
+                </div>
+                <div class="project-row-actions">
+                  <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                  <button type="button" class="btn btn--secondary btn--xs" data-doc-action="add-missing" data-project-code="${escapeHtml(project.id)}" data-doc-type="${escapeHtml(missLabel)}">Upload</button>
+                  <button type="button" class="btn btn--primary btn--xs" data-view-target="project-detail" data-project-id="${project.id}">Review</button>
+                </div>
+              </div>
+              <div class="project-card__details" hidden>
+                <p class="project-card__desc">${escapeHtml(reason || 'Missing mandatory document flagged by AI.')}</p>
+              </div>
+            </article>`;
+          }
+          const m = statusMeta(status);
+          const canInspect = Boolean(DEMO_DOCS[doc.id]);
+          const statusShort = status === 'passed' ? '✓ Pass' : (status === 'failed' ? '✕ Fail' : (status === 'pending' ? 'Wait' : '! Review'));
+          const barCls = status === 'passed' ? 'measure-fill--pass' : (status === 'failed' ? 'measure-fill--fail' : 'measure-fill--warn');
+          const barW = status === 'pending' ? 0 : 100;
+          return `<article class="project-card project-card--clickable" data-status="${status}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''} data-view-target="${canInspect ? 'inspector' : 'project-detail'}" tabindex="0">
+            <div class="project-row-main">
+              <div class="project-row-center">
+                <div class="project-row-title-line">
+                  <span class="project-row-title">${escapeHtml(doc.fileName)}</span>
+                  <span class="status-badge ${m.cls}" style="padding:2px 7px;font-size:0.68rem;">${statusShort}</span>
+                </div>
+                <div class="project-row-sub">${escapeHtml(doc.type)} · ${escapeHtml(project.name)} (${project.id})</div>
+                <div class="measure-track" style="height:3px;margin-top:2px;"><div class="${barCls}" style="width:${barW}%;"></div></div>
+              </div>
+              <div class="project-row-actions">
+                <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                <button type="button" class="btn ${status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${canInspect ? 'inspector' : 'project-detail'}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''}>${canInspect ? 'Inspect' : 'Open'}</button>
+                <button type="button" class="btn btn--secondary btn--xs" data-doc-action="replace" data-project-code="${escapeHtml(project.id)}" data-doc-code="${escapeHtml(doc.id)}">Replace</button>
+              </div>
+            </div>
+            <div class="project-card__details" hidden>
+              <p class="project-card__desc">${escapeHtml(reason || doc.summary || 'Waiting for AI verification.')}</p>
+              <div class="measure-pills">
+                <span class="measure-pill--muted">${escapeHtml(doc.id)} · ${escapeHtml(doc.format)}</span>
+                <button type="button" class="btn btn--secondary btn--xs" data-view-target="project-detail" data-project-id="${project.id}">Open Project</button>
+              </div>
+            </div>
+          </article>`;
+        }
+
+        // Overview Incoming Projects (Max Minimal Cards)
         const ovTbody = document.getElementById('recent-projects-tbody');
         if (ovTbody) {
           ovTbody.innerHTML = list.length
             ? list.map(({ p, ev }) => {
-              const m = statusMeta(ev.status);
-              const mandatoryText = !ev.aiVerified
-                ? `<span class="cell-sub">${p.docs.length} file(s) · Pending AI</span>`
-                : (ev.missingTypes.length
-                  ? `<span class="text-danger">${ev.presentCount} / 4 · Missing ${escapeHtml(ev.missingTypes.join(', '))}</span>`
-                  : (ev.failedDocsCount ? `4 / 4<span class="cell-sub text-danger">${ev.failedDocsCount} Doc Failed</span>` : '4 / 4<span class="cell-sub text-success">Complete</span>'));
-              const notifyTag = !ev.aiVerified
-                ? '<span class="cell-sub">Waiting for AI</span>'
-                : (ev.adminNotified ? '<span class="notify-chip">Admin Notified · Review Required</span>' : '<span class="cell-sub text-success">Verified Clean</span>');
               const inspectDoc = p.docs.find((d) => d.status === 'failed' && DEMO_DOCS[d.id]) || p.docs.find((d) => DEMO_DOCS[d.id]);
-              return `<tr data-project-id="${p.id}" data-status="${ev.status}">
-                  <td><a href="#project-detail" class="table-primary-link" data-view-target="project-detail" data-project-id="${p.id}">${escapeHtml(p.name)}</a><span class="cell-sub mono-id">${p.id} · ${p.submitted}</span></td>
-                  <td>${p.submitterType}<span class="cell-sub">${escapeHtml(p.clientName)}</span></td>
-                  <td>${mandatoryText}</td>
-                  <td><div class="score-cell"><progress class="score-bar ${m.bar}" value="${ev.score}" max="100"></progress><span class="score-value">${ev.aiVerified ? `${ev.score}%` : '—'}</span></div></td>
-                  <td><span class="status-badge ${m.cls}">${m.label}</span>${notifyTag}</td>
-                  <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review' : 'Open'}</button>${inspectDoc ? `<button type="button" class="btn btn--secondary btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${inspectDoc.id}">Inspect</button>` : ''}<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);" data-delete-project="${p.id}">Delete</button></div></td>
-                </tr>`;
+              return buildMiniProjectCard({ p, ev, withCheckbox: false, inspectDoc });
             }).join('')
-            : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:26px;">No projects uploaded yet. Click <strong>+ Submit Project</strong> to add your first batch.</td></tr>';
+            : '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:26px;">No projects uploaded yet. Click <strong>+ Submit Project</strong> to add your first batch.</div>';
         }
 
-        // Projects Grid (Shows Projects + Passed/Failed out of Documents + Working Measurings — click project for full passed & missed docs)
+        // Extreme Minimal Modern Project List (Works identically & cleanly on both PC and Mobile — multi-select + side Delete + expandable Details ▾)
         const projGrid = document.getElementById('projects-grid');
         if (projGrid) {
           projGrid.innerHTML = list.length
-            ? list.map(({ p, ev }) => {
-              const m = statusMeta(ev.status);
-              const totalFiles = p.docs.length;
-              const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
-              const failedOrReviewFiles = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
-              const missingCount = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
-              const totalExpected = totalFiles + missingCount;
-              const passPct = totalExpected ? Math.round((passedFiles / totalExpected) * 100) : 0;
-              const failPct = totalExpected ? Math.round(((failedOrReviewFiles + missingCount) / totalExpected) * 100) : 0;
-              const statusSym = ev.status === 'passed' ? '✓ ' : (ev.status === 'failed' ? '✕ ' : '');
-              const outOfLabel = totalExpected
-                ? `${passedFiles} Passed · ${failedOrReviewFiles + missingCount} Failed/Miss (out of ${totalExpected})`
-                : '0 Documents';
-
-              return `<article class="project-card project-card--clickable" data-status="${ev.status}" data-view-target="project-detail" data-project-id="${p.id}" tabindex="0">
-                  <div class="project-card__top">
-                    <div>
-                      <span class="mono-id">${p.id} · ${p.submitterType}</span>
-                      <h2 class="project-card__title">${escapeHtml(p.name)}</h2>
-                      <p class="project-card__meta">${escapeHtml(p.clientName)} · ${p.submitted}</p>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-                      <span class="status-badge ${m.cls}">${statusSym}${m.label}</span>
-                      <span style="font-size:0.74rem;font-weight:700;color:var(--text-slate);">${passedFiles} / ${totalExpected || 0} Docs</span>
-                    </div>
-                  </div>
-
-                  <p class="project-card__desc">${escapeHtml(ev.note)}</p>
-
-                  <div class="measure-box">
-                    <div class="measure-box__head">
-                      <span>Documents Measuring</span>
-                      <strong>${ev.aiVerified ? `${passPct}% Clean` : `${totalFiles} Uploaded`}</strong>
-                    </div>
-                    <div class="measure-track" aria-label="${escapeHtml(outOfLabel)}">
-                      <div class="measure-fill--pass" style="width:${passPct}%;"></div>
-                      <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
-                    </div>
-                    <div class="measure-pills">
-                      <span class="measure-pill--pass">✓ ${passedFiles} Passed</span>
-                      ${failedOrReviewFiles ? `<span class="measure-pill--fail">✕ ${failedOrReviewFiles} Failed</span>` : ''}
-                      ${missingCount ? `<span class="measure-pill--fail">✕ ${missingCount} Missed</span>` : ''}
-                      ${!ev.aiVerified ? `<span class="measure-pill--muted">Pending AI</span>` : ''}
-                    </div>
-                  </div>
-
-                  <div class="project-card__stats">
-                    <div><strong class="${passedFiles === totalExpected && totalExpected > 0 ? 'text-success' : ''}">${passedFiles} / ${totalExpected}</strong>Passed / Total</div>
-                    <div><strong class="${(failedOrReviewFiles + missingCount) ? 'text-danger' : ''}">${failedOrReviewFiles + missingCount}</strong>Failed / Missed</div>
-                    <div><strong>${ev.aiVerified ? `${ev.score}%` : 'Pending'}</strong>AI Score</div>
-                  </div>
-
-                  <div class="project-card__footer">
-                    <span class="tag-chip ${ev.status === 'passed' ? 'tag-chip--blue' : ''}">${!ev.aiVerified ? 'Click to verify with AI' : (missingCount ? `Missed: ${ev.missingTypes.join(', ')}` : (ev.adminNotified ? 'Click to inspect mistakes' : 'All Documents Verified ✓'))}</span>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);" data-delete-project="${p.id}">Delete</button>
-                      <button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review Docs →' : 'View Docs →'}</button>
-                    </div>
-                  </div>
-                </article>`;
-            }).join('')
+            ? list.map(({ p, ev }) => buildMiniProjectCard({ p, ev, withCheckbox: true, inspectDoc: null })).join('')
             : '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:28px;">No projects uploaded yet. Submit a project to begin verification.</div>';
         }
 
-        // Attention Items (1 clean card per flagged project — clicking opens Project Details to inspect individual files)
+        // Attention Items (Max Minimal Cards — clicking opens Project Details to inspect individual files)
         const alertItems = [];
         list.forEach(({ p, ev }) => {
           if (!ev.aiVerified || p.overrideApproved) return;
@@ -5493,30 +6283,48 @@
 
           alertItems.push({
             severity: ev.status === 'failed' ? 'failed' : 'review',
-            tag: ev.status === 'failed' ? 'FAILED · Project Alert' : 'NEEDS REVIEW · Project',
-            text: `<strong>${escapeHtml(p.name)} (${p.id})</strong> — ${escapeHtml(detailLine)}`,
+            tag: ev.status === 'failed' ? '✕ Fail' : '! Review',
+            projName: p.name,
+            summaryLine: `${p.id} · ${detailLine}`,
+            fullNote: ev.note || detailLine,
+            text: `<strong>${escapeHtml(p.name)}</strong> <span class="mono-id">(${p.id})</span> — ${escapeHtml(detailLine)}`,
             target: 'project-detail',
             projectId: p.id,
             docId: '',
-            btnText: ev.status === 'failed' ? 'Review Project' : 'Open Project',
+            btnText: ev.status === 'failed' ? 'Review' : 'Open',
             time: p.submitted || 'Recent'
           });
         });
 
-        const ovAttList = document.getElementById('overview-attention-list');
-        if (ovAttList) {
-          ovAttList.innerHTML = alertItems.slice(0, 4).map((a) => `
-            <div class="attention-item">
-              <div class="attention-item__left">
-                <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${a.tag}</span>
-                <p class="attention-item__text">${a.text}</p>
+        function buildMiniAlertCard(a, withCheckbox) {
+          const isChecked = withCheckbox && a.projectId && selectedProjectIds.has(a.projectId);
+          const badgeCls = a.severity === 'review' ? 'status-badge--review' : 'status-badge--failed';
+          return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-severity="${a.severity}" data-project-id="${a.projectId}" data-view-target="${a.target}" tabindex="0">
+            <div class="project-row-main">
+              ${withCheckbox && a.projectId ? `<label class="proj-select-wrap" title="Select ${escapeHtml(a.projectId)}"><input type="checkbox" class="proj-select-cb" data-select-project="${a.projectId}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(a.projName)}"></label>` : ''}
+              <div class="project-row-center">
+                <div class="project-row-title-line">
+                  <span class="project-row-title">${escapeHtml(a.projName)}</span>
+                  <span class="status-badge ${badgeCls}" style="padding:2px 7px;font-size:0.68rem;">${a.tag}</span>
+                </div>
+                <div class="project-row-sub">${escapeHtml(a.summaryLine)}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${a.projectId ? `<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);border:1px solid var(--red-line);" data-delete-project="${a.projectId}">Delete</button>` : ''}
-                <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+              <div class="project-row-actions">
+                <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}">${a.btnText}</button>
+                ${a.projectId ? `<button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-delete-project="${a.projectId}" aria-label="Delete project" title="Delete project"><i class="lucide-icon" data-lucide="trash-2"></i></button>` : ''}
               </div>
             </div>
-          `).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);">No issues requiring admin review.</p>';
+            <div class="project-card__details" hidden>
+              <p class="project-card__desc">${escapeHtml(a.fullNote)}</p>
+            </div>
+          </article>`;
+        }
+
+        const ovAttList = document.getElementById('overview-attention-list');
+        if (ovAttList) {
+          ovAttList.innerHTML = alertItems.slice(0, 4).map((a) => buildMiniAlertCard(a, false)).join('')
+            || '<p style="font-size:0.84rem;color:var(--text-muted);grid-column:1 / -1;">No issues requiring admin review.</p>';
         }
         const ovAttSection = document.getElementById('overview-attention-section');
         const ovAttBadge = document.getElementById('attention-spotlight-badge');
@@ -5532,62 +6340,31 @@
 
         const fullAttList = document.getElementById('attention-queue-list');
         if (fullAttList) {
-          fullAttList.innerHTML = alertItems.map((a) => `
-            <div class="attention-item" data-severity="${a.severity}">
-              <div class="attention-item__left">
-                <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${a.tag}</span>
-                <p class="attention-item__text">${a.text}</p>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${a.projectId ? `<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);border:1px solid var(--red-line);" data-delete-project="${a.projectId}">Delete</button>` : ''}
-                <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
-              </div>
-            </div>
-          `).join('');
+          fullAttList.innerHTML = alertItems.map((a) => buildMiniAlertCard(a, true)).join('')
+            || '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:26px;">No active alerts.</div>';
         }
+        syncBulkBarsUI();
 
-        // Documents Table & Failed Documents Table
+        // Submitted Documents & Failed Documents (Max Minimal Cards)
         const docsTbody = document.getElementById('documents-tbody');
         if (docsTbody) {
           docsTbody.innerHTML = allDocRows.length
-            ? allDocRows.map(({ project, doc, status }) => {
-              const m = statusMeta(status);
-              const canInspect = Boolean(DEMO_DOCS[doc.id]);
-              return `<tr data-status="${status}">
-                  <td><strong>${escapeHtml(doc.fileName)}</strong><span class="cell-sub mono-id">${doc.id} · ${doc.format}</span></td>
-                  <td><span class="tag-chip tag-chip--blue">${escapeHtml(doc.type)}</span></td>
-                  <td>${escapeHtml(project.name)} (${project.id})</td>
-                  <td><span class="status-badge ${m.cls}">${m.label}</span></td>
-                  <td><button type="button" class="btn ${status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${canInspect ? 'inspector' : 'project-detail'}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''}>${canInspect ? 'Inspect' : 'View Project'}</button></td>
-                </tr>`;
-            }).join('')
-            : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No documents uploaded yet.</td></tr>';
+            ? allDocRows.map(({ project, doc, status }) => buildMiniDocCard({ project, doc, status, reason: doc.summary })).join('')
+            : '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:24px;">No documents uploaded yet.</div>';
         }
 
         const failedTbody = document.getElementById('failed-docs-tbody');
         if (failedTbody) {
-          const failedRows = [];
-          allDocRows.filter((r) => r.status === 'failed').forEach(({ project, doc }) => {
-            failedRows.push(`<tr>
-              <td><strong>${escapeHtml(doc.fileName)}</strong></td>
-              <td>${escapeHtml(doc.type)}</td>
-              <td>${escapeHtml(project.name)} (${project.id})</td>
-              <td>${escapeHtml(doc.summary)}</td>
-              <td><span class="status-badge status-badge--failed">FAILED · ADMIN REVIEW</span></td>
-              <td><button type="button" class="btn btn--primary btn--xs" data-view-target="${DEMO_DOCS[doc.id] ? 'inspector' : 'project-detail'}" data-project-id="${project.id}" ${DEMO_DOCS[doc.id] ? `data-document-id="${doc.id}"` : ''}>Review</button></td>
-            </tr>`);
-          });
-          list.filter(({ ev }) => ev.aiVerified && ev.missingTypes.length > 0).forEach(({ p, ev }) => {
-            failedRows.push(`<tr>
-              <td><strong>Missing: ${escapeHtml(ev.missingTypes.join(', '))}</strong></td>
-              <td>Mandatory Doc</td>
-              <td>${escapeHtml(p.name)} (${p.id})</td>
-              <td>Missing mandatory document flagged by AI</td>
-              <td><span class="status-badge status-badge--failed">FAILED · ADMIN REVIEW</span></td>
-              <td><button type="button" class="btn btn--primary btn--xs" data-view-target="project-detail" data-project-id="${p.id}">Review</button></td>
-            </tr>`);
-          });
-          failedTbody.innerHTML = failedRows.join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">No failed documents.</td></tr>';
+          const failedCards = [
+            ...allDocRows.filter((r) => r.status === 'failed').map(({ project, doc }) =>
+              buildMiniDocCard({ project, doc, status: 'failed', reason: doc.summary })
+            ),
+            ...list.filter(({ ev }) => ev.aiVerified && ev.missingTypes.length > 0).map(({ p, ev }) =>
+              buildMiniDocCard({ project: p, isMissing: true, missingTypes: ev.missingTypes, reason: `Missing mandatory doc(s): ${ev.missingTypes.join(', ')}` })
+            )
+          ];
+          failedTbody.innerHTML = failedCards.join('')
+            || '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:24px;">No failed documents.</div>';
         }
 
         // Notifications Feed (Grouped cleanly by Project — stays URGENT RED until clicked & reviewed by admin)
@@ -5639,9 +6416,9 @@
           bellBadgeEl.hidden = (urgentRedCount === 0 && unreadTotal === 0);
           bellBadgeEl.classList.toggle('is-urgent-red', urgentRedCount > 0);
         }
-        if (attNavBadge) {
-          attNavBadge.classList.toggle('is-urgent-red', urgentRedCount > 0);
-        }
+        document.querySelectorAll('[data-badge-count="attention"]').forEach((el) => {
+          el.classList.toggle('is-urgent-red', urgentRedCount > 0);
+        });
 
         const notifList = document.getElementById('notifications-list');
         if (notifList) {
@@ -5700,10 +6477,181 @@
           if (DEMO_DOCS[activeDocId]) docSel.value = activeDocId;
         }
         syncMobileTableLabels();
+        if (lastUploadedProjectCode) renderUploadLiveResult(lastUploadedProjectCode);
+        initIcons();
+      }
+
+      let lastUploadedProjectCode = '';
+
+      function buildProjectMeasuresHtml(p, ev) {
+        const totalFiles = p.docs.length;
+        const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
+        const failedOrRev = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
+        const missingCnt = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
+        const totalDocsScope = totalFiles + missingCnt;
+        const passPct = totalDocsScope ? Math.round((passedFiles / totalDocsScope) * 100) : 0;
+        const failPct = totalDocsScope ? Math.round(((failedOrRev + missingCnt) / totalDocsScope) * 100) : 0;
+        const mandPct = ev.aiVerified ? Math.round((ev.presentCount / 4) * 100) : 0;
+        const mandFailPct = ev.aiVerified ? Math.max(0, 100 - mandPct) : 0;
+
+        return `
+          <div class="measure-box">
+            <div class="measure-box__head">
+              <span>Docs Pass</span>
+              <strong>${passedFiles}/${totalDocsScope || 0} (${passPct}%)</strong>
+            </div>
+            <div class="measure-track">
+              <div class="measure-fill--pass" style="width:${passPct}%;"></div>
+              <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
+            </div>
+            <div class="measure-pills">
+              <span class="measure-pill--pass">✓ ${passedFiles}</span>
+              ${failedOrRev ? `<span class="measure-pill--fail">✕ ${failedOrRev}</span>` : ''}
+              ${missingCnt ? `<span class="measure-pill--fail">! ${missingCnt} Miss</span>` : ''}
+            </div>
+          </div>
+          <div class="measure-box">
+            <div class="measure-box__head">
+              <span>Mandatory (4)</span>
+              <strong>${ev.aiVerified ? `${ev.presentCount}/4 (${mandPct}%)` : 'Wait AI'}</strong>
+            </div>
+            <div class="measure-track">
+              <div class="measure-fill--pass" style="width:${mandPct}%;"></div>
+              <div class="measure-fill--fail" style="width:${mandFailPct}%;"></div>
+            </div>
+            <div class="measure-pills">
+              ${!ev.aiVerified
+            ? '<span class="measure-pill--muted">Awaiting AI</span>'
+            : (missingCnt
+              ? `<span class="measure-pill--fail">✕ ${escapeHtml(ev.missingTypes.join(', '))}</span>`
+              : '<span class="measure-pill--pass">✓ 4/4 Present</span>')}
+            </div>
+          </div>`;
+      }
+
+      function buildProjectChecklistHtml(p, ev) {
+        const docItems = p.docs.map((doc) => {
+          const st = p.overrideApproved ? 'passed' : doc.status;
+          const itemCls = st === 'passed' ? 'is-passed' : (st === 'failed' ? 'is-failed' : '');
+          const icon = st === 'passed' ? 'check-circle-2' : (st === 'failed' ? 'x-circle' : (st === 'pending' ? 'clock' : 'alert-triangle'));
+          const iconCls = st === 'passed' ? 'check-icon-badge--pass' : (st === 'failed' ? 'check-icon-badge--fail' : (st === 'pending' ? 'check-icon-badge--pending' : 'check-icon-badge--warn'));
+          const statusTag = st === 'passed'
+            ? '<span class="status-badge status-badge--passed" style="padding:2px 7px;font-size:0.66rem;">✓ Pass</span>'
+            : (st === 'failed'
+              ? '<span class="status-badge status-badge--failed" style="padding:2px 7px;font-size:0.66rem;">✕ Fail</span>'
+              : `<span class="status-badge ${statusMeta(st).cls}" style="padding:2px 7px;font-size:0.66rem;">${statusMeta(st).label}</span>`);
+          return `<li class="project-card checklist-card ${itemCls}">
+            <div class="project-row-main">
+              <span class="check-icon-badge check-icon-badge--xs ${iconCls}" aria-hidden="true"><i class="lucide-icon" data-lucide="${icon}"></i></span>
+              <div class="project-row-center">
+                <div class="project-row-title-line">
+                  <span class="project-row-title">${escapeHtml(ev.aiVerified ? doc.type : doc.fileName)}</span>
+                  ${statusTag}
+                </div>
+                <div class="project-row-sub">${escapeHtml(doc.fileName)}</div>
+              </div>
+              <div class="project-row-actions">
+                <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show summary">▾</button>
+                <button type="button" class="btn ${st === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${doc.id}">Inspect</button>
+                <button type="button" class="btn btn--secondary btn--xs" data-doc-action="replace" data-project-code="${escapeHtml(p.id)}" data-doc-code="${escapeHtml(doc.id)}">Replace</button>
+                <button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-doc-action="remove" data-project-code="${escapeHtml(p.id)}" data-doc-code="${escapeHtml(doc.id)}" aria-label="Remove ${escapeHtml(doc.fileName)}" title="Remove document"><i class="lucide-icon" data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="project-card__details" hidden>
+              <p class="project-card__desc"><strong>${escapeHtml(doc.fileName)}</strong> — ${escapeHtml(doc.summary || 'Waiting for AI check.')}</p>
+            </div>
+          </li>`;
+        });
+        const missItems = (ev.aiVerified ? ev.missingTypes : []).map((t) => (
+          `<li class="project-card checklist-card is-failed">
+            <div class="project-row-main">
+              <span class="check-icon-badge check-icon-badge--xs check-icon-badge--fail" aria-hidden="true"><i class="lucide-icon" data-lucide="x-circle"></i></span>
+              <div class="project-row-center">
+                <div class="project-row-title-line">
+                  <span class="project-row-title">${escapeHtml(t)}</span>
+                  <span class="status-badge status-badge--failed" style="padding:2px 7px;font-size:0.66rem;">✕ Missed</span>
+                </div>
+                <div class="project-row-sub">Mandatory doc missing</div>
+              </div>
+              <div class="project-row-actions">
+                <button type="button" class="btn btn--primary btn--xs" data-doc-action="add-missing" data-project-code="${escapeHtml(p.id)}" data-doc-type="${escapeHtml(t)}">Upload ${escapeHtml(t)}</button>
+              </div>
+            </div>
+          </li>`
+        ));
+        return [...docItems, ...missItems].join('') || '<li class="project-card checklist-card"><div class="project-row-sub">No files attached.</div></li>';
+      }
+
+      function buildProjectRulesListHtml(p, ev) {
+        if (!ev.aiVerified) {
+          return `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Pending</strong><span class="status-badge status-badge--info">PENDING AI</span></div><p>Only the AI (<code>ai.js</code>) verifies documents and checks rules — waiting for AI to process this batch.</p></li>`;
+        }
+        if (Array.isArray(p.aiChecks) && p.aiChecks.length) {
+          return p.aiChecks.map((r) => {
+            const rm = statusMeta(r.status);
+            return `<li class="rule-item"><div class="rule-item__top"><strong>${escapeHtml(r.title)}</strong><span class="status-badge ${rm.cls}">${escapeHtml(r.status).toUpperCase()}</span></div><p>${escapeHtml(r.text)}</p></li>`;
+          }).join('');
+        }
+        const rm = statusMeta(ev.status);
+        return `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Result</strong><span class="status-badge ${rm.cls}">${rm.label}</span></div><p>${escapeHtml(ev.note || 'Verified by AI.')}</p></li>`;
+      }
+
+      function renderUploadLiveResult(projectCode) {
+        const card = document.getElementById('upload-live-result-card');
+        if (!card) return;
+        const code = projectCode || lastUploadedProjectCode;
+        const p = code ? DEMO_PROJECTS[code] : null;
+        if (!p) {
+          card.hidden = true;
+          return;
+        }
+        lastUploadedProjectCode = code;
+        const ev = evaluateProject(p);
+        const m = statusMeta(ev.status);
+        card.hidden = false;
+        document.getElementById('upload-result-code').textContent = code;
+        document.getElementById('upload-result-model').textContent = p.modelUsed || (ev.aiVerified ? 'AI Verified' : 'Verifying...');
+        document.getElementById('upload-result-title').textContent = p.name;
+        document.getElementById('upload-result-score').textContent = ev.aiVerified ? `${ev.score}%` : '—';
+        const b = document.getElementById('upload-result-badge');
+        b.className = `status-badge ${m.cls}`;
+        b.textContent = m.label;
+        const bar = document.getElementById('upload-result-bar');
+        bar.value = ev.score;
+        bar.className = `progress-bar ${m.bar}`;
+        document.getElementById('upload-result-note').textContent = ev.note || 'Waiting for AI check...';
+        document.getElementById('upload-result-measuring').innerHTML = buildProjectMeasuresHtml(p, ev);
+        document.getElementById('upload-result-checklist').innerHTML = buildProjectChecklistHtml(p, ev);
+        document.getElementById('upload-result-rules-list').innerHTML = buildProjectRulesListHtml(p, ev);
+
+        const openBtn = document.getElementById('upload-result-open-btn');
+        if (openBtn) openBtn.setAttribute('data-project-id', code);
+        const inspBtn = document.getElementById('upload-result-inspect-btn');
+        if (inspBtn) {
+          const priorityDoc = p.docs.find((d) => d.status === 'failed') || p.docs[0];
+          inspBtn.setAttribute('data-project-id', code);
+          if (priorityDoc) {
+            inspBtn.setAttribute('data-document-id', priorityDoc.id);
+            inspBtn.hidden = false;
+          } else {
+            inspBtn.removeAttribute('data-document-id');
+            inspBtn.hidden = true;
+          }
+        }
+        const recheckBtn = document.getElementById('upload-result-recheck-btn');
+        if (recheckBtn) recheckBtn.textContent = !ev.aiVerified ? 'Verify with AI' : 'Recheck AI';
+
+        const rBtn = document.getElementById('upload-result-rules-btn');
+        const rWrap = document.getElementById('upload-result-rules-wrap');
+        if (rBtn && rWrap) {
+          const cnt = Array.isArray(p.aiChecks) ? p.aiChecks.length : 0;
+          rBtn.textContent = !rWrap.hidden ? 'Hide Rules ▴' : (cnt ? `Show Rules (${cnt}) ▾` : 'Show Rules ▾');
+        }
         initIcons();
       }
 
       function loadProject(id) {
+        const prevProjectId = activeProjectId;
         const p = id ? DEMO_PROJECTS[id] : null;
         if (!p) {
           activeProjectId = '';
@@ -5734,9 +6682,36 @@
           if (recheckEmpty) recheckEmpty.hidden = true;
           const delBtnEmpty = document.getElementById('pd-delete-project-btn');
           if (delBtnEmpty) delBtnEmpty.hidden = true;
+          const metaEmptyBtn = document.getElementById('pd-toggle-meta-btn');
+          const metaEmptyWrap = document.getElementById('pd-meta-collapse');
+          if (metaEmptyBtn && metaEmptyWrap) {
+            metaEmptyWrap.hidden = true;
+            metaEmptyBtn.setAttribute('aria-expanded', 'false');
+            metaEmptyBtn.innerHTML = 'Info &amp; Details ▾';
+          }
+          const rulesEmptyNote = document.getElementById('pd-rules-summary-note');
+          if (rulesEmptyNote) rulesEmptyNote.textContent = 'Select a project to view AI checks.';
+          const rulesEmptyBtn = document.getElementById('pd-toggle-rules-btn');
+          const rulesEmptyWrap = document.getElementById('pd-rules-breakdown-wrap');
+          if (rulesEmptyBtn && rulesEmptyWrap) {
+            rulesEmptyWrap.hidden = true;
+            rulesEmptyBtn.setAttribute('aria-expanded', 'false');
+            rulesEmptyBtn.textContent = 'Show Rules ▾';
+          }
           return;
         }
         activeProjectId = id;
+        if (prevProjectId && prevProjectId !== id) {
+          const metaBtn = document.getElementById('pd-toggle-meta-btn');
+          const metaWrap = document.getElementById('pd-meta-collapse');
+          if (metaBtn && metaWrap) {
+            metaWrap.hidden = true;
+            metaBtn.setAttribute('aria-expanded', 'false');
+            metaBtn.innerHTML = 'Info &amp; Details ▾';
+          }
+          const rWrap = document.getElementById('pd-rules-breakdown-wrap');
+          if (rWrap) rWrap.hidden = true;
+        }
         const ev = evaluateProject(p);
         const m = statusMeta(ev.status);
 
@@ -5801,115 +6776,47 @@
 
         const measEl = document.getElementById('pd-doc-measuring');
         if (measEl) {
-          const totalFiles = p.docs.length;
-          const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
-          const failedOrRev = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
-          const missingCnt = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
-          const totalDocsScope = totalFiles + missingCnt;
-          const passPct = totalDocsScope ? Math.round((passedFiles / totalDocsScope) * 100) : 0;
-          const failPct = totalDocsScope ? Math.round(((failedOrRev + missingCnt) / totalDocsScope) * 100) : 0;
-          const mandPct = ev.aiVerified ? Math.round((ev.presentCount / 4) * 100) : 0;
-          const mandFailPct = ev.aiVerified ? Math.max(0, 100 - mandPct) : 0;
-
-          measEl.innerHTML = `
-            <div class="measure-box">
-              <div class="measure-box__head">
-                <span>Documents Pass Meter</span>
-                <strong>${passedFiles} / ${totalDocsScope || 0} (${passPct}%)</strong>
-              </div>
-              <div class="measure-track">
-                <div class="measure-fill--pass" style="width:${passPct}%;"></div>
-                <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
-              </div>
-              <div class="measure-pills">
-                <span class="measure-pill--pass">✓ ${passedFiles} Passed</span>
-                ${failedOrRev ? `<span class="measure-pill--fail">✕ ${failedOrRev} Failed</span>` : ''}
-                ${missingCnt ? `<span class="measure-pill--fail">✕ ${missingCnt} Missed</span>` : ''}
-              </div>
-            </div>
-            <div class="measure-box">
-              <div class="measure-box__head">
-                <span>4 Mandatory Slots</span>
-                <strong>${ev.aiVerified ? `${ev.presentCount} / 4 (${mandPct}%)` : 'Pending AI'}</strong>
-              </div>
-              <div class="measure-track">
-                <div class="measure-fill--pass" style="width:${mandPct}%;"></div>
-                <div class="measure-fill--fail" style="width:${mandFailPct}%;"></div>
-              </div>
-              <div class="measure-pills">
-                ${!ev.aiVerified
-              ? '<span class="measure-pill--muted">Awaiting AI check</span>'
-              : (missingCnt
-                ? `<span class="measure-pill--fail">✕ Missed: ${escapeHtml(ev.missingTypes.join(', '))}</span>`
-                : '<span class="measure-pill--pass">✓ All 4 Mandatory Present</span>')}
-              </div>
-            </div>`;
+          measEl.innerHTML = buildProjectMeasuresHtml(p, ev);
         }
 
         const checklist = document.getElementById('pd-mandatory-checklist');
         if (checklist) {
-          const docItems = p.docs.map((doc) => {
-            const st = p.overrideApproved ? 'passed' : doc.status;
-            const itemCls = st === 'passed' ? 'is-passed' : (st === 'failed' ? 'is-failed' : '');
-            const icon = st === 'passed' ? 'check-circle-2' : (st === 'failed' ? 'x-circle' : (st === 'pending' ? 'clock' : 'alert-triangle'));
-            const iconCls = st === 'passed' ? 'check-icon-badge--pass' : (st === 'failed' ? 'check-icon-badge--fail' : (st === 'pending' ? 'check-icon-badge--pending' : 'check-icon-badge--warn'));
-            const statusTag = st === 'passed'
-              ? '<span class="status-badge status-badge--passed">✓ PASSED</span>'
-              : (st === 'failed'
-                ? '<span class="status-badge status-badge--failed">✕ FAILED</span>'
-                : `<span class="status-badge ${statusMeta(st).cls}">${statusMeta(st).label}</span>`);
-            return `<li class="checklist-item ${itemCls}">
-              <span class="check-icon-badge ${iconCls}" aria-hidden="true"><i class="lucide-icon" data-lucide="${icon}"></i></span>
-              <div class="checklist-item__body">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong>${escapeHtml(ev.aiVerified ? doc.type : doc.fileName)}</strong>
-                  ${statusTag}
-                </div>
-                <span>${escapeHtml(doc.fileName)} · ${escapeHtml(doc.summary || 'Waiting for AI')}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn ${st === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="inspector" data-project-id="${p.id}" data-document-id="${doc.id}">${st === 'failed' ? 'Inspect Error' : 'Inspect'}</button>
-                <button type="button" class="btn btn--secondary btn--xs" data-doc-action="replace" data-doc-code="${escapeHtml(doc.id)}">Replace</button>
-                <button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);" data-doc-action="remove" data-doc-code="${escapeHtml(doc.id)}">Remove</button>
-              </div>
-            </li>`;
-          });
-          const missItems = (ev.aiVerified ? ev.missingTypes : []).map((t) => (
-            `<li class="checklist-item is-failed">
-              <span class="check-icon-badge check-icon-badge--fail" aria-hidden="true"><i class="lucide-icon" data-lucide="x-circle"></i></span>
-              <div class="checklist-item__body">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong>${escapeHtml(t)} — MISSING</strong>
-                  <span class="status-badge status-badge--failed">✕ MISSED</span>
-                </div>
-                <span>Mandatory document missing — upload file directly into this project.</span>
-              </div>
-              <button type="button" class="btn btn--primary btn--xs" data-doc-action="add-missing" data-doc-type="${escapeHtml(t)}">Upload ${escapeHtml(t)}</button>
-            </li>`
-          ));
-          checklist.innerHTML = [...docItems, ...missItems].join('') || '<li class="checklist-item"><div class="checklist-item__body">No files attached.</div></li>';
+          checklist.innerHTML = buildProjectChecklistHtml(p, ev);
+        }
+
+        const rulesNoteEl = document.getElementById('pd-rules-summary-note');
+        const rulesToggleEl = document.getElementById('pd-toggle-rules-btn');
+        const rulesWrapEl = document.getElementById('pd-rules-breakdown-wrap');
+        const checksCount = Array.isArray(p.aiChecks) ? p.aiChecks.length : 0;
+        const failedChecks = Array.isArray(p.aiChecks) ? p.aiChecks.filter((r) => r.status === 'failed').length : 0;
+        if (rulesNoteEl) {
+          rulesNoteEl.textContent = !ev.aiVerified
+            ? 'Pending AI — checks appear automatically after verification.'
+            : (checksCount
+              ? `${checksCount} rule checks evaluated${failedChecks ? ` · ${failedChecks} failed` : ' · All clean'}`
+              : 'AI summary ready.');
+        }
+        if (rulesToggleEl && rulesWrapEl) {
+          const isRulesOpen = !rulesWrapEl.hidden;
+          rulesToggleEl.setAttribute('aria-expanded', String(isRulesOpen));
+          rulesToggleEl.textContent = isRulesOpen
+            ? 'Hide Rules ▴'
+            : (checksCount ? `Show Rules (${checksCount}) ▾` : 'Show Rules ▾');
         }
 
         const breakdown = document.getElementById('pd-rules-breakdown');
         if (breakdown) {
-          if (!ev.aiVerified) {
-            breakdown.innerHTML = `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Pending</strong><span class="status-badge status-badge--info">PENDING AI</span></div><p>Only the AI (<code>ai.js</code>) verifies documents and checks rules — waiting for AI to process this batch.</p></li>`;
-          } else if (Array.isArray(p.aiChecks) && p.aiChecks.length) {
-            breakdown.innerHTML = p.aiChecks.map((r) => {
-              const rm = statusMeta(r.status);
-              return `<li class="rule-item"><div class="rule-item__top"><strong>${escapeHtml(r.title)}</strong><span class="status-badge ${rm.cls}">${escapeHtml(r.status).toUpperCase()}</span></div><p>${escapeHtml(r.text)}</p></li>`;
-            }).join('');
-          } else {
-            const rm = statusMeta(ev.status);
-            breakdown.innerHTML = `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Result</strong><span class="status-badge ${rm.cls}">${rm.label}</span></div><p>${escapeHtml(ev.note || 'Verified by AI.')}</p></li>`;
-          }
+          breakdown.innerHTML = buildProjectRulesListHtml(p, ev);
         }
         initIcons();
       }
 
       let insp = { page: 1, total: 1, zoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '' };
       function applyZoom() {
-        document.getElementById('document-canvas-stage').style.transform = `scale(${insp.zoom})`;
+        const stage = document.getElementById('document-canvas-stage');
+        if (!stage) return;
+        stage.style.transformOrigin = insp.zoom > 1 ? 'top left' : 'top center';
+        stage.style.transform = `scale(${insp.zoom})`;
       }
 
       function syncInspectorHighlightButtons() {
@@ -5925,14 +6832,60 @@
           allBtn.classList.toggle('is-active', allOn);
           allBtn.textContent = allOn ? 'All Highlighted' : 'Highlight All';
         }
-        document.querySelectorAll('#inspector-issues-list .issue-card').forEach((card) => {
+        document.querySelectorAll('#inspector-issues-list .issue-card').forEach((card, idx) => {
           const btn = card.querySelector('[data-action="focus-annotation"]');
           if (!btn) return;
           const active = insp.highlightMode === 'single' && insp.selectedAnnId === btn.dataset.target;
           card.classList.toggle('is-highlighted', active);
           btn.classList.toggle('is-active', active);
-          btn.textContent = active ? 'Highlighted (Click to Off)' : 'Highlight Error';
+          btn.textContent = active ? `Showing #${idx + 1} (Tap to Off)` : `Show #${idx + 1} on Doc`;
         });
+      }
+
+      function renderInspectorErrorBar(d, anns) {
+        const bar = document.getElementById('inspector-error-bar');
+        const pillsEl = document.getElementById('inspector-err-pills');
+        const calloutEl = document.getElementById('inspector-err-callout');
+        if (!bar || !pillsEl || !calloutEl) return;
+        if (!d || !anns || !anns.length) {
+          bar.hidden = true;
+          pillsEl.innerHTML = '';
+          calloutEl.hidden = true;
+          return;
+        }
+        bar.hidden = false;
+        const allOn = insp.highlightMode === 'all';
+        const noneOn = insp.highlightMode === 'none';
+        const shapeWord = insp.shapeMode === 'box' ? 'Box' : 'Circle';
+        pillsEl.innerHTML = [
+          `<button type="button" class="insp-err-pill insp-err-pill--neutral ${allOn ? 'is-active' : ''}" data-action="errbar-all"><span>All ${shapeWord}s (${anns.length})</span></button>`,
+          ...anns.map((a, idx) => {
+            const active = insp.highlightMode === 'single' && insp.selectedAnnId === a.id;
+            return `<button type="button" class="insp-err-pill ${active ? 'is-active' : ''}" data-action="focus-annotation" data-target="${escapeHtml(a.id)}" title="${escapeHtml(a.label)}"><span>#${idx + 1} · ${escapeHtml(a.label)}</span></button>`;
+          }),
+          `<button type="button" class="insp-err-pill insp-err-pill--neutral ${noneOn ? 'is-active' : ''}" data-action="errbar-hide"><span>Hide</span></button>`
+        ].join('');
+
+        const focusedIdx = insp.highlightMode === 'single'
+          ? anns.findIndex((a) => a.id === insp.selectedAnnId)
+          : (anns.length === 1 && allOn ? 0 : -1);
+        if (focusedIdx >= 0 && anns[focusedIdx]) {
+          const cur = anns[focusedIdx];
+          calloutEl.hidden = false;
+          const fixLine = d.fix && d.fix !== 'Waiting for AI verification.' ? d.fix : '';
+          calloutEl.innerHTML = `
+            <div class="insp-err-callout__body">
+              <div><span class="issue-num-pill">#${focusedIdx + 1}</span><strong>${escapeHtml(cur.label)}</strong></div>
+              ${fixLine ? `<div style="margin-top:3px;color:var(--text-slate);">${escapeHtml(fixLine)}</div>` : ''}
+            </div>
+            ${anns.length > 1 ? `<div class="insp-err-callout__nav">
+              <button type="button" class="btn btn--secondary btn--xs" data-action="errbar-step" data-step="-1">‹ Prev</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-action="errbar-step" data-step="1">Next ›</button>
+            </div>` : ''}`;
+        } else {
+          calloutEl.hidden = true;
+          calloutEl.innerHTML = '';
+        }
       }
 
       function renderDocAnnotations(d) {
@@ -5945,15 +6898,16 @@
         const pageAnns = anns.filter((a) => !a.page || Number(a.page) === insp.page);
         if (hiList) {
           hiList.innerHTML = anns.length
-            ? anns.map((a) => {
+            ? anns.map((a, idx) => {
               const isVis = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
-              return `<div class="selected-file-item"><div><strong>${shapeLabel} (Page ${a.page || 1})</strong><span class="cell-sub">${escapeHtml(a.label)}</span></div><button type="button" class="icon-btn ${isVis ? 'is-active' : ''}" data-action="toggle-annotation" data-target="${escapeHtml(a.id)}" aria-label="Toggle Highlight"><i class="lucide-icon" data-lucide="eye"></i></button></div>`;
+              return `<div class="selected-file-item"><div><strong>#${idx + 1} ${shapeLabel} (Page ${a.page || 1})</strong><span class="cell-sub">${escapeHtml(a.label)}</span></div><button type="button" class="icon-btn ${isVis ? 'is-active' : ''}" data-action="toggle-annotation" data-target="${escapeHtml(a.id)}" aria-label="Toggle Highlight"><i class="lucide-icon" data-lucide="eye"></i></button></div>`;
             }).join('')
             : '<p style="font-size:0.82rem;color:var(--text-muted);">No error highlights on this document.</p>';
           initIcons();
         }
 
         syncInspectorHighlightButtons();
+        renderInspectorErrorBar(d, anns);
 
         if (!pageAnns.length || insp.highlightMode === 'none') {
           layer.innerHTML = '';
@@ -5975,50 +6929,76 @@
             const m = d.seal.match(/[—(]\s*([^)]+)/);
             if (m && m[1]) kws.push(m[1].trim());
           }
-          return kws.filter((k) => k && k.length >= 3);
+          const numHits = String(label || '').match(/[\$€£]?\d[\d,.]{1,}/g) || [];
+          numHits.forEach((n) => kws.push(n, n.replace(/^[\$€£]/, '')));
+          String(label || '').split(/[^a-zA-Z0-9]+/).forEach((w) => {
+            if (w.length >= 5 && !/^(error|check|match|issue|found|wrong|valid|invalid|should|mismatch|document)$/i.test(w)) kws.push(w);
+          });
+          return [...new Set(kws.filter((k) => k && k.length >= 3))];
         };
 
         const defaultAnchors = [
-          { top: 22, left: 10, width: 78, height: 11 },
-          { top: 36, left: 10, width: 78, height: 11 },
-          { top: 50, left: 10, width: 78, height: 11 },
-          { top: 64, left: 10, width: 78, height: 11 }
+          { top: 20, left: 8, width: 82, height: 11 },
+          { top: 35, left: 8, width: 82, height: 11 },
+          { top: 50, left: 8, width: 82, height: 11 },
+          { top: 65, left: 8, width: 82, height: 11 }
         ];
 
+        const isBox = insp.shapeMode === 'box';
+        const padX = isBox ? 1.5 : 2.6;
+        const padY = isBox ? 1.0 : 1.7;
+        const minW = isBox ? 9.5 : 11;
+        const minH = isBox ? 4.6 : 5.8;
+
         layer.innerHTML = pageAnns.map((a, idx) => {
+          const globalIdx = anns.findIndex((x) => x.id === a.id);
+          const errNum = (globalIdx >= 0 ? globalIdx : idx) + 1;
           const shouldShow = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
           if (!shouldShow) return '';
           let rect = null;
           if (Array.isArray(a.bbox) && a.bbox.length === 4) {
             const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
+            const rawTop = Math.max(0, ymin / 10);
+            const rawLeft = Math.max(0, xmin / 10);
+            const rawW = Math.max(4, (xmax - xmin) / 10);
+            const rawH = Math.max(2.5, (ymax - ymin) / 10);
+            const top = Math.max(1.5, rawTop - padY);
+            const left = Math.max(1.5, rawLeft - padX);
             rect = {
-              top: Math.max(2, ymin / 10),
-              left: Math.max(2, xmin / 10),
-              width: Math.max(8, (xmax - xmin) / 10),
-              height: Math.max(5, (ymax - ymin) / 10)
+              top,
+              left,
+              width: Math.min(97 - left, Math.max(minW, rawW + padX * 2)),
+              height: Math.min(97 - top, Math.max(minH, rawH + padY * 2))
             };
           } else if (insp.pageTextRects.length) {
             const kws = extractKeywords(a.label);
             const hit = insp.pageTextRects.find((tr) => kws.some((k) => tr.text.toLowerCase().includes(k.toLowerCase())));
             if (hit) {
-              const padX = 2.6;
-              const padY = 1.1;
+              const top = Math.max(1.5, hit.top - padY);
+              const left = Math.max(1.5, hit.left - padX);
               rect = {
-                top: Math.max(1, hit.top - padY),
-                left: Math.max(1, hit.left - padX),
-                width: Math.min(92, Math.max(16, hit.width + padX * 2)),
-                height: Math.min(40, Math.max(4.8, hit.height + padY * 2))
+                top,
+                left,
+                width: Math.min(96 - left, Math.max(minW + 4, hit.width + padX * 2)),
+                height: Math.min(42, Math.max(minH, hit.height + padY * 2))
               };
             }
           }
           if (!rect) rect = defaultAnchors[idx % defaultAnchors.length];
 
-          const isBox = insp.shapeMode === 'box';
           const isFocused = insp.highlightMode === 'single' && insp.selectedAnnId === a.id;
           const shapeClass = isBox ? 'annotation-box annotation-box--red' : 'annotation-circle annotation-circle--red';
           const focusCls = isFocused ? ' is-focused' : '';
+          const tagDirs = [
+            rect.top < 11 ? 'is-tag-bottom' : '',
+            rect.left < 20 ? 'is-tag-left' : ((rect.left + rect.width) > 80 ? 'is-tag-right' : '')
+          ].filter(Boolean).join(' ');
+          const rawLabel = String(a.label || 'Flagged Error');
+          const tagText = (!isFocused && pageAnns.length > 1 && rawLabel.length > 34)
+            ? `#${errNum} · ${rawLabel.slice(0, 32).trim()}…`
+            : `#${errNum} · ${rawLabel}`;
           const styleStr = `top:${rect.top.toFixed(1)}%;left:${rect.left.toFixed(1)}%;width:${rect.width.toFixed(1)}%;height:${rect.height.toFixed(1)}%;`;
-          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0"><span class="annotation-tag">${escapeHtml(a.label)}</span></div>`;
+          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0" title="${escapeHtml(rawLabel)}"><span class="annotation-num-badge">${errNum}</span><span class="annotation-tag ${tagDirs}">${escapeHtml(tagText)}</span></div>`;
         }).join('');
       }
 
@@ -6234,6 +7214,8 @@
           document.getElementById('doc-fallback-surface').hidden = false;
           document.getElementById('inspector-open-file-link').hidden = true;
           document.getElementById('document-annotation-layer').innerHTML = '';
+          const errBarEmpty = document.getElementById('inspector-error-bar');
+          if (errBarEmpty) errBarEmpty.hidden = true;
           document.getElementById('inspector-highlights-list').innerHTML = '';
           document.getElementById('inspector-issues-list').innerHTML = '<div class="issue-card" style="border-left-color:var(--border-light);"><strong>No Document Loaded</strong><p>Upload a project first to inspect documents.</p></div>';
           return;
@@ -6283,7 +7265,7 @@
             issuesList.innerHTML = '<div class="issue-card" style="border-left-color:var(--blue-primary);"><strong>Waiting for AI Verification</strong><p>This uploaded file is stored in Supabase and has not been checked by AI yet.</p></div>';
           } else {
             issuesList.innerHTML = d.issues.length
-              ? d.issues.map((iss) => `<div class="issue-card"><strong>${escapeHtml(iss.title)}</strong><p>${escapeHtml(iss.desc)}</p><button type="button" class="btn btn--secondary btn--xs" data-action="focus-annotation" data-target="${escapeHtml(iss.target)}">${escapeHtml(iss.btn)}</button></div>`).join('')
+              ? d.issues.map((iss, idx) => `<div class="issue-card"><strong><span class="issue-num-pill">#${idx + 1}</span>${escapeHtml(iss.title)}</strong><p>${escapeHtml(iss.desc)}</p><button type="button" class="btn btn--secondary btn--xs" data-action="focus-annotation" data-target="${escapeHtml(iss.target)}">Highlight Error #${idx + 1}</button></div>`).join('')
               : '<div class="issue-card" style="border-left-color:#10B981;"><strong>All Verification Rules Passed</strong><p>No mistakes found in this document.</p></div>';
           }
         }
@@ -6325,6 +7307,65 @@
         btn.addEventListener('click', () => switchSettingsTab(btn.dataset.settingsTab));
       });
 
+      const VIEW_LABELS = {
+        overview: 'Overview',
+        projects: 'Projects',
+        attention: 'Attention',
+        documents: 'Documents',
+        'failed-documents': 'Failed Docs',
+        upload: 'Submit',
+        'project-detail': 'Project',
+        inspector: 'Inspector',
+        notifications: 'Notifications',
+        settings: 'Settings'
+      };
+      const viewHistoryStack = [{ view: 'overview', projectId: '', documentId: '' }];
+      let currentViewName = 'overview';
+
+      function resolveFallbackBack(curView) {
+        if (curView === 'inspector') {
+          return (activeProjectId && DEMO_PROJECTS[activeProjectId])
+            ? { view: 'project-detail', projectId: activeProjectId }
+            : { view: 'projects' };
+        }
+        if (curView === 'project-detail') return { view: 'projects' };
+        if (curView === 'failed-documents') return { view: 'attention' };
+        return { view: 'overview' };
+      }
+
+      function updateBackButtonsUI(curView) {
+        const prevTarget = viewHistoryStack.length > 1
+          ? viewHistoryStack[viewHistoryStack.length - 2]
+          : resolveFallbackBack(curView);
+        const label = VIEW_LABELS[prevTarget.view] || 'Overview';
+        const navBackBtn = document.getElementById('navBackBtn');
+        if (navBackBtn) {
+          navBackBtn.hidden = curView === 'overview';
+          navBackBtn.title = `Back to ${label}`;
+          navBackBtn.setAttribute('aria-label', `Back to ${label}`);
+        }
+        document.querySelectorAll('[data-nav-back]:not(#navBackBtn)').forEach((btn) => {
+          btn.textContent = `← ${label}`;
+          btn.title = `Back to ${label}`;
+        });
+      }
+
+      function goBackView() {
+        const st = window.history && window.history.state;
+        if (st && st.dcApp && Number(st.idx) > 0) {
+          window.history.back();
+          return;
+        }
+        if (viewHistoryStack.length > 1) {
+          viewHistoryStack.pop();
+          const prev = viewHistoryStack[viewHistoryStack.length - 1];
+          switchView(prev.view, { projectId: prev.projectId, documentId: prev.documentId, fromBack: true });
+          return;
+        }
+        const fb = resolveFallbackBack(currentViewName);
+        switchView(fb.view, { projectId: fb.projectId, fromBack: true });
+      }
+
       function switchView(viewName, opts = {}) {
         const resolved = (viewName === 'authorities' || viewName === 'settings-rules')
           ? 'settings'
@@ -6334,11 +7375,35 @@
         });
         if (viewName === 'authorities') switchSettingsTab('authorities');
         else if (viewName === 'settings-rules') switchSettingsTab('rules');
-        try {
-          if (window.history && window.history.replaceState && resolved) {
-            window.history.replaceState(null, '', `#${resolved}`);
+        drawer.hidden = true;
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        setNavNotificationsOpen(false);
+        if (opts.projectId) loadProject(opts.projectId);
+        if (opts.documentId) loadDoc(opts.documentId);
+
+        const targetProj = opts.projectId || activeProjectId || '';
+        const targetDoc = opts.documentId || activeDocId || '';
+        if (!opts.fromHistory && !opts.fromBack && resolved) {
+          const top = viewHistoryStack[viewHistoryStack.length - 1];
+          const isSame = top && top.view === resolved
+            && (resolved !== 'project-detail' || top.projectId === targetProj)
+            && (resolved !== 'inspector' || top.documentId === targetDoc);
+          if (!isSame) {
+            viewHistoryStack.push({ view: resolved, projectId: targetProj, documentId: targetDoc });
+            if (viewHistoryStack.length > 30) viewHistoryStack.shift();
+            try {
+              if (window.history && window.history.pushState) {
+                window.history.pushState(
+                  { dcApp: true, idx: viewHistoryStack.length - 1, view: resolved, projectId: targetProj, documentId: targetDoc },
+                  '',
+                  `#${resolved}`
+                );
+              }
+            } catch { }
           }
-        } catch { }
+        }
+        currentViewName = resolved;
+
         const navId = NAV_MAP[resolved];
         document.querySelectorAll('.past-nav-link').forEach((a) => {
           const active = a.id === navId;
@@ -6349,13 +7414,25 @@
         document.querySelectorAll('#mobile-nav-drawer a').forEach((a) => {
           a.classList.toggle('is-current', a.dataset.viewTarget === resolved);
         });
-        drawer.hidden = true;
-        mobileBtn.setAttribute('aria-expanded', 'false');
-        setNavNotificationsOpen(false);
-        if (opts.projectId) loadProject(opts.projectId);
-        if (opts.documentId) loadDoc(opts.documentId);
+        updateBackButtonsUI(resolved);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      window.addEventListener('popstate', (e) => {
+        const st = e.state;
+        if (st && st.dcApp && st.view) {
+          const keepLen = Math.max(1, Number(st.idx || 0) + 1);
+          if (viewHistoryStack.length > keepLen) viewHistoryStack.length = keepLen;
+          else if (viewHistoryStack.length < keepLen) {
+            viewHistoryStack.push({ view: st.view, projectId: st.projectId || '', documentId: st.documentId || '' });
+          }
+          switchView(st.view, { projectId: st.projectId, documentId: st.documentId, fromHistory: true });
+          return;
+        }
+        const h = window.location.hash.replace('#', '');
+        if (h && NAV_MAP[h] !== undefined) switchView(h, { fromHistory: true });
+        else switchView('overview', { fromHistory: true });
+      });
 
       const navNotificationsBtn = document.getElementById('topbar-notifications-btn');
       const navNotificationsPane = document.getElementById('navNotificationsPane');
@@ -6417,19 +7494,122 @@
         if (e.key === 'Escape' && !navNotificationsPane.hidden) setNavNotificationsOpen(false);
       });
 
+      const selectedProjectIds = new Set();
+
+      function syncBulkBarsUI() {
+        Object.keys(DEMO_PROJECTS).forEach(() => {});
+        Array.from(selectedProjectIds).forEach((pid) => {
+          if (!DEMO_PROJECTS[pid]) selectedProjectIds.delete(pid);
+        });
+        document.querySelectorAll('[data-select-project]').forEach((cb) => {
+          const pid = cb.dataset.selectProject;
+          const on = selectedProjectIds.has(pid);
+          cb.checked = on;
+          const card = cb.closest('.project-card');
+          if (card) card.classList.toggle('is-selected', on);
+        });
+        const cnt = selectedProjectIds.size;
+
+        const updateBar = (barId, labelId, actionsId, allCbId, delBtnId, emptyLabel, listSelector) => {
+          const bar = document.getElementById(barId);
+          const lbl = document.getElementById(labelId);
+          const acts = document.getElementById(actionsId);
+          const allCb = document.getElementById(allCbId);
+          const delBtn = document.getElementById(delBtnId);
+          if (bar) bar.classList.toggle('has-selection', cnt > 0);
+          if (lbl) lbl.textContent = cnt > 0 ? `${cnt} selected` : emptyLabel;
+          if (acts) acts.style.display = cnt > 0 ? 'flex' : 'none';
+          if (delBtn) delBtn.textContent = `Delete (${cnt})`;
+          if (allCb) {
+            const visibleIds = Array.from(document.querySelectorAll(`${listSelector} [data-select-project]`))
+              .filter((c) => { const row = c.closest('.project-card, .attention-item'); return row && !row.hidden; })
+              .map((c) => c.dataset.selectProject);
+            allCb.checked = visibleIds.length > 0 && visibleIds.every((id) => selectedProjectIds.has(id));
+          }
+        };
+        updateBar('projects-bulk-bar', 'projects-select-count-label', 'projects-bulk-actions', 'projects-select-all-cb', 'projects-bulk-delete-btn', 'Select Projects', '#projects-grid');
+        updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
+      }
+
+      async function handleBulkDeleteProjects(triggerBtn) {
+        const ids = Array.from(selectedProjectIds).filter((id) => DEMO_PROJECTS[id]);
+        if (!ids.length) return;
+        if (!window.confirm(`Delete ${ids.length} selected project(s) and all their documents?`)) return;
+
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `Deleting (${ids.length})...`; }
+        try {
+          for (const pid of ids) {
+            if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+              await window.DocCheckDB.deleteProject(pid);
+            }
+            clearProjectReviewed(pid);
+            const p = DEMO_PROJECTS[pid];
+            if (p && Array.isArray(p.docs)) p.docs.forEach((d) => { if (d && d.id) delete DEMO_DOCS[d.id]; });
+            delete DEMO_PROJECTS[pid];
+            selectedProjectIds.delete(pid);
+          }
+          liveNotifications = liveNotifications.filter((n) => !ids.includes(n.projectId));
+          if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+            await syncFromSupabase(false);
+          } else {
+            renderDashboard();
+          }
+          if (ids.includes(activeProjectId)) {
+            loadProject(Object.keys(DEMO_PROJECTS)[0] || '');
+          }
+          syncBulkBarsUI();
+          showToast(`Deleted ${ids.length} project(s).`);
+        } catch (err) {
+          showToast(`Bulk delete error: ${err && err.message ? err.message : 'Check permissions'}`);
+        } finally {
+          if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = origHtml; }
+        }
+      }
+
+      const wireBulkControls = (allCbId, clearBtnId, delBtnId, listSelector) => {
+        const allCb = document.getElementById(allCbId);
+        const clr = document.getElementById(clearBtnId);
+        const del = document.getElementById(delBtnId);
+        if (allCb) {
+          allCb.addEventListener('change', () => {
+            const visibleIds = Array.from(document.querySelectorAll(`${listSelector} [data-select-project]`))
+              .filter((c) => { const row = c.closest('.project-card, .attention-item'); return row && !row.hidden; })
+              .map((c) => c.dataset.selectProject);
+            if (allCb.checked) visibleIds.forEach((id) => selectedProjectIds.add(id));
+            else visibleIds.forEach((id) => selectedProjectIds.delete(id));
+            syncBulkBarsUI();
+          });
+        }
+        if (clr) clr.addEventListener('click', () => { selectedProjectIds.clear(); syncBulkBarsUI(); });
+        if (del) del.addEventListener('click', () => handleBulkDeleteProjects(del));
+      };
+      wireBulkControls('projects-select-all-cb', 'projects-bulk-clear-btn', 'projects-bulk-delete-btn', '#projects-grid');
+      wireBulkControls('attention-select-all-cb', 'attention-bulk-clear-btn', 'attention-bulk-delete-btn', '#attention-queue-list');
+
+      document.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-select-project]');
+        if (!cb) return;
+        const pid = cb.dataset.selectProject;
+        if (cb.checked) selectedProjectIds.add(pid);
+        else selectedProjectIds.delete(pid);
+        syncBulkBarsUI();
+      });
+
       async function handleDeleteProject(projectId, triggerBtn) {
         if (!projectId) return;
         const p = DEMO_PROJECTS[projectId];
         const label = p ? `${p.name} (${projectId})` : projectId;
         if (!window.confirm(`Delete project "${label}"? This removes the project and all its documents.`)) return;
 
-        const origText = triggerBtn ? triggerBtn.textContent : '';
-        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'Deleting...'; }
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = '…'; }
         try {
           if (window.DocCheckDB && window.DocCheckDB.isReady()) {
             await window.DocCheckDB.deleteProject(projectId);
           }
           clearProjectReviewed(projectId);
+          selectedProjectIds.delete(projectId);
           if (p && Array.isArray(p.docs)) {
             p.docs.forEach((d) => { if (d && d.id) delete DEMO_DOCS[d.id]; });
           }
@@ -6453,11 +7633,39 @@
         } catch (err) {
           showToast(`Delete failed: ${err && err.message ? err.message : 'Check permissions'}`);
         } finally {
-          if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origText; }
+          if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = origHtml; }
         }
       }
 
       document.addEventListener('click', (e) => {
+        const backBtn = e.target.closest('[data-nav-back]');
+        if (backBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          goBackView();
+          return;
+        }
+        if (e.target.closest('.proj-select-wrap')) {
+          e.stopPropagation();
+          return;
+        }
+        if (e.target.closest('.project-card__details') && !e.target.closest('[data-view-target], [data-doc-action], [data-delete-project]')) {
+          e.stopPropagation();
+          return;
+        }
+        const detBtn = e.target.closest('[data-toggle-card-details]');
+        if (detBtn) {
+          e.stopPropagation();
+          const card = detBtn.closest('.project-card');
+          const detailsEl = card ? card.querySelector('.project-card__details') : null;
+          if (detailsEl) {
+            const isOpen = detailsEl.hidden;
+            detailsEl.hidden = !isOpen;
+            detBtn.setAttribute('aria-expanded', String(isOpen));
+            detBtn.textContent = isOpen ? '▴' : '▾';
+          }
+          return;
+        }
         const delBtn = e.target.closest('[data-delete-project]');
         if (delBtn) {
           e.stopPropagation();
@@ -6483,12 +7691,38 @@
         mobileBtn.setAttribute('aria-expanded', String(!drawer.hidden));
       });
 
-      /* Overview Filters */
+      /* Overview & Minimalist Show-More Pagination Filters */
       let ovStatus = 'all';
+      let ovShowAll = false;
+      function applyListCap(items, cap, expanded, wrapEl, itemWord, onToggle) {
+        if (!wrapEl) return;
+        const hiddenByCap = !expanded && items.length > cap;
+        if (hiddenByCap) {
+          items.slice(cap).forEach((el) => { el.hidden = true; });
+        }
+        if (items.length <= cap) {
+          wrapEl.hidden = true;
+          wrapEl.innerHTML = '';
+          return;
+        }
+        wrapEl.hidden = false;
+        const extra = items.length - cap;
+        wrapEl.innerHTML = `<button type="button" class="btn btn--secondary btn--xs">${expanded ? `Show fewer ${itemWord}` : `Show all ${items.length} ${itemWord} (+${extra} more)`}</button>`;
+        wrapEl.querySelector('button').onclick = onToggle;
+      }
+
       function filterOverviewTable() {
         const q = document.getElementById('global-search-input').value.trim().toLowerCase();
-        document.querySelectorAll('#recent-projects-tbody tr').forEach((r) => {
-          r.hidden = !((ovStatus === 'all' || r.dataset.status === ovStatus) && (!q || r.textContent.toLowerCase().includes(q)));
+        const isFiltered = Boolean(q) || ovStatus !== 'all';
+        const matched = [];
+        document.querySelectorAll('#recent-projects-tbody .project-card').forEach((card) => {
+          const ok = (ovStatus === 'all' || card.dataset.status === ovStatus) && (!q || card.textContent.toLowerCase().includes(q));
+          card.hidden = !ok;
+          if (ok) matched.push(card);
+        });
+        applyListCap(matched, 4, isFiltered || ovShowAll, document.getElementById('overview-more-wrap'), 'projects', () => {
+          ovShowAll = !ovShowAll;
+          filterOverviewTable();
         });
       }
       document.getElementById('global-search-input').addEventListener('input', filterOverviewTable);
@@ -6503,11 +7737,21 @@
 
       /* Projects & Attention & Documents Filters */
       let projStatus = 'all';
+      let projShowAll = false;
       function filterProjects() {
         const q = document.getElementById('projects-search-input').value.trim().toLowerCase();
+        const isFiltered = Boolean(q) || projStatus !== 'all';
+        const matched = [];
         document.querySelectorAll('#projects-grid .project-card').forEach((c) => {
-          c.hidden = !((projStatus === 'all' || c.dataset.status === projStatus) && (!q || c.textContent.toLowerCase().includes(q)));
+          const ok = (projStatus === 'all' || c.dataset.status === projStatus) && (!q || c.textContent.toLowerCase().includes(q));
+          c.hidden = !ok;
+          if (ok) matched.push(c);
         });
+        applyListCap(matched, 6, isFiltered || projShowAll, document.getElementById('projects-more-wrap'), 'projects', () => {
+          projShowAll = !projShowAll;
+          filterProjects();
+        });
+        syncBulkBarsUI();
       }
       document.querySelectorAll('#projects-status-filters .filter-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
@@ -6519,12 +7763,22 @@
       });
       document.getElementById('projects-search-input').addEventListener('input', filterProjects);
 
+      let attShowAll = false;
       function filterAttention() {
         const q = document.getElementById('attention-search-input').value.trim().toLowerCase();
         const sev = document.getElementById('attention-severity-filter').value;
-        document.querySelectorAll('#attention-queue-list .attention-item').forEach((row) => {
-          row.hidden = !((sev === 'all' || row.dataset.severity === sev) && (!q || row.textContent.toLowerCase().includes(q)));
+        const isFiltered = Boolean(q) || sev !== 'all';
+        const matched = [];
+        document.querySelectorAll('#attention-queue-list .project-card').forEach((row) => {
+          const ok = (sev === 'all' || row.dataset.severity === sev) && (!q || row.textContent.toLowerCase().includes(q));
+          row.hidden = !ok;
+          if (ok) matched.push(row);
         });
+        applyListCap(matched, 6, isFiltered || attShowAll, document.getElementById('attention-more-wrap'), 'alerts', () => {
+          attShowAll = !attShowAll;
+          filterAttention();
+        });
+        syncBulkBarsUI();
       }
       document.getElementById('attention-search-input').addEventListener('input', filterAttention);
       document.getElementById('attention-severity-filter').addEventListener('change', filterAttention);
@@ -6532,8 +7786,8 @@
       let docStatus = 'all';
       function filterDocs() {
         const q = document.getElementById('documents-search-input').value.trim().toLowerCase();
-        document.querySelectorAll('#documents-table tbody tr').forEach((r) => {
-          r.hidden = !((docStatus === 'all' || r.dataset.status === docStatus) && (!q || r.textContent.toLowerCase().includes(q)));
+        document.querySelectorAll('#documents-tbody .project-card').forEach((card) => {
+          card.hidden = !((docStatus === 'all' || card.dataset.status === docStatus) && (!q || card.textContent.toLowerCase().includes(q)));
         });
       }
       document.querySelectorAll('#documents-tab-pills .filter-pill').forEach((pill) => {
@@ -6667,10 +7921,19 @@
             updateQueueCount();
             document.getElementById('upload-project-form').reset();
 
-            if (window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function') {
-              const pCode = res.projectRow.project_code;
+            const pCode = res.projectRow.project_code;
+            lastUploadedProjectCode = pCode;
+            const upRulesWrap = document.getElementById('upload-result-rules-wrap');
+            if (upRulesWrap) upRulesWrap.hidden = true;
+            const canVerifyAI = Boolean(window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function');
+            if (canVerifyAI) {
               activeVerifyInFlight.add(pCode);
               autoRetryAttempted.add(pCode);
+            }
+            await syncFromSupabase(false);
+            renderUploadLiveResult(pCode);
+
+            if (canVerifyAI) {
               bar.value = 70;
               badge.className = 'status-badge status-badge--info';
               badge.textContent = 'AI Running...';
@@ -6684,14 +7947,35 @@
                 badge.textContent = finalSt;
                 status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
                 await syncFromSupabase(false);
+                renderUploadLiveResult(pCode);
+                if (window.innerWidth <= 1120) {
+                  const resCardEl = document.getElementById('upload-live-result-card');
+                  if (resCardEl && !resCardEl.hidden) resCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
                 showToast(`${pCode}: ${finalSt}${modelNote}`);
               } catch (aiErr) {
-                bar.value = 100;
-                badge.className = 'status-badge status-badge--review';
-                badge.textContent = 'Needs Retry';
-                status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — open project & click Recheck with AI.`;
                 await syncFromSupabase(false);
-                showToast(`${pCode} saved — AI note: ${aiErr.message}`);
+                const syncedProj = DEMO_PROJECTS[pCode];
+                const syncedEv = syncedProj ? evaluateProject(syncedProj) : null;
+                bar.value = 100;
+                if (syncedEv && syncedEv.aiVerified) {
+                  const finalSt = syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW');
+                  const modelNote = syncedProj.modelUsed ? ` · Model: ${syncedProj.modelUsed}` : '';
+                  badge.className = `status-badge ${statusMeta(syncedEv.status).cls}`;
+                  badge.textContent = finalSt;
+                  status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
+                  showToast(`${pCode}: ${finalSt}${modelNote}`);
+                } else {
+                  badge.className = 'status-badge status-badge--review';
+                  badge.textContent = 'Needs Retry';
+                  status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — click Recheck AI below.`;
+                  showToast(`${pCode} saved — AI note: ${aiErr.message}`);
+                }
+                renderUploadLiveResult(pCode);
+                if (window.innerWidth <= 1120) {
+                  const resCardEl = document.getElementById('upload-live-result-card');
+                  if (resCardEl && !resCardEl.hidden) resCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
               } finally {
                 activeVerifyInFlight.delete(pCode);
               }
@@ -6699,9 +7983,9 @@
               bar.value = 100;
               badge.className = 'status-badge status-badge--passed';
               badge.textContent = 'Saved';
-              status.textContent = `${res.projectRow.project_code} uploaded to Supabase — waiting for AI verification.`;
-              await syncFromSupabase(false);
-              showToast(`New project ${res.projectRow.project_code} received.`);
+              status.textContent = `${pCode} uploaded to Supabase — waiting for AI verification.`;
+              renderUploadLiveResult(pCode);
+              showToast(`New project ${pCode} received.`);
             }
           } catch (err) {
             badge.className = 'status-badge status-badge--failed';
@@ -6726,6 +8010,35 @@
           showToast(`${activeProjectId} marked reviewed by admin.`);
         });
       }
+
+      const pdToggleMetaBtn = document.getElementById('pd-toggle-meta-btn');
+      const pdMetaCollapse = document.getElementById('pd-meta-collapse');
+      if (pdToggleMetaBtn && pdMetaCollapse) {
+        pdToggleMetaBtn.addEventListener('click', () => {
+          const open = pdMetaCollapse.hidden;
+          pdMetaCollapse.hidden = !open;
+          pdToggleMetaBtn.setAttribute('aria-expanded', String(open));
+          pdToggleMetaBtn.innerHTML = open ? 'Info &amp; Details ▴' : 'Info &amp; Details ▾';
+        });
+      }
+
+      const wireRulesToggle = (btnId, wrapId, getProj) => {
+        const btn = document.getElementById(btnId);
+        const wrap = document.getElementById(wrapId);
+        if (!btn || !wrap) return;
+        btn.addEventListener('click', () => {
+          const open = wrap.hidden;
+          wrap.hidden = !open;
+          btn.setAttribute('aria-expanded', String(open));
+          const p = getProj();
+          const cnt = p && Array.isArray(p.aiChecks) ? p.aiChecks.length : 0;
+          btn.textContent = open
+            ? 'Hide Rules ▴'
+            : (cnt ? `Show Rules (${cnt}) ▾` : 'Show Rules ▾');
+        });
+      };
+      wireRulesToggle('pd-toggle-rules-btn', 'pd-rules-breakdown-wrap', () => DEMO_PROJECTS[activeProjectId]);
+      wireRulesToggle('upload-result-rules-btn', 'upload-result-rules-wrap', () => DEMO_PROJECTS[lastUploadedProjectCode]);
 
       const pdDeleteProjBtn = document.getElementById('pd-delete-project-btn');
       if (pdDeleteProjBtn) {
@@ -6797,86 +8110,113 @@
         });
       }
 
-      document.getElementById('pd-run-ai-btn').addEventListener('click', async () => {
-        if (!activeProjectId || !window.DocCheckAI) return;
-        const btn = document.getElementById('pd-run-ai-btn');
-        const modelSel = document.getElementById('pd-recheck-model-select');
+      async function runRecheckForProject(projectCode, { btn, modelSel, noteEl, afterDone }) {
+        if (!projectCode || !window.DocCheckAI) return;
         const chosenModel = modelSel ? modelSel.value : undefined;
-        const noteEl = document.getElementById('pd-status-note');
-        const wasPending = btn.textContent.toLowerCase().includes('verify with');
-        btn.disabled = true;
+        const wasPending = btn && btn.textContent.toLowerCase().includes('verify with');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
+        }
         if (modelSel) modelSel.disabled = true;
-        btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
+        activeVerifyInFlight.add(projectCode);
+        autoRetryAttempted.add(projectCode);
         try {
-          clearProjectReviewed(activeProjectId);
-          if (DEMO_PROJECTS[activeProjectId]) DEMO_PROJECTS[activeProjectId].overrideApproved = false;
+          clearProjectReviewed(projectCode);
+          if (DEMO_PROJECTS[projectCode]) DEMO_PROJECTS[projectCode].overrideApproved = false;
           if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.clearProjectOverride === 'function') {
-            await window.DocCheckDB.clearProjectOverride(activeProjectId);
+            await window.DocCheckDB.clearProjectOverride(projectCode);
           }
-          const out = await window.DocCheckAI.verifyProject(activeProjectId, chosenModel);
+          const out = await window.DocCheckAI.verifyProject(projectCode, chosenModel);
           const st = (out && out.result && out.result.project_status) || 'COMPLETE';
           const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
           await syncFromSupabase(false);
-          showToast(`${activeProjectId}: ${st}${mLabel}`);
+          showToast(`${projectCode}: ${st}${mLabel}`);
         } catch (err) {
           const msg = err && err.message ? err.message : 'Check GEMINI_API_KEY in Supabase';
           if (noteEl) noteEl.textContent = `AI Error: ${msg}`;
           showToast(`AI note: ${msg}`);
         } finally {
-          btn.disabled = false;
+          activeVerifyInFlight.delete(projectCode);
+          if (btn) btn.disabled = false;
           if (modelSel) modelSel.disabled = false;
-          loadProject(activeProjectId);
+          if (afterDone) afterDone();
         }
+      }
+
+      document.getElementById('pd-run-ai-btn').addEventListener('click', () => {
+        runRecheckForProject(activeProjectId, {
+          btn: document.getElementById('pd-run-ai-btn'),
+          modelSel: document.getElementById('pd-recheck-model-select'),
+          noteEl: document.getElementById('pd-status-note'),
+          afterDone: () => loadProject(activeProjectId)
+        });
       });
 
-      /* Project Detail: Replace / Remove / Add Files Directly While Reviewing */
+      const uploadRecheckBtn = document.getElementById('upload-result-recheck-btn');
+      if (uploadRecheckBtn) {
+        uploadRecheckBtn.addEventListener('click', () => {
+          runRecheckForProject(lastUploadedProjectCode, {
+            btn: uploadRecheckBtn,
+            modelSel: null,
+            noteEl: document.getElementById('upload-result-note'),
+            afterDone: () => renderUploadLiveResult(lastUploadedProjectCode)
+          });
+        });
+      }
+
+      /* Replace / Remove / Add Files Across Failed Docs, Documents & Project Detail */
       let pendingDocAction = null;
       const pdFileInput = document.getElementById('pd-file-action-input');
       const pdAddFilesBtn = document.getElementById('pd-add-files-btn');
       if (pdAddFilesBtn && pdFileInput) {
         pdAddFilesBtn.addEventListener('click', () => {
           if (!activeProjectId) return;
-          pendingDocAction = { mode: 'add' };
+          pendingDocAction = { mode: 'add', projectCode: activeProjectId };
           pdFileInput.multiple = true;
           pdFileInput.value = '';
           pdFileInput.click();
         });
       }
 
-      document.getElementById('pd-mandatory-checklist').addEventListener('click', async (e) => {
+      document.addEventListener('click', async (e) => {
         const actBtn = e.target.closest('[data-doc-action]');
-        if (!actBtn || !activeProjectId) return;
+        if (!actBtn) return;
+        e.stopPropagation();
+        const targetProj = actBtn.dataset.projectCode || activeProjectId;
+        if (!targetProj) return;
         const action = actBtn.dataset.docAction;
         if (action === 'replace' && pdFileInput) {
-          pendingDocAction = { mode: 'replace', docCode: actBtn.dataset.docCode };
+          pendingDocAction = { mode: 'replace', projectCode: targetProj, docCode: actBtn.dataset.docCode };
           pdFileInput.multiple = false;
           pdFileInput.value = '';
           pdFileInput.click();
         } else if (action === 'add-missing' && pdFileInput) {
-          pendingDocAction = { mode: 'add', docType: actBtn.dataset.docType };
+          pendingDocAction = { mode: 'add', projectCode: targetProj, docType: actBtn.dataset.docType };
           pdFileInput.multiple = true;
           pdFileInput.value = '';
           pdFileInput.click();
         } else if (action === 'remove') {
           const docCode = actBtn.dataset.docCode;
+          const origHtml = actBtn.innerHTML;
           actBtn.disabled = true;
-          actBtn.textContent = 'Removing...';
+          actBtn.textContent = '…';
           try {
             if (window.DocCheckDB && window.DocCheckDB.isReady()) {
-              await window.DocCheckDB.removeProjectDocument({ projectCode: activeProjectId, docCode });
-              clearProjectReviewed(activeProjectId);
+              await window.DocCheckDB.removeProjectDocument({ projectCode: targetProj, docCode });
+              clearProjectReviewed(targetProj);
               await syncFromSupabase(false);
-            } else if (DEMO_PROJECTS[activeProjectId]) {
-              DEMO_PROJECTS[activeProjectId].docs = DEMO_PROJECTS[activeProjectId].docs.filter((d) => d.id !== docCode);
+            } else if (DEMO_PROJECTS[targetProj]) {
+              DEMO_PROJECTS[targetProj].docs = DEMO_PROJECTS[targetProj].docs.filter((d) => d.id !== docCode);
               delete DEMO_DOCS[docCode];
               renderDashboard();
             }
-            loadProject(activeProjectId);
-            showToast('Document removed — click Recheck with AI to re-verify.');
+            if (activeProjectId === targetProj) loadProject(targetProj);
+            showToast('Document removed — click Recheck AI to re-verify.');
           } catch (err) {
             showToast(`Remove failed: ${err && err.message ? err.message : 'Check permissions'}`);
             actBtn.disabled = false;
-            actBtn.textContent = 'Remove';
+            actBtn.innerHTML = origHtml;
           }
         }
       });
@@ -6884,28 +8224,29 @@
       if (pdFileInput) {
         pdFileInput.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []);
-          if (!files.length || !activeProjectId || !pendingDocAction) return;
           const act = pendingDocAction;
           pendingDocAction = null;
+          if (!files.length || !act || !act.projectCode) return;
+          const targetProj = act.projectCode;
           try {
             if (act.mode === 'replace' && act.docCode) {
-              showToast(`Replacing ${act.docCode}...`);
+              showToast(`Replacing ${act.docCode} in ${targetProj}...`);
               if (window.DocCheckDB && window.DocCheckDB.isReady()) {
-                await window.DocCheckDB.replaceProjectDocument({ projectCode: activeProjectId, docCode: act.docCode, file: files[0] });
-                clearProjectReviewed(activeProjectId);
+                await window.DocCheckDB.replaceProjectDocument({ projectCode: targetProj, docCode: act.docCode, file: files[0] });
+                clearProjectReviewed(targetProj);
                 await syncFromSupabase(false);
               }
-              loadProject(activeProjectId);
-              showToast('File replaced — click Recheck with AI to verify.');
+              if (activeProjectId === targetProj) loadProject(targetProj);
+              showToast(`Replaced in ${targetProj} — open project & click Recheck AI.`);
             } else if (act.mode === 'add') {
-              showToast(`Uploading ${files.length} file(s)...`);
+              showToast(`Uploading ${files.length} file(s) to ${targetProj}...`);
               if (window.DocCheckDB && window.DocCheckDB.isReady()) {
-                await window.DocCheckDB.addProjectDocuments({ projectCode: activeProjectId, files });
-                clearProjectReviewed(activeProjectId);
+                await window.DocCheckDB.addProjectDocuments({ projectCode: targetProj, files });
+                clearProjectReviewed(targetProj);
                 await syncFromSupabase(false);
               }
-              loadProject(activeProjectId);
-              showToast('File(s) added — click Recheck with AI to verify.');
+              if (activeProjectId === targetProj) loadProject(targetProj);
+              showToast(`Added to ${targetProj} — click Recheck AI to verify.`);
             }
           } catch (err) {
             showToast(`Upload failed: ${err && err.message ? err.message : 'Error'}`);
@@ -6971,6 +8312,39 @@
         renderDocAnnotations(insp.docData);
       });
       document.addEventListener('click', (e) => {
+        const errAll = e.target.closest('[data-action="errbar-all"]');
+        if (errAll) {
+          insp.highlightMode = 'all';
+          insp.selectedAnnId = '';
+          renderDocAnnotations(insp.docData);
+          return;
+        }
+        const errHide = e.target.closest('[data-action="errbar-hide"]');
+        if (errHide) {
+          insp.highlightMode = 'none';
+          insp.selectedAnnId = '';
+          renderDocAnnotations(insp.docData);
+          return;
+        }
+        const errStep = e.target.closest('[data-action="errbar-step"]');
+        if (errStep && insp.docData && Array.isArray(insp.docData.annotations) && insp.docData.annotations.length) {
+          const anns = insp.docData.annotations;
+          const delta = Number(errStep.dataset.step || 1);
+          const curIdx = anns.findIndex((a) => a.id === insp.selectedAnnId);
+          const nextIdx = (curIdx < 0 ? 0 : (curIdx + delta + anns.length) % anns.length);
+          const nextAnn = anns[nextIdx];
+          insp.highlightMode = 'single';
+          insp.selectedAnnId = nextAnn.id;
+          if (nextAnn.page && Number(nextAnn.page) !== insp.page) {
+            insp.page = Math.max(1, Math.min(insp.total, Number(nextAnn.page)));
+            document.getElementById('inspector-current-page').value = String(insp.page);
+            if (insp.pdfDoc) { renderPdfPage(insp.page, insp.renderSeq); return; }
+          }
+          renderDocAnnotations(insp.docData);
+          const el = document.getElementById(nextAnn.id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          return;
+        }
         const f = e.target.closest('[data-action="focus-annotation"]');
         if (f) {
           const targetId = f.dataset.target;
@@ -7554,7 +8928,18 @@
         initIcons();
         await syncFromSupabase(false);
         const h = window.location.hash.replace('#', '');
-        if (h && NAV_MAP[h] !== undefined) switchView(h);
+        const startView = (h && NAV_MAP[h] !== undefined && h !== 'documents') ? h : 'overview';
+        viewHistoryStack[0] = { view: startView, projectId: activeProjectId || '', documentId: activeDocId || '' };
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(
+              { dcApp: true, idx: 0, view: startView, projectId: activeProjectId || '', documentId: activeDocId || '' },
+              '',
+              `#${startView}`
+            );
+          }
+        } catch { }
+        switchView(startView, { fromHistory: true });
       });
     })();
   </script>
