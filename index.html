@@ -127,6 +127,7 @@
     *::before,
     *::after {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -134,6 +135,7 @@
       overflow-x: clip;
       max-width: 100%;
       overscroll-behavior-x: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -147,7 +149,51 @@
       max-width: 100%;
       overflow-x: clip;
       overscroll-behavior-x: none;
+      -webkit-tap-highlight-color: transparent;
       transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    button,
+    a,
+    [role="button"],
+    [tabindex],
+    svg,
+    svg * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    .btn,
+    .icon-btn,
+    .filter-pill,
+    .line-pill,
+    .insp-err-pill,
+    .inspector-tab-btn,
+    .pd-details-toggle,
+    .settings-nav-btn,
+    .segmented-btn,
+    .nav-orb-btn,
+    .theme-toggle-btn,
+    .project-row-main,
+    .annotation-marker,
+    svg {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    button:focus:not(:focus-visible),
+    a:focus:not(:focus-visible),
+    select:focus:not(:focus-visible),
+    [role="button"]:focus:not(:focus-visible),
+    [tabindex]:focus:not(:focus-visible),
+    svg *:focus:not(:focus-visible) {
+      outline: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue-primary);
+      outline-offset: 2px;
     }
 
     html.dark body {
@@ -1613,8 +1659,42 @@
     .graph-focus-banner__stats {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .graph-trail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 7px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .graph-trail-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .graph-trail-chip__id {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .graph-trail-chip__val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-navy);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
     .mandatory-inline-strip {
@@ -4147,8 +4227,37 @@
       }
 
       .graph-focus-banner {
-        padding: 10px 11px;
+        padding: 11px 12px;
         font-size: 0.76rem;
+        gap: 8px;
+      }
+
+      .graph-focus-banner__stats .graph-kpi-chip {
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        font-size: 0.7rem;
+      }
+
+      .graph-focus-banner__stats .graph-kpi-chip strong {
+        font-size: 0.74rem;
+      }
+
+      .graph-trail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .graph-trail-chip {
+        padding: 6px 8px;
+      }
+
+      .graph-trail-chip__val {
+        font-size: 0.72rem;
       }
 
       .mandatory-inline-strip {
@@ -5699,7 +5808,7 @@
 
         const trailHtml = labels.map((lbl, idx) => {
           const det = sel.details && sel.details[idx] ? sel.details[idx] : `${sel.values[idx]}%`;
-          return `<span class="graph-kpi-chip"><span>${escapeHtml(lbl)}:</span><strong>${escapeHtml(det)}</strong></span>`;
+          return `<div class="graph-trail-chip"><span class="graph-trail-chip__id">${escapeHtml(lbl)}</span><strong class="graph-trail-chip__val">${escapeHtml(det)}</strong></div>`;
         }).join('');
 
         banner.innerHTML = `
@@ -5711,10 +5820,7 @@
               <span class="graph-kpi-chip"><strong>${escapeHtml(stepLabel)}</strong></span>
             </div>
             <div class="graph-focus-banner__desc">${escapeHtml(sel.meaning)}</div>
-            <div class="graph-kpi-strip" style="margin-top:4px;">${trailHtml}</div>
-          </div>
-          <div class="graph-focus-banner__stats">
-            <button type="button" class="btn btn--secondary btn--xs" data-graph-series="all">Back to All Lines</button>
+            <div class="graph-trail-grid">${trailHtml}</div>
           </div>`;
       }
 
