@@ -186,14 +186,80 @@
         }
       }
 
+      const docChecks = (d.extracted_data && d.extracted_data.checks) ? d.extracted_data.checks : null;
+      const projChecks = (d.extracted_data && Array.isArray(d.extracted_data.projectChecks)) ? d.extracted_data.projectChecks : [];
+
+      const resolveIssueForAnnotation = (a) => {
+        if (a && (a.reason || a.fix || a.explanation)) {
+          return {
+            desc: a.reason || a.explanation || a.label,
+            fix: a.fix || a.reason || a.explanation || ''
+          };
+        }
+        const lbl = String((a && a.label) || '').toLowerCase();
+        const findRuleText = (re) => {
+          const hit = projChecks.find((pc) => pc && re.test(`${pc.title || ''} ${pc.text || ''}`));
+          return hit ? hit.text : '';
+        };
+
+        if (/date|time|timing|chronolog|precede|before|after|sequence/.test(lbl)) {
+          const chkText = (docChecks && docChecks.dates && docChecks.dates.s !== 'passed' && docChecks.dates.text)
+            || findRuleText(/date|time|chronolog|order|precede|sequence|rule-04/i)
+            || 'Document date/timestamp is out of order (Quotation -> Invoice -> Purchase).';
+          return {
+            desc: chkText,
+            fix: 'Fix the date/timestamp on this document so order is Quotation → Invoice → Purchase.'
+          };
+        }
+        if (/amount|total|mismatch|price|cost|sum|\$|usd|inr|eur/.test(lbl)) {
+          const chkText = (docChecks && docChecks.amount && docChecks.amount.s !== 'passed' && docChecks.amount.text)
+            || findRuleText(/amount|total|mismatch|quotation.*invoice|rule-03/i)
+            || 'Amount does not match Quotation/Invoice total.';
+          const amtHint = d.expected_text ? ` (${d.expected_text})` : '';
+          return {
+            desc: chkText,
+            fix: `Update this amount${d.amount_text ? ` (${d.amount_text})` : ''} to match the quotation total${amtHint}.`
+          };
+        }
+        if (/authorit|signer|designation|supervisor|director|manager|approv|unauthor|seal|name/.test(lbl)) {
+          const chkText = (docChecks && docChecks.authority && docChecks.authority.s !== 'passed' && docChecks.authority.text)
+            || findRuleText(/authorit|signer|designation|approv|rule-02/i)
+            || 'Authority name or designation is not in the Approved Authority List.';
+          return {
+            desc: chkText,
+            fix: `Assign an approved signatory from Settings → Authorities instead of "${d.authority_text || 'unapproved authority'}".`
+          };
+        }
+        if (/missing|mandatory|gatestamp|quotation|purchase/.test(lbl)) {
+          const chkText = (docChecks && docChecks.mandatory && docChecks.mandatory.text)
+            || findRuleText(/missing|mandatory|rule-01/i)
+            || 'Mandatory document check failed.';
+          return { desc: chkText, fix: 'Upload or replace the missing mandatory document.' };
+        }
+        if (projChecks.length) {
+          const words = lbl.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+          const customHit = projChecks.find((pc) => pc && pc.status === 'failed' && words.some((w) => `${pc.title} ${pc.text}`.toLowerCase().includes(w)));
+          if (customHit) return { desc: customHit.text, fix: customHit.text };
+        }
+        return {
+          desc: d.summary || d.suggested_fix || 'Highlighted issue requires review.',
+          fix: d.suggested_fix || d.summary || 'Review and upload a corrected document.'
+        };
+      };
+
       const rawAnns = Array.isArray(d.annotations) ? d.annotations : [];
-      const anns = rawAnns.map((a, idx) => ({
-        id: `ann-${d.doc_code}-${idx}`,
-        type: a && a.type === 'box' ? 'box' : 'circle',
-        label: (a && a.label) || 'Mistake Flagged',
-        page: Number((a && a.page) || 1),
-        bbox: Array.isArray(a && a.bbox) && a.bbox.length === 4 ? a.bbox : null
-      }));
+      const anns = rawAnns.map((a, idx) => {
+        const resolved = resolveIssueForAnnotation(a);
+        return {
+          id: `ann-${d.doc_code}-${idx}`,
+          type: a && a.type === 'box' ? 'box' : 'circle',
+          label: (a && a.label) || 'Mistake Flagged',
+          reason: resolved.desc,
+          fix: resolved.fix,
+          page: Number((a && a.page) || 1),
+          bbox: Array.isArray(a && a.bbox) && a.bbox.length === 4 ? a.bbox : null
+        };
+      });
       const boxAnn = anns.find((a) => a.type === 'box');
       const circleAnn = anns.find((a) => a.type === 'circle');
       const badgeText = uiSt === 'pending'
@@ -230,11 +296,12 @@
         showCircle: Boolean(circleAnn),
         issues: anns.map((a) => ({
           title: a.label,
-          desc: d.suggested_fix || d.summary || 'Highlighted issue requires review.',
+          desc: a.reason || 'Highlighted issue requires review.',
+          fix: a.fix || a.reason || '',
           target: a.id,
           btn: a.type === 'box' ? 'Highlight Error' : 'Show Red Circle'
         })),
-        results: (d.extracted_data && d.extracted_data.checks) ? d.extracted_data.checks : {
+        results: docChecks ? docChecks : {
           mandatory: { s: docAiDone ? uiSt : 'pending', text: docAiDone ? `AI detected type: ${d.doc_type}.` : 'Waiting for AI classification.' },
           authority: { s: docAiDone ? uiSt : 'pending', text: d.authority_text || 'Waiting for AI authority check.' },
           amount: { s: docAiDone ? uiSt : 'pending', text: d.amount_text || 'Waiting for AI amount check.' },
@@ -278,16 +345,18 @@
       active: Boolean(r.is_active)
     }));
 
-    const notifications = (notifRes.data || []).map((n) => ({
-      dbId: n.id,
-      projectId: projectByUuid[n.project_id] ? projectByUuid[n.project_id].project_code : '',
-      docId: (docRes.data || []).find((d) => d.id === n.document_id)?.doc_code || '',
-      severity: n.severity,
-      title: n.title,
-      message: n.message,
-      isRead: Boolean(n.is_read),
-      createdAt: n.created_at
-    }));
+    const notifications = (notifRes.data || [])
+      .filter((n) => n && n.project_id && projectByUuid[n.project_id])
+      .map((n) => ({
+        dbId: n.id,
+        projectId: projectByUuid[n.project_id].project_code,
+        docId: (docRes.data || []).find((d) => d.id === n.document_id)?.doc_code || '',
+        severity: n.severity,
+        title: n.title,
+        message: n.message,
+        isRead: Boolean(n.is_read),
+        createdAt: n.created_at
+      }));
 
     return { projectsMap, docsMap, authorities, aiRules, notifications };
   }
@@ -398,7 +467,8 @@
     let documentId = null;
     if (projectCode) {
       const { data } = await sb.from('projects').select('id').eq('project_code', projectCode).maybeSingle();
-      if (data) projectId = data.id;
+      if (!data) return;
+      projectId = data.id;
     }
     if (docCode) {
       const { data } = await sb.from('documents').select('id').eq('doc_code', docCode).maybeSingle();
@@ -412,6 +482,20 @@
       message: message || 'Administrator review requested.',
       is_read: false
     });
+  }
+
+  async function markProjectNotificationsRead(projectCode) {
+    const sb = getClient();
+    if (!sb || !projectCode) return;
+    const { data: proj } = await sb.from('projects').select('id').eq('project_code', projectCode).maybeSingle();
+    if (!proj) return;
+    await sb.from('notifications').update({ is_read: true }).eq('project_id', proj.id).eq('is_read', false);
+  }
+
+  async function deleteNotificationById(dbId) {
+    const sb = getClient();
+    if (!sb || !dbId) return;
+    await sb.from('notifications').delete().eq('id', dbId);
   }
 
   async function markAllNotificationsRead() {
@@ -641,8 +725,12 @@
       await sb.storage.from(STORAGE_BUCKET).remove(Array.from(pathsToDelete)).catch(() => {});
     }
 
-    await sb.from('notifications').delete().eq('project_id', projRow.id);
-    await sb.from('documents').delete().eq('project_id', projRow.id);
+    const { error: delNotifErr } = await sb.from('notifications').delete().eq('project_id', projRow.id);
+    if (delNotifErr) throw delNotifErr;
+    await sb.from('notifications').delete().ilike('message', `%(${projectCode})%`).catch(() => {});
+
+    const { error: delDocErr } = await sb.from('documents').delete().eq('project_id', projRow.id);
+    if (delDocErr) throw delDocErr;
     const { error: delProjErr } = await sb.from('projects').delete().eq('id', projRow.id);
     if (delProjErr) throw delProjErr;
   }
@@ -661,6 +749,8 @@
     deleteProject,
     approveProject,
     createNotification,
+    markProjectNotificationsRead,
+    deleteNotificationById,
     markAllNotificationsRead,
     addAuthority,
     toggleAuthority,

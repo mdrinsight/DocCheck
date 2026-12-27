@@ -131,6 +131,9 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: clip;
+      max-width: 100%;
+      overscroll-behavior-x: none;
     }
 
     body {
@@ -141,7 +144,9 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      max-width: 100%;
       overflow-x: clip;
+      overscroll-behavior-x: none;
       transition: background-color 220ms ease, color 220ms ease;
     }
 
@@ -966,12 +971,19 @@
       padding-bottom: 4px;
     }
 
+    .view-header>* {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .view-title {
       font-size: clamp(1.38rem, 2vw, 1.68rem);
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.2;
       color: var(--text-navy);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .view-title em {
@@ -992,13 +1004,18 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .eyebrow-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
       margin-bottom: 6px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     /* =========================================================================
@@ -1187,6 +1204,14 @@
       padding: 0 10px;
       font-size: 0.82rem;
       width: auto;
+      max-width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+
+    #inspector-doc-selector {
+      max-width: min(360px, 100%);
+      min-width: 0;
     }
 
     .select-input--xs {
@@ -3176,7 +3201,9 @@
     .inspector-toolbar__group {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
+      max-width: 100%;
     }
 
     .inspector-toolbar .btn.is-active,
@@ -3434,101 +3461,84 @@
       position: absolute;
       pointer-events: auto;
       cursor: pointer;
-      transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
       box-sizing: border-box;
-      z-index: 4;
     }
 
     .annotation-marker:hover {
-      z-index: 18;
+      background: rgba(239, 68, 68, 0.05);
     }
 
     .annotation-box--red {
-      border: 3px solid #DC2626;
-      background: rgba(239, 68, 68, 0.10);
-      border-radius: 7px;
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.96), 0 0 0 4.5px rgba(220, 38, 38, 0.28), 0 4px 14px rgba(220, 38, 38, 0.30);
+      border: 2px solid #DC2626;
+      background: transparent;
+      border-radius: 5px;
+      box-shadow: none;
     }
 
     .annotation-circle--red {
-      border: 3.5px solid #DC2626;
-      background: rgba(239, 68, 68, 0.10);
+      border: 2px solid #DC2626;
+      background: transparent;
       border-radius: 999px;
-      box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.96), 0 0 0 5.5px rgba(220, 38, 38, 0.30), 0 4px 16px rgba(220, 38, 38, 0.35);
+      box-shadow: none;
+    }
+
+    .annotation-red-ink {
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background: #DC2626;
+      mix-blend-mode: lighten;
+      pointer-events: none;
+    }
+
+    .paper-red-mistake {
+      color: #DC2626;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.08);
+      border-bottom: 1.5px solid #DC2626;
+      border-radius: 2px;
+      padding: 0 2px;
     }
 
     @keyframes annFocusPulse {
       0%, 100% {
-        box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 6px rgba(220, 38, 38, 0.45), 0 6px 22px rgba(220, 38, 38, 0.45);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
       }
       50% {
-        box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 9px rgba(220, 38, 38, 0.24), 0 8px 26px rgba(220, 38, 38, 0.52);
+        box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.10);
       }
     }
 
     .annotation-marker.is-focused {
-      border-width: 3.5px;
-      background: rgba(239, 68, 68, 0.15);
+      border: 2.5px solid #DC2626;
+      background: transparent;
       animation: annFocusPulse 1.8s ease-in-out infinite;
-      transform: scale(1.02);
-      z-index: 25;
     }
 
     .annotation-num-badge {
       position: absolute;
-      top: -10px;
-      left: -10px;
-      min-width: 21px;
-      height: 21px;
-      padding: 0 5px;
+      top: 50%;
+      left: -21px;
+      transform: translateY(-50%);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
       border-radius: 999px;
-      background: #B91C1C;
+      background: #DC2626;
       color: #FFFFFF;
-      border: 2px solid #FFFFFF;
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       font-weight: 800;
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
       z-index: 2;
       pointer-events: none;
     }
 
-    .annotation-tag {
-      position: absolute;
-      bottom: calc(100% + 7px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: #B91C1C;
-      color: #FFFFFF;
-      border: 1.5px solid #FFFFFF;
-      font-size: 0.68rem;
-      font-weight: 700;
-      line-height: 1.28;
-      padding: 3px 8px;
-      border-radius: 8px;
-      white-space: normal;
-      width: max-content;
-      max-width: min(230px, 60vw);
-      text-align: left;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.34);
-      pointer-events: auto;
-    }
-
-    .annotation-tag.is-tag-bottom {
-      bottom: auto;
-      top: calc(100% + 7px);
-    }
-
-    .annotation-tag.is-tag-left {
-      left: 0;
-      transform: none;
-    }
-
-    .annotation-tag.is-tag-right {
+    .annotation-num-badge.is-badge-right {
       left: auto;
-      right: 0;
-      transform: none;
+      right: -21px;
     }
 
     .inspector-viewer__footer {
@@ -4242,6 +4252,26 @@
 
       .view-actions {
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      #inspector-doc-selector {
+        width: 100%;
+        max-width: 100%;
+        flex: 1 1 100%;
+        font-size: 16px;
+      }
+
+      .inspector-toolbar {
+        padding: 10px 11px;
+        gap: 7px;
+      }
+
+      .inspector-viewer {
+        max-width: 100%;
+        width: 100%;
+        overflow: hidden;
       }
 
       .view-actions .search-field {
@@ -4260,7 +4290,9 @@
       .document-viewport {
         min-height: 290px;
         max-height: 62vh;
-        padding: 14px 10px;
+        padding: 14px 20px;
+        max-width: 100%;
+        overscroll-behavior-x: contain;
       }
 
       .insp-error-bar {
@@ -4270,12 +4302,6 @@
       .insp-err-pill {
         max-width: 170px;
         font-size: 0.69rem;
-      }
-
-      .annotation-tag {
-        font-size: 0.64rem;
-        padding: 2px 6px;
-        max-width: min(190px, 56vw);
       }
 
       .past-nav-project span {
@@ -4859,7 +4885,7 @@
         </div>
 
         <div class="pd-hero-foot">
-          <div class="pd-hero-foot-actions">
+          <div id="pd-override-actions" class="pd-hero-foot-actions" hidden>
             <button type="button" class="btn btn--primary btn--xs" data-action="approve-project">✓ Approve</button>
             <button type="button" class="btn btn--secondary btn--xs" data-action="request-correction">Ask Fix</button>
           </div>
@@ -4962,6 +4988,7 @@
               <button type="button" id="inspector-toggle-circles" class="btn btn--secondary btn--xs is-active">Error
                 Circles</button>
               <button type="button" id="inspector-toggle-boxes" class="btn btn--secondary btn--xs">Boxes</button>
+              <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs" hidden>Download</button>
               <a id="inspector-open-file-link" href="#" target="_blank" rel="noopener" class="btn btn--ghost btn--xs"
                 hidden>Open File ↗</a>
             </div>
@@ -5050,7 +5077,7 @@
               </div>
             </section>
 
-            <section class="card suggestion-card">
+            <section id="inspector-suggestion-card" class="card suggestion-card" hidden>
               <div class="card-header">
                 <h2 class="card-title">Suggested Correction</h2>
               </div>
@@ -5477,13 +5504,13 @@
 
       function markProjectReviewed(projectId, silent = false) {
         if (!projectId) return;
-        const had = reviewedProjectIds.has(projectId);
         reviewedProjectIds.add(projectId);
         saveReviewedProjects();
-        if (!had && window.DocCheckDB && window.DocCheckDB.isReady()) {
-          // Best-effort DB notification read sync only after user actually reviewed the project
-          const pNotifs = liveNotifications.filter((n) => n.projectId === projectId);
-          pNotifs.forEach((n) => { n.isRead = true; });
+        liveNotifications.forEach((n) => {
+          if (n.projectId === projectId) n.isRead = true;
+        });
+        if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.markProjectNotificationsRead === 'function') {
+          window.DocCheckDB.markProjectNotificationsRead(projectId).catch(() => {});
         }
         if (!silent) {
           renderDashboard();
@@ -5726,6 +5753,7 @@
         });
 
         if (!hasData) {
+          selectedGraphSeriesKey = 'all';
           out += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="600">No projects uploaded yet — submit a project to see verification % trends</text>`;
           svg.innerHTML = out;
           updateGraphFocusBanner(series, []);
@@ -5995,8 +6023,10 @@
         const totalProjects = list.length;
         const passedProjects = list.filter((x) => x.ev.status === 'passed').length;
         const failedProjects = list.filter((x) => x.ev.status === 'failed').length;
-        const reviewOnlyProjects = list.filter((x) => x.ev.status === 'needs-review').length;
-        const adminReviewTotal = failedProjects + reviewOnlyProjects;
+        const unreviewedAlertsCount = list.filter(({ p, ev }) => (
+          ev.aiVerified && !p.overrideApproved && (ev.status === 'failed' || ev.status === 'needs-review') && !isProjectReviewed(p.id)
+        )).length;
+        const adminReviewTotal = unreviewedAlertsCount;
 
         let docsReceived = 0;
         let docsPassed = 0;
@@ -6367,47 +6397,48 @@
             || '<div style="grid-column:1 / -1;text-align:center;color:var(--text-muted);padding:24px;">No failed documents.</div>';
         }
 
-        // Notifications Feed (Grouped cleanly by Project — stays URGENT RED until clicked & reviewed by admin)
+        // Notifications Feed (Strictly scoped to existing non-deleted projects; reviewed/approved/read clear cleanly)
         let feedEntries = [];
         if (liveNotifications.length) {
           const seenProjects = new Set();
           liveNotifications.forEach((n) => {
-            const key = n.projectId || `id-${n.dbId || Math.random()}`;
-            if (seenProjects.has(key)) return;
-            seenProjects.add(key);
-            const projObj = n.projectId ? DEMO_PROJECTS[n.projectId] : null;
-            const projEv = projObj ? evaluateProject(projObj) : null;
-            const labelProj = projObj ? `${projObj.name} (${projObj.id})` : (n.projectId || 'Project Update');
-            const effectiveSev = projEv
-              ? (projEv.status === 'failed' ? 'failed' : (projEv.status === 'passed' ? 'passed' : 'review'))
-              : (n.severity || 'review');
+            if (!n || !n.projectId || !DEMO_PROJECTS[n.projectId]) return;
+            if (seenProjects.has(n.projectId)) return;
+            seenProjects.add(n.projectId);
+            const projObj = DEMO_PROJECTS[n.projectId];
+            const projEv = evaluateProject(projObj);
+            if (!projEv) return;
+            const effectiveSev = projEv.status === 'failed' ? 'failed' : (projEv.status === 'passed' ? 'passed' : 'review');
             const sevLabel = effectiveSev === 'failed' ? 'FAILED' : (effectiveSev === 'passed' ? 'PASSED' : 'REVIEW');
-            const needsAdminClick = (effectiveSev === 'failed' || effectiveSev === 'review')
-              && !(projObj && projObj.overrideApproved)
-              && !isProjectReviewed(n.projectId);
+            const isReviewedOrApproved = Boolean(projObj.overrideApproved || isProjectReviewed(n.projectId));
+            const needsAdminClick = (effectiveSev === 'failed' || effectiveSev === 'review') && !isReviewedOrApproved;
+            const isUnread = needsAdminClick || (!n.isRead && effectiveSev !== 'passed' && !isReviewedOrApproved);
 
             feedEntries.push({
+              dbId: n.dbId || '',
               severity: effectiveSev,
-              tag: `${sevLabel} · ${labelProj}`,
-              text: escapeHtml(projObj ? (projObj.note || n.message || '') : (n.message || '')),
-              target: n.projectId ? 'project-detail' : 'overview',
-              projectId: n.projectId || '',
+              tag: `${sevLabel} · ${projObj.name} (${projObj.id})`,
+              text: escapeHtml(projObj.note || n.message || ''),
+              target: 'project-detail',
+              projectId: projObj.id,
               docId: '',
-              btnText: needsAdminClick ? 'Click & Review' : (n.projectId ? 'Open Project' : 'View'),
+              btnText: needsAdminClick ? 'Click & Review' : 'Open Project',
               time: n.createdAt ? new Date(n.createdAt).toLocaleString() : 'Just now',
-              unread: needsAdminClick || (!n.isRead && effectiveSev !== 'passed'),
-              urgentRed: needsAdminClick
+              unread: isUnread,
+              urgentRed: needsAdminClick,
+              reviewed: isReviewedOrApproved
             });
           });
         } else {
           feedEntries = alertItems.map((a) => {
             const urgent = !isProjectReviewed(a.projectId);
-            return { ...a, unread: urgent, urgentRed: urgent, btnText: urgent ? 'Click & Review' : 'Open Project' };
+            return { ...a, dbId: '', unread: urgent, urgentRed: urgent, reviewed: !urgent, btnText: urgent ? 'Click & Review' : 'Open Project' };
           });
         }
 
         const urgentRedCount = alertItems.filter((a) => !isProjectReviewed(a.projectId)).length;
-        const unreadTotal = Math.max(urgentRedCount, feedEntries.filter((x) => x.unread).length);
+        const activeBellEntries = feedEntries.filter((x) => x.unread || x.urgentRed);
+        const unreadTotal = Math.max(urgentRedCount, activeBellEntries.length);
         const bellBtnEl = document.getElementById('topbar-notifications-btn');
         const bellBadgeEl = document.getElementById('topbar-notification-badge');
         if (bellBtnEl) bellBtnEl.classList.toggle('is-urgent-red', urgentRedCount > 0);
@@ -6417,6 +6448,7 @@
           bellBadgeEl.classList.toggle('is-urgent-red', urgentRedCount > 0);
         }
         document.querySelectorAll('[data-badge-count="attention"]').forEach((el) => {
+          el.textContent = String(urgentRedCount);
           el.classList.toggle('is-urgent-red', urgentRedCount > 0);
         });
 
@@ -6429,11 +6461,14 @@
                   <div style="flex:1;min-width:0;">
                     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.88rem;">
                       <strong>${escapeHtml(a.tag)}</strong>
-                      <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(a.time)}${a.urgentRed ? ' · Needs Review' : ''}</span>
+                      <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(a.time)}${a.urgentRed ? ' · Needs Review' : (a.reviewed ? ' · Reviewed ✓' : '')}</span>
                     </div>
                     <p style="font-size:0.82rem;color:var(--text-muted);">${a.text}</p>
                   </div>
-                  <button type="button" class="btn ${a.urgentRed ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" ${a.projectId ? `data-project-id="${a.projectId}"` : ''} ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    <button type="button" class="btn ${a.urgentRed ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" ${a.projectId ? `data-project-id="${a.projectId}"` : ''} ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+                    ${a.dbId ? `<button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-dismiss-notif="${escapeHtml(a.dbId)}" data-notif-proj="${escapeHtml(a.projectId)}" aria-label="Delete notification" title="Delete notification"><i class="lucide-icon" data-lucide="trash-2"></i></button>` : ''}
+                  </div>
                 </li>
               `).join('')
             : '<li class="card" style="text-align:center;color:var(--text-muted);padding:24px;">No notifications yet.</li>';
@@ -6448,8 +6483,8 @@
           navNotifChip.className = urgentRedCount > 0 ? 'status-badge status-badge--failed' : 'tag-chip tag-chip--blue';
         }
         if (navNotifList) {
-          navNotifList.innerHTML = feedEntries.length
-            ? feedEntries.map((a) => `
+          navNotifList.innerHTML = activeBellEntries.length
+            ? activeBellEntries.map((a) => `
                 <li class="nav-notif-item ${a.unread ? 'is-unread' : ''} ${a.urgentRed ? 'is-urgent-red' : ''}">
                   <div class="nav-notif-item__top">
                     <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${escapeHtml(a.tag)}</span>
@@ -6457,12 +6492,12 @@
                   </div>
                   <p class="nav-notif-item__text">${a.text}</p>
                   <div class="nav-notif-item__foot">
-                    <span style="font-size:0.71rem;color:${a.urgentRed ? 'var(--red-ink)' : 'var(--text-muted)'};font-weight:${a.urgentRed ? '700' : '500'};">${a.severity === 'passed' ? 'Verified' : (a.urgentRed ? 'Red alert until reviewed' : 'Reviewed ✓')}</span>
+                    <span style="font-size:0.71rem;color:${a.urgentRed ? 'var(--red-ink)' : 'var(--text-muted)'};font-weight:${a.urgentRed ? '700' : '500'};">${a.urgentRed ? 'Red alert until reviewed' : 'Unread update'}</span>
                     <button type="button" class="btn ${a.urgentRed ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" ${a.projectId ? `data-project-id="${a.projectId}"` : ''} ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
                   </div>
                 </li>
               `).join('')
-            : '<li style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.8rem;">No notifications yet.</li>';
+            : '<li style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.8rem;">All caught up — no active alerts.</li>';
         }
 
         filterOverviewTable();
@@ -6680,6 +6715,8 @@
           if (revBtnEmpty) revBtnEmpty.hidden = true;
           const recheckEmpty = document.getElementById('pd-recheck-controls');
           if (recheckEmpty) recheckEmpty.hidden = true;
+          const ovActsEmpty = document.getElementById('pd-override-actions');
+          if (ovActsEmpty) ovActsEmpty.hidden = true;
           const delBtnEmpty = document.getElementById('pd-delete-project-btn');
           if (delBtnEmpty) delBtnEmpty.hidden = true;
           const metaEmptyBtn = document.getElementById('pd-toggle-meta-btn');
@@ -6724,6 +6761,11 @@
           recheckWrap.hidden = false;
           recheckWrap.style.display = 'flex';
           runAiBtn.textContent = !ev.aiVerified ? 'Verify with AI' : 'Recheck with AI';
+        }
+
+        const ovActs = document.getElementById('pd-override-actions');
+        if (ovActs) {
+          ovActs.hidden = !(ev.aiVerified && (ev.status === 'failed' || ev.status === 'needs-review') && !p.overrideApproved);
         }
 
         const revBtn = document.getElementById('pd-mark-reviewed-btn');
@@ -6872,11 +6914,13 @@
         if (focusedIdx >= 0 && anns[focusedIdx]) {
           const cur = anns[focusedIdx];
           calloutEl.hidden = false;
-          const fixLine = d.fix && d.fix !== 'Waiting for AI verification.' ? d.fix : '';
+          const specificReason = cur.reason && cur.reason !== cur.label ? cur.reason : '';
+          const specificFix = cur.fix && cur.fix !== specificReason ? cur.fix : '';
           calloutEl.innerHTML = `
             <div class="insp-err-callout__body">
               <div><span class="issue-num-pill">#${focusedIdx + 1}</span><strong>${escapeHtml(cur.label)}</strong></div>
-              ${fixLine ? `<div style="margin-top:3px;color:var(--text-slate);">${escapeHtml(fixLine)}</div>` : ''}
+              ${specificReason ? `<div style="margin-top:3px;color:var(--text-navy);">${escapeHtml(specificReason)}</div>` : ''}
+              ${specificFix ? `<div style="margin-top:2px;color:var(--red-ink);font-weight:600;">Fix: ${escapeHtml(specificFix)}</div>` : ''}
             </div>
             ${anns.length > 1 ? `<div class="insp-err-callout__nav">
               <button type="button" class="btn btn--secondary btn--xs" data-action="errbar-step" data-step="-1">‹ Prev</button>
@@ -6938,67 +6982,109 @@
         };
 
         const defaultAnchors = [
-          { top: 20, left: 8, width: 82, height: 11 },
-          { top: 35, left: 8, width: 82, height: 11 },
-          { top: 50, left: 8, width: 82, height: 11 },
-          { top: 65, left: 8, width: 82, height: 11 }
+          { top: 20, left: 8, width: 82, height: 6 },
+          { top: 34, left: 8, width: 82, height: 6 },
+          { top: 48, left: 8, width: 82, height: 6 },
+          { top: 62, left: 8, width: 82, height: 6 }
         ];
 
         const isBox = insp.shapeMode === 'box';
-        const padX = isBox ? 1.5 : 2.6;
-        const padY = isBox ? 1.0 : 1.7;
-        const minW = isBox ? 9.5 : 11;
-        const minH = isBox ? 4.6 : 5.8;
+        const padX = isBox ? 0.6 : 1.7;
+        const padY = 0.22;
+        const minW = isBox ? 6 : 8;
+        const minH = 1.9;
 
-        layer.innerHTML = pageAnns.map((a, idx) => {
+        const findBestTextHit = (a, kws) => {
+          if (!insp.pageTextRects.length || !kws.length) return null;
+          let bboxYMid = null;
+          if (Array.isArray(a.bbox) && a.bbox.length === 4) {
+            bboxYMid = (Number(a.bbox[0]) + Number(a.bbox[2])) / 20;
+          }
+          let best = null;
+          let bestScore = 0;
+          insp.pageTextRects.forEach((tr) => {
+            const lower = tr.text.toLowerCase();
+            let s = 0;
+            kws.forEach((k) => {
+              const kl = k.toLowerCase();
+              if (lower.includes(kl)) s += Math.min(10, kl.length);
+            });
+            if (s > 0 && bboxYMid !== null) {
+              const dist = Math.abs((tr.top + tr.height / 2) - bboxYMid);
+              if (dist < 6) s += 4;
+              else if (dist > 25) s = Math.max(0, s - 3);
+            }
+            if (s > bestScore) { bestScore = s; best = tr; }
+          });
+          return bestScore >= 4 ? best : null;
+        };
+
+        const resolved = [];
+        pageAnns.forEach((a, idx) => {
+          const shouldShow = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
+          if (!shouldShow) return;
           const globalIdx = anns.findIndex((x) => x.id === a.id);
           const errNum = (globalIdx >= 0 ? globalIdx : idx) + 1;
-          const shouldShow = insp.highlightMode === 'all' || (insp.highlightMode === 'single' && insp.selectedAnnId === a.id);
-          if (!shouldShow) return '';
+
           let rect = null;
-          if (Array.isArray(a.bbox) && a.bbox.length === 4) {
-            const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
-            const rawTop = Math.max(0, ymin / 10);
-            const rawLeft = Math.max(0, xmin / 10);
-            const rawW = Math.max(4, (xmax - xmin) / 10);
-            const rawH = Math.max(2.5, (ymax - ymin) / 10);
-            const top = Math.max(1.5, rawTop - padY);
-            const left = Math.max(1.5, rawLeft - padX);
+          const kws = extractKeywords(a.label);
+          const textHit = findBestTextHit(a, kws);
+          if (textHit) {
+            const top = Math.max(0.8, textHit.top - padY);
+            const left = Math.max(0.8, textHit.left - padX);
             rect = {
               top,
               left,
-              width: Math.min(97 - left, Math.max(minW, rawW + padX * 2)),
-              height: Math.min(97 - top, Math.max(minH, rawH + padY * 2))
+              width: Math.min(98 - left, Math.max(minW, textHit.width + padX * 2)),
+              height: Math.min(42, Math.max(minH, textHit.height + padY * 2))
             };
-          } else if (insp.pageTextRects.length) {
-            const kws = extractKeywords(a.label);
-            const hit = insp.pageTextRects.find((tr) => kws.some((k) => tr.text.toLowerCase().includes(k.toLowerCase())));
-            if (hit) {
-              const top = Math.max(1.5, hit.top - padY);
-              const left = Math.max(1.5, hit.left - padX);
-              rect = {
-                top,
-                left,
-                width: Math.min(96 - left, Math.max(minW + 4, hit.width + padX * 2)),
-                height: Math.min(42, Math.max(minH, hit.height + padY * 2))
-              };
+          } else if (Array.isArray(a.bbox) && a.bbox.length === 4) {
+            const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
+            const rawTop = Math.max(0, ymin / 10);
+            const rawLeft = Math.max(0, xmin / 10);
+            const rawW = Math.max(3, (xmax - xmin) / 10);
+            const rawH = Math.max(1.5, (ymax - ymin) / 10);
+            const top = Math.max(0.8, rawTop - padY);
+            const left = Math.max(0.8, rawLeft - padX);
+            rect = {
+              top,
+              left,
+              width: Math.min(98 - left, Math.max(minW, rawW + padX * 2)),
+              height: Math.min(98 - top, Math.max(minH, rawH + padY * 2))
+            };
+          }
+          if (!rect) rect = { ...defaultAnchors[idx % defaultAnchors.length] };
+          resolved.push({ a, errNum, rect });
+        });
+
+        // Prevent vertically adjacent circles/boxes from touching or overlapping borders
+        const byTop = [...resolved].sort((x, y) => x.rect.top - y.rect.top);
+        for (let i = 0; i < byTop.length - 1; i += 1) {
+          const cur = byTop[i].rect;
+          const nxt = byTop[i + 1].rect;
+          const horizOverlap = cur.left < (nxt.left + nxt.width) && (cur.left + cur.width) > nxt.left;
+          if (!horizOverlap) continue;
+          const curBottom = cur.top + cur.height;
+          if (curBottom > nxt.top - 0.2) {
+            const mid = (curBottom + nxt.top) / 2;
+            const gap = 0.18;
+            if (mid - cur.top >= 1.5) cur.height = mid - cur.top - gap;
+            if (nxt.top + nxt.height - (mid + gap) >= 1.5) {
+              const oldBottom = nxt.top + nxt.height;
+              nxt.top = mid + gap;
+              nxt.height = oldBottom - nxt.top;
             }
           }
-          if (!rect) rect = defaultAnchors[idx % defaultAnchors.length];
+        }
 
+        layer.innerHTML = resolved.map(({ a, errNum, rect }) => {
           const isFocused = insp.highlightMode === 'single' && insp.selectedAnnId === a.id;
           const shapeClass = isBox ? 'annotation-box annotation-box--red' : 'annotation-circle annotation-circle--red';
           const focusCls = isFocused ? ' is-focused' : '';
-          const tagDirs = [
-            rect.top < 11 ? 'is-tag-bottom' : '',
-            rect.left < 20 ? 'is-tag-left' : ((rect.left + rect.width) > 80 ? 'is-tag-right' : '')
-          ].filter(Boolean).join(' ');
+          const badgePosCls = rect.left < 5 ? ' is-badge-right' : '';
           const rawLabel = String(a.label || 'Flagged Error');
-          const tagText = (!isFocused && pageAnns.length > 1 && rawLabel.length > 34)
-            ? `#${errNum} · ${rawLabel.slice(0, 32).trim()}…`
-            : `#${errNum} · ${rawLabel}`;
-          const styleStr = `top:${rect.top.toFixed(1)}%;left:${rect.left.toFixed(1)}%;width:${rect.width.toFixed(1)}%;height:${rect.height.toFixed(1)}%;`;
-          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0" title="${escapeHtml(rawLabel)}"><span class="annotation-num-badge">${errNum}</span><span class="annotation-tag ${tagDirs}">${escapeHtml(tagText)}</span></div>`;
+          const styleStr = `top:${rect.top.toFixed(2)}%;left:${rect.left.toFixed(2)}%;width:${rect.width.toFixed(2)}%;height:${rect.height.toFixed(2)}%;`;
+          return `<div id="${escapeHtml(a.id)}" class="annotation-marker ${shapeClass}${focusCls}" style="${styleStr}" data-ann-id="${escapeHtml(a.id)}" role="button" tabindex="0" title="#${errNum} · ${escapeHtml(rawLabel)}"><span class="annotation-red-ink" aria-hidden="true"></span><span class="annotation-num-badge${badgePosCls}">${errNum}</span></div>`;
         }).join('');
       }
 
@@ -7017,27 +7103,47 @@
         await page.render({ canvasContext: ctx, viewport }).promise;
         if (seq !== insp.renderSeq) return;
 
-        // Collect normalized PDF text positions for precise circling of AI-reported mistake text
+        // Group PDF text items into exact horizontal lines for 100% accurate non-overlapping highlighting
         const textContent = await page.getTextContent();
         const items = (textContent && textContent.items) || [];
-        const lineRects = [];
+        const rawTokens = [];
         items.forEach((it) => {
           const str = (it.str || '').trim();
           if (!str) return;
           const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
           const fontH = Math.hypot(tx[2], tx[3]) || 14;
           const x = tx[4];
-          const yTop = tx[5] - fontH;
+          const yTop = tx[5] - fontH * 0.9;
           const w = (it.width * scale) || 40;
-          lineRects.push({
+          rawTokens.push({
             text: str,
             top: (yTop / viewport.height) * 100,
             left: (x / viewport.width) * 100,
-            width: (w / viewport.width) * 100,
-            height: (fontH / viewport.height) * 100
+            right: ((x + w) / viewport.width) * 100,
+            height: ((fontH * 1.15) / viewport.height) * 100
           });
         });
-        insp.pageTextRects = lineRects;
+
+        const groupedLines = [];
+        rawTokens.forEach((tk) => {
+          const match = groupedLines.find((g) => Math.abs(g.top - tk.top) < 0.85);
+          if (match) {
+            match.text += ` ${tk.text}`;
+            match.top = Math.min(match.top, tk.top);
+            match.left = Math.min(match.left, tk.left);
+            match.right = Math.max(match.right, tk.right);
+            match.height = Math.max(match.height, tk.height);
+          } else {
+            groupedLines.push({ ...tk });
+          }
+        });
+        insp.pageTextRects = groupedLines.map((g) => ({
+          text: g.text,
+          top: g.top,
+          left: g.left,
+          width: Math.max(4, g.right - g.left),
+          height: g.height
+        }));
         renderDocAnnotations(insp.docData);
       }
 
@@ -7098,6 +7204,7 @@
         const textPre = document.getElementById('doc-real-text-preview');
         const fallback = document.getElementById('doc-fallback-surface');
         const openLink = document.getElementById('inspector-open-file-link');
+        const dlBtn = document.getElementById('inspector-download-file-btn');
 
         pdfCanvas.hidden = true;
         imgEl.hidden = true;
@@ -7105,6 +7212,7 @@
         mediaWrap.hidden = true;
         fallback.hidden = false;
         if (openLink) openLink.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
         insp.pdfDoc = null;
         insp.pageTextRects = [];
 
@@ -7126,6 +7234,27 @@
           openLink.href = signedUrl;
           openLink.hidden = false;
         }
+        if (dlBtn) dlBtn.hidden = false;
+
+        const renderHighlightableText = (rawText) => {
+          const safeSrc = escapeHtml(String(rawText || '').slice(0, 40000) || '(Empty document)');
+          const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+          if (!anns.length) return safeSrc;
+          const terms = [];
+          if (d.results && d.results.amount && d.results.amount.s !== 'passed' && d.total && d.total !== 'Pending AI Read') terms.push(d.total);
+          if (d.results && d.results.dates && d.results.dates.s !== 'passed' && d.date) terms.push(d.date);
+          if (d.results && d.results.authority && d.results.authority.s !== 'passed' && d.seal && d.seal !== 'Pending AI Read') {
+            terms.push(d.seal.split(/[—(]/)[0].trim());
+          }
+          anns.forEach((a) => {
+            const mNums = String(a.label || '').match(/[\$€£]?\d[\d,.]{2,}/g) || [];
+            mNums.forEach((n) => terms.push(n));
+          });
+          const uniq = [...new Set(terms.map((t) => t.trim()).filter((t) => t.length >= 3))];
+          if (!uniq.length) return safeSrc;
+          const pattern = new RegExp(`(${uniq.map((u) => escapeHtml(u).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+          return safeSrc.replace(pattern, '<mark class="paper-red-mistake">$1</mark>');
+        };
         const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
         const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
         const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
@@ -7167,7 +7296,7 @@
             const resp = await fetch(signedUrl);
             const txt = await resp.text();
             if (seq !== insp.renderSeq) return;
-            textPre.textContent = txt.slice(0, 40000) || '(Empty document)';
+            textPre.innerHTML = renderHighlightableText(txt);
             fallback.hidden = true;
             mediaWrap.hidden = false;
             textPre.hidden = false;
@@ -7181,7 +7310,7 @@
             const extractedTxt = await extractOfficePreviewText(buf, ext);
             if (seq !== insp.renderSeq) return;
             if (extractedTxt) {
-              textPre.textContent = extractedTxt.slice(0, 40000);
+              textPre.innerHTML = renderHighlightableText(extractedTxt);
               fallback.hidden = true;
               mediaWrap.hidden = false;
               textPre.hidden = false;
@@ -7213,6 +7342,10 @@
           document.getElementById('doc-real-media-wrap').hidden = true;
           document.getElementById('doc-fallback-surface').hidden = false;
           document.getElementById('inspector-open-file-link').hidden = true;
+          const dlBtnEmpty = document.getElementById('inspector-download-file-btn');
+          if (dlBtnEmpty) dlBtnEmpty.hidden = true;
+          const sugEmpty = document.getElementById('inspector-suggestion-card');
+          if (sugEmpty) sugEmpty.hidden = true;
           document.getElementById('document-annotation-layer').innerHTML = '';
           const errBarEmpty = document.getElementById('inspector-error-bar');
           if (errBarEmpty) errBarEmpty.hidden = true;
@@ -7248,11 +7381,22 @@
         document.getElementById('ex-authority-seal').textContent = d.seal;
         document.getElementById('ex-model-used').textContent = usedModel;
         document.getElementById('suggested-correction-body').textContent = d.fix;
+        const sugCard = document.getElementById('inspector-suggestion-card');
+        if (sugCard) {
+          const needsOverrideOrFix = d.badgeText.startsWith('FAILED') || d.badgeText === 'NEEDS REVIEW' || (Array.isArray(d.issues) && d.issues.length > 0);
+          sugCard.hidden = !needsOverrideOrFix;
+        }
         document.getElementById('sheet-issuer-title').textContent = d.issuer.toUpperCase();
         document.getElementById('sheet-project-line').textContent = d.projectLabel;
-        document.getElementById('sheet-total-line').textContent = `Total: ${d.total}`;
-        document.getElementById('sheet-stamp-label').textContent = d.seal;
-        document.getElementById('sheet-doc-ref').innerHTML = `${escapeHtml(d.refNo)} · ${escapeHtml(d.date)}<br>Page <span id="sheet-page-label">1 / ${insp.total}</span>`;
+        const sheetTotalEl = document.getElementById('sheet-total-line');
+        sheetTotalEl.textContent = `Total: ${d.total}`;
+        sheetTotalEl.style.color = (d.results && d.results.amount && d.results.amount.s === 'failed') ? '#DC2626' : '';
+        const sheetStampEl = document.getElementById('sheet-stamp-label');
+        sheetStampEl.textContent = d.seal;
+        sheetStampEl.style.color = (d.results && d.results.authority && d.results.authority.s === 'failed') ? '#DC2626' : '';
+        const sheetRefEl = document.getElementById('sheet-doc-ref');
+        sheetRefEl.innerHTML = `${escapeHtml(d.refNo)} · ${escapeHtml(d.date)}<br>Page <span id="sheet-page-label">1 / ${insp.total}</span>`;
+        sheetRefEl.style.color = (d.results && d.results.dates && d.results.dates.s === 'failed') ? '#DC2626' : '';
 
         const issuesBadge = document.getElementById('inspector-issues-badge');
         const resultsBadge = document.getElementById('inspector-results-badge');
@@ -7265,7 +7409,7 @@
             issuesList.innerHTML = '<div class="issue-card" style="border-left-color:var(--blue-primary);"><strong>Waiting for AI Verification</strong><p>This uploaded file is stored in Supabase and has not been checked by AI yet.</p></div>';
           } else {
             issuesList.innerHTML = d.issues.length
-              ? d.issues.map((iss, idx) => `<div class="issue-card"><strong><span class="issue-num-pill">#${idx + 1}</span>${escapeHtml(iss.title)}</strong><p>${escapeHtml(iss.desc)}</p><button type="button" class="btn btn--secondary btn--xs" data-action="focus-annotation" data-target="${escapeHtml(iss.target)}">Highlight Error #${idx + 1}</button></div>`).join('')
+              ? d.issues.map((iss, idx) => `<div class="issue-card"><strong><span class="issue-num-pill">#${idx + 1}</span>${escapeHtml(iss.title)}</strong><p>${escapeHtml(iss.desc)}</p>${iss.fix && iss.fix !== iss.desc ? `<p style="color:var(--red-ink);font-weight:600;margin-top:2px;">Fix: ${escapeHtml(iss.fix)}</p>` : ''}<button type="button" class="btn btn--secondary btn--xs" data-action="focus-annotation" data-target="${escapeHtml(iss.target)}">Highlight Error #${idx + 1}</button></div>`).join('')
               : '<div class="issue-card" style="border-left-color:#10B981;"><strong>All Verification Rules Passed</strong><p>No mistakes found in this document.</p></div>';
           }
         }
@@ -7544,19 +7688,29 @@
               await window.DocCheckDB.deleteProject(pid);
             }
             clearProjectReviewed(pid);
+            autoRetryAttempted.delete(pid);
+            activeVerifyInFlight.delete(pid);
             const p = DEMO_PROJECTS[pid];
             if (p && Array.isArray(p.docs)) p.docs.forEach((d) => { if (d && d.id) delete DEMO_DOCS[d.id]; });
             delete DEMO_PROJECTS[pid];
             selectedProjectIds.delete(pid);
+            if (lastUploadedProjectCode === pid) lastUploadedProjectCode = '';
           }
-          liveNotifications = liveNotifications.filter((n) => !ids.includes(n.projectId));
+          liveNotifications = liveNotifications.filter((n) => !ids.includes(n.projectId) && DEMO_PROJECTS[n.projectId]);
           if (window.DocCheckDB && window.DocCheckDB.isReady()) {
             await syncFromSupabase(false);
           } else {
             renderDashboard();
           }
           if (ids.includes(activeProjectId)) {
-            loadProject(Object.keys(DEMO_PROJECTS)[0] || '');
+            const nextProjId = Object.keys(DEMO_PROJECTS)[0] || '';
+            loadProject(nextProjId);
+            const nextDocId = Object.keys(DEMO_DOCS)[0] || '';
+            if (!DEMO_DOCS[activeDocId]) loadDoc(nextDocId);
+            const curView = document.querySelector('.view-panel:not([hidden])');
+            if (curView && (curView.dataset.view === 'project-detail' || curView.dataset.view === 'inspector')) {
+              switchView('projects');
+            }
           }
           syncBulkBarsUI();
           showToast(`Deleted ${ids.length} project(s).`);
@@ -7609,12 +7763,15 @@
             await window.DocCheckDB.deleteProject(projectId);
           }
           clearProjectReviewed(projectId);
+          autoRetryAttempted.delete(projectId);
+          activeVerifyInFlight.delete(projectId);
           selectedProjectIds.delete(projectId);
+          if (lastUploadedProjectCode === projectId) lastUploadedProjectCode = '';
           if (p && Array.isArray(p.docs)) {
             p.docs.forEach((d) => { if (d && d.id) delete DEMO_DOCS[d.id]; });
           }
           delete DEMO_PROJECTS[projectId];
-          liveNotifications = liveNotifications.filter((n) => n.projectId !== projectId);
+          liveNotifications = liveNotifications.filter((n) => n.projectId !== projectId && DEMO_PROJECTS[n.projectId]);
 
           if (window.DocCheckDB && window.DocCheckDB.isReady()) {
             await syncFromSupabase(false);
@@ -7624,8 +7781,9 @@
           if (activeProjectId === projectId) {
             const nextId = Object.keys(DEMO_PROJECTS)[0] || '';
             loadProject(nextId);
+            if (!DEMO_DOCS[activeDocId]) loadDoc(Object.keys(DEMO_DOCS)[0] || '');
             const curView = document.querySelector('.view-panel:not([hidden])');
-            if (curView && curView.dataset.view === 'project-detail') {
+            if (curView && (curView.dataset.view === 'project-detail' || curView.dataset.view === 'inspector')) {
               switchView('projects');
             }
           }
@@ -7677,7 +7835,7 @@
         if (t.tagName === 'A') e.preventDefault();
         if (t.dataset.viewTarget === 'inspector') {
           const revProjId = t.dataset.projectId || activeProjectId;
-          if (revProjId) markProjectReviewed(revProjId, true);
+          if (revProjId) markProjectReviewed(revProjId, false);
         }
         switchView(t.dataset.viewTarget, {
           projectId: t.dataset.projectId,
@@ -8110,6 +8268,42 @@
         });
       }
 
+      const downloadFileBtn = document.getElementById('inspector-download-file-btn');
+      if (downloadFileBtn) {
+        downloadFileBtn.addEventListener('click', async () => {
+          const meta = insp.openFileMeta;
+          if (!meta || !meta.signedUrl) return;
+          const origText = downloadFileBtn.textContent;
+          downloadFileBtn.disabled = true;
+          downloadFileBtn.textContent = 'Saving...';
+          try {
+            const resp = await fetch(meta.signedUrl);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const blob = await resp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = meta.fileName || 'document';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          } catch (err) {
+            const sep = meta.signedUrl.includes('?') ? '&' : '?';
+            const a = document.createElement('a');
+            a.href = `${meta.signedUrl}${sep}download=${encodeURIComponent(meta.fileName || 'document')}`;
+            a.download = meta.fileName || 'document';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } finally {
+            downloadFileBtn.disabled = false;
+            downloadFileBtn.textContent = origText;
+          }
+        });
+      }
+
       async function runRecheckForProject(projectCode, { btn, modelSel, noteEl, afterDone }) {
         if (!projectCode || !window.DocCheckAI) return;
         const chosenModel = modelSel ? modelSel.value : undefined;
@@ -8396,6 +8590,20 @@
             insp.selectedAnnId = targetId;
           }
           renderDocAnnotations(insp.docData);
+          return;
+        }
+        const dismissBtn = e.target.closest('[data-dismiss-notif]');
+        if (dismissBtn) {
+          const dbId = dismissBtn.dataset.dismissNotif;
+          const nProj = dismissBtn.dataset.notifProj;
+          liveNotifications = liveNotifications.filter((n) => String(n.dbId || '') !== String(dbId) && (!nProj || n.projectId !== nProj));
+          if (nProj) reviewedProjectIds.add(nProj);
+          saveReviewedProjects();
+          if (window.DocCheckDB && window.DocCheckDB.isReady() && dbId && typeof window.DocCheckDB.deleteNotificationById === 'function') {
+            window.DocCheckDB.deleteNotificationById(dbId).catch(() => {});
+          }
+          renderDashboard();
+          showToast('Notification removed.');
         }
       });
 
