@@ -5511,7 +5511,10 @@
                 <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${a.tag}</span>
                 <p class="attention-item__text">${a.text}</p>
               </div>
-              <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${a.projectId ? `<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);border:1px solid var(--red-line);" data-delete-project="${a.projectId}">Delete</button>` : ''}
+                <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+              </div>
             </div>
           `).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);">No issues requiring admin review.</p>';
         }
@@ -5535,7 +5538,10 @@
                 <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${a.tag}</span>
                 <p class="attention-item__text">${a.text}</p>
               </div>
-              <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${a.projectId ? `<button type="button" class="btn btn--ghost btn--xs" style="color:var(--red-ink);border:1px solid var(--red-line);" data-delete-project="${a.projectId}">Delete</button>` : ''}
+                <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}" ${a.docId ? `data-document-id="${a.docId}"` : ''}>${a.btnText}</button>
+              </div>
             </div>
           `).join('');
         }
