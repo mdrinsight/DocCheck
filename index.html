@@ -5143,7 +5143,7 @@
                 Circles</button>
               <button type="button" id="inspector-toggle-boxes" class="btn btn--secondary btn--xs">Boxes</button>
               <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs" hidden>Download</button>
-              <a id="inspector-open-file-link" href="#" target="_blank" rel="noopener" class="btn btn--ghost btn--xs"
+              <a id="inspector-open-file-link" href="#" target="_blank" class="btn btn--ghost btn--xs"
                 hidden>Open File ↗</a>
             </div>
           </div>
@@ -7083,21 +7083,20 @@
         }
       }
 
-      let _textMeasureCtx = null;
       function measureTextSubRatio(str, charIdx, fontFamily) {
         const s = String(str || '');
         if (!s.length || charIdx <= 0) return 0;
         if (charIdx >= s.length) return 1;
         try {
-          if (!_textMeasureCtx) {
+          if (!measureTextSubRatio._ctx) {
             const c = document.createElement('canvas');
-            _textMeasureCtx = c.getContext('2d');
+            measureTextSubRatio._ctx = c.getContext('2d');
           }
-          if (_textMeasureCtx) {
-            _textMeasureCtx.font = `16px ${fontFamily || 'sans-serif'}`;
-            const fullW = _textMeasureCtx.measureText(s).width;
+          if (measureTextSubRatio._ctx) {
+            measureTextSubRatio._ctx.font = `16px ${fontFamily || 'sans-serif'}`;
+            const fullW = measureTextSubRatio._ctx.measureText(s).width;
             if (fullW > 0) {
-              const partW = _textMeasureCtx.measureText(s.slice(0, charIdx)).width;
+              const partW = measureTextSubRatio._ctx.measureText(s.slice(0, charIdx)).width;
               return Math.max(0, Math.min(1, partW / fullW));
             }
           }
@@ -8581,62 +8580,205 @@
 
       const openFileLinkEl = document.getElementById('inspector-open-file-link');
       if (openFileLinkEl) {
-        openFileLinkEl.addEventListener('click', async (e) => {
+        openFileLinkEl.addEventListener('click', (e) => {
           const meta = insp.openFileMeta;
           if (!meta || !meta.signedUrl) return;
           e.preventDefault();
-          const win = window.open('', '_blank');
-          if (win && win.document) {
-            win.document.title = meta.fileName || 'Document';
-            win.document.body.innerHTML = '<p style="font-family:system-ui,sans-serif;padding:24px;color:#334155;">Opening document...</p>';
-          }
-          try {
-            const resp = await fetch(meta.signedUrl);
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const buf = await resp.arrayBuffer();
-            const ext = String(meta.ext || '').toLowerCase();
-            const mimeMap = {
-              pdf: 'application/pdf',
-              jpg: 'image/jpeg',
-              jpeg: 'image/jpeg',
-              png: 'image/png',
-              webp: 'image/webp',
-              gif: 'image/gif',
-              bmp: 'image/bmp',
-              svg: 'image/svg+xml',
-              tif: 'image/tiff',
-              tiff: 'image/tiff',
-              txt: 'text/plain; charset=utf-8',
-              log: 'text/plain; charset=utf-8',
-              md: 'text/plain; charset=utf-8',
-              csv: 'text/csv; charset=utf-8',
-              json: 'application/json; charset=utf-8',
-              xml: 'application/xml; charset=utf-8',
-              html: 'text/html; charset=utf-8',
-              htm: 'text/html; charset=utf-8'
-            };
-            const docData = insp.docData || null;
-            const anns = docData && Array.isArray(docData.annotations) ? docData.annotations : [];
-            const activeMode = insp.highlightMode === 'none' ? 'all' : insp.highlightMode;
-            const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
-            const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
-            const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
-            const rawMime = mimeMap[ext] || (window.DocCheckDB && window.DocCheckDB.guessMimeType ? window.DocCheckDB.guessMimeType(meta.fileName, '') : 'application/octet-stream');
-            const dlBlobUrl = URL.createObjectURL(new Blob([buf], { type: rawMime }));
 
-            const writeAnnotatedTab = (title, bodyHtml, totalMarks) => {
-              if (!win || !win.document) {
-                window.open(dlBlobUrl, '_blank');
-                return;
-              }
-              const barBadge = totalMarks
-                ? `<span class="err-pill">${totalMarks} Red Highlight${totalMarks === 1 ? '' : 's'}</span>`
-                : `<span class="ok-pill">No Flagged Errors</span>`;
-              const toggleBtnHtml = totalMarks
-                ? `<button type="button" class="btn btn-sec" id="dc-toggle-red">Hide Red Marks</button>`
-                : '';
-              win.document.open();
-              win.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
+          const ext = String(meta.ext || '').toLowerCase();
+          const title = String(meta.fileName || 'Document');
+          const docData = insp.docData ? {
+            total: insp.docData.total || '',
+            date: insp.docData.date || '',
+            seal: insp.docData.seal || '',
+            annotations: Array.isArray(insp.docData.annotations) ? insp.docData.annotations : []
+          } : null;
+          const activeMode = insp.highlightMode === 'none' ? 'all' : insp.highlightMode;
+          const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
+          const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
+          const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
+          const isPdf = ext === 'pdf';
+          const isImg = imgExts.includes(ext);
+          const isTxt = textExts.includes(ext);
+          const isOff = officeExts.includes(ext);
+
+          if (!isPdf && !isImg && !isTxt && !isOff) {
+            window.open(meta.signedUrl, '_blank');
+            return;
+          }
+
+          // Gather already-rendered foreground preview data synchronously so 1-page PDFs / texts open instantaneously
+          let instantBodyHtml = null;
+          let instantMarksCount = 0;
+
+          if (isPdf) {
+            const pdfCanvasEl = document.getElementById('doc-real-pdf-canvas');
+            if (insp.docData && insp.total === 1 && pdfCanvasEl && !pdfCanvasEl.hidden && pdfCanvasEl.width > 0) {
+              try {
+                const imgData = pdfCanvasEl.toDataURL('image/png');
+                const { resolved, shapeMode } = resolveDocAnnotationRects(docData, insp.pageTextRects, {
+                  page: 1,
+                  shapeMode: insp.shapeMode,
+                  highlightMode: activeMode,
+                  selectedAnnId: insp.selectedAnnId,
+                  forceShowAll: insp.highlightMode === 'none'
+                });
+                instantMarksCount = resolved.length;
+                const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
+                instantBodyHtml = `<div class="page-frame"><img src="${imgData}" alt="Page 1" /><div class="annotation-layer">${markersHtml}</div></div>`;
+              } catch { }
+            }
+          } else if (isImg) {
+            const { resolved, shapeMode } = resolveDocAnnotationRects(docData, [], {
+              page: 1,
+              shapeMode: insp.shapeMode,
+              highlightMode: activeMode,
+              selectedAnnId: insp.selectedAnnId,
+              forceShowAll: insp.highlightMode === 'none'
+            });
+            instantMarksCount = resolved.length;
+            const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
+            instantBodyHtml = `<div class="page-frame"><img src="${escapeHtml(meta.signedUrl)}" alt="${escapeHtml(title)}" /><div class="annotation-layer">${markersHtml}</div></div>`;
+          } else if (isTxt || isOff) {
+            const textPreEl = document.getElementById('doc-real-text-preview');
+            if (insp.docData && textPreEl && !textPreEl.hidden && textPreEl.innerHTML) {
+              instantMarksCount = (textPreEl.innerHTML.match(/class="paper-red-mistake"/g) || []).length;
+              instantBodyHtml = `<pre class="doc-text-sheet">${textPreEl.innerHTML}</pre>`;
+            }
+          }
+
+          const scOpen = '<' + 'script';
+          const scClose = '<' + '/script>';
+          const cfgPayload = JSON.stringify({
+            signedUrl: meta.signedUrl,
+            fileName: title,
+            ext,
+            mode: isPdf ? 'pdf' : (isOff ? 'office' : 'text'),
+            docData,
+            shapeMode: insp.shapeMode,
+            highlightMode: activeMode,
+            selectedAnnId: insp.selectedAnnId,
+            forceShowAll: insp.highlightMode === 'none'
+          }).replace(/</g, '\\u003c');
+
+          const sharedHelpersJs = instantBodyHtml ? '' : [
+            escapeHtml,
+            measureTextSubRatio,
+            buildGroupedPdfLines,
+            lineSubSpanToRect,
+            extractDocKeywords,
+            findErrorSubSpan,
+            resolveDocAnnotationRects,
+            renderAnnotationMarkersHtml,
+            renderHighlightableText,
+            extractOfficePreviewText
+          ].map((fn) => fn.toString()).join('\n');
+
+          const statusInitial = instantBodyHtml
+            ? (instantMarksCount
+              ? `<span class="err-pill">${instantMarksCount} Red Highlight${instantMarksCount === 1 ? '' : 's'}</span>`
+              : `<span class="ok-pill">No Flagged Errors</span>`)
+            : `<span class="err-pill" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">Loading document...</span>`;
+
+          const toggleInitialStyle = instantBodyHtml && !instantMarksCount ? ' style="display:none;"' : '';
+          const externalLibsHtml = instantBodyHtml
+            ? ''
+            : (isPdf
+              ? `${scOpen} src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">${scClose}`
+              : (isOff ? `${scOpen} src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js">${scClose}` : ''));
+
+          const initialBody = instantBodyHtml || `<div class="doc-loading-card"><div><strong>Preparing ${escapeHtml(title)}...</strong><p id="dc-loading-sub">Rendering document with red error highlights in foreground tab.</p></div><a class="btn btn-sec" href="${escapeHtml(meta.signedUrl)}" target="_blank" rel="noopener">Open Raw File ↗</a></div>`;
+
+          const runnerScript = instantBodyHtml ? `
+var pBtn=document.getElementById('dc-print-pdf');
+if(pBtn)pBtn.addEventListener('click',function(){window.print();});
+var tBtn=document.getElementById('dc-toggle-red');
+if(tBtn)tBtn.addEventListener('click',function(){var h=document.body.classList.toggle('hide-red');tBtn.textContent=h?'Show Red Marks':'Hide Red Marks';});
+var dBtn=document.getElementById('dc-dl-orig');
+if(dBtn)dBtn.addEventListener('click',function(){
+  dBtn.disabled=true;dBtn.textContent='Saving...';
+  fetch(${JSON.stringify(meta.signedUrl).replace(/</g, '\\u003c')})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();})
+    .then(function(b){var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=${JSON.stringify(title).replace(/</g, '\\u003c')};document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);})
+    .catch(function(){window.open(${JSON.stringify(meta.signedUrl).replace(/</g, '\\u003c')},'_blank');})
+    .finally(function(){dBtn.disabled=false;dBtn.textContent='Download Original';});
+});` : `
+${sharedHelpersJs}
+var cfg=${cfgPayload};
+var pagesEl=document.getElementById('dc-pages');
+var pillWrap=document.getElementById('dc-status-pill');
+var tBtn=document.getElementById('dc-toggle-red');
+var pBtn=document.getElementById('dc-print-pdf');
+var dBtn=document.getElementById('dc-dl-orig');
+if(pBtn)pBtn.addEventListener('click',function(){window.print();});
+if(tBtn)tBtn.addEventListener('click',function(){var h=document.body.classList.toggle('hide-red');tBtn.textContent=h?'Show Red Marks':'Hide Red Marks';});
+if(dBtn)dBtn.addEventListener('click',function(){
+  dBtn.disabled=true;dBtn.textContent='Saving...';
+  fetch(cfg.signedUrl).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();})
+    .then(function(b){var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=cfg.fileName||'document';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);})
+    .catch(function(){window.open(cfg.signedUrl,'_blank');})
+    .finally(function(){dBtn.disabled=false;dBtn.textContent='Download Original';});
+});
+function setDonePill(cnt){
+  if(cnt>0){pillWrap.innerHTML='<span class="err-pill">'+cnt+' Red Highlight'+(cnt===1?'':'s')+'</span>';if(tBtn)tBtn.style.display='';}
+  else{pillWrap.innerHTML='<span class="ok-pill">No Flagged Errors</span>';if(tBtn)tBtn.style.display='none';}
+}
+function showRawFallback(msg){
+  pillWrap.innerHTML='<span class="ok-pill" style="background:#F1F5F9;color:#475569;border-color:#CBD5E1;">Original View</span>';
+  pagesEl.innerHTML='<div class="doc-loading-card"><div><strong>'+escapeHtml(msg||'Showing original document.')+'</strong></div><a class="btn btn-pri" href="'+escapeHtml(cfg.signedUrl)+'">Open Original File ↗</a></div><iframe class="raw-fallback-frame" src="'+escapeHtml(cfg.signedUrl)+'"></iframe>';
+}
+(async function run(){
+  try{
+    var ctrl=new AbortController();
+    var tid=setTimeout(function(){ctrl.abort();},20000);
+    var resp=await fetch(cfg.signedUrl,{signal:ctrl.signal});
+    clearTimeout(tid);
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    var buf=await resp.arrayBuffer();
+    if(cfg.mode==='pdf'){
+      if(!window.pdfjsLib){showRawFallback('PDF preview library unavailable — showing original file.');return;}
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      var pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+      var htmlList=[];var markCount=0;var subEl=document.getElementById('dc-loading-sub');
+      for(var p=1;p<=(pdf.numPages||1);p+=1){
+        if(subEl)subEl.textContent='Rendering page '+p+' of '+(pdf.numPages||1)+'...';
+        var page=await pdf.getPage(p);
+        var vp1=page.getViewport({scale:1});
+        var scale=(840/vp1.width)*1.5;
+        var viewport=page.getViewport({scale:scale});
+        var c=document.createElement('canvas');
+        c.width=viewport.width;c.height=viewport.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:viewport}).promise;
+        var tc=await page.getTextContent();
+        var lines=buildGroupedPdfLines(tc,viewport,scale);
+        var res=resolveDocAnnotationRects(cfg.docData,lines,{page:p,shapeMode:cfg.shapeMode,highlightMode:cfg.highlightMode,selectedAnnId:cfg.selectedAnnId,forceShowAll:cfg.forceShowAll});
+        markCount+=res.resolved.length;
+        var mHtml=renderAnnotationMarkersHtml(res.resolved,res.shapeMode,cfg.highlightMode,cfg.selectedAnnId);
+        htmlList.push('<div class="page-frame"><img src="'+c.toDataURL('image/png')+'" alt="Page '+p+'" /><div class="annotation-layer">'+mHtml+'</div>'+(pdf.numPages>1?'<span class="page-tag">Page '+p+' / '+pdf.numPages+'</span>':'')+'</div>');
+      }
+      pagesEl.innerHTML=htmlList.join('');
+      setDonePill(markCount);
+      return;
+    }
+    if(cfg.mode==='office'){
+      var offTxt=await extractOfficePreviewText(buf,cfg.ext);
+      var offMarked=offTxt?renderHighlightableText(offTxt,cfg.docData):escapeHtml('Binary Office file — click Download Original above.');
+      var offCnt=(offMarked.match(/class="paper-red-mistake"/g)||[]).length;
+      pagesEl.innerHTML='<pre class="doc-text-sheet">'+offMarked+'</pre>';
+      setDonePill(offCnt);
+      return;
+    }
+    var rawTxt=new TextDecoder('utf-8',{fatal:false}).decode(buf);
+    var marked=renderHighlightableText(rawTxt,cfg.docData);
+    var cnt=(marked.match(/class="paper-red-mistake"/g)||[]).length;
+    pagesEl.innerHTML='<pre class="doc-text-sheet">'+marked+'</pre>';
+    setDonePill(cnt);
+  }catch(err){
+    showRawFallback(err&&err.message?('Could not render inline highlights ('+err.message+')'):'Could not load document inline.');
+  }
+})();`;
+
+          const fullHtml = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 body{margin:0;background:#E2E8F0;color:#0F172A;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
 .doc-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#FFFFFF;border-bottom:1px solid #CBD5E1;box-shadow:0 2px 10px rgba(15,23,42,.06);}
@@ -8644,10 +8786,13 @@ body{margin:0;background:#E2E8F0;color:#0F172A;font-family:system-ui,-apple-syst
 .err-pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;}
 .ok-pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0;}
 .doc-bar__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.btn{border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:.82rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn{border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:.82rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:inherit;}
 .btn-pri{background:#2563EB;color:#FFFFFF;}
 .btn-sec{background:#F1F5F9;color:#0F172A;border-color:#CBD5E1;}
 .doc-pages{max-width:920px;margin:20px auto 40px;padding:0 14px;display:flex;flex-direction:column;gap:22px;}
+.doc-loading-card{background:#FFFFFF;border:1px solid #CBD5E1;border-radius:12px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.doc-loading-card p{margin:4px 0 0;font-size:.82rem;color:#64748B;}
+.raw-fallback-frame{width:100%;height:80vh;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;}
 .page-frame{position:relative;background:#FFFFFF;border-radius:10px;border:1px solid #CBD5E1;box-shadow:0 10px 28px rgba(15,23,42,.1);isolation:isolate;overflow:visible;}
 .page-frame img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;}
 .page-tag{position:absolute;bottom:10px;right:12px;font-size:.7rem;font-weight:700;color:#64748B;background:rgba(255,255,255,.9);padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;pointer-events:none;}
@@ -8665,94 +8810,17 @@ body.hide-red .annotation-layer{display:none;}
 body.hide-red .paper-red-mistake{color:inherit;font-weight:inherit;background:transparent;border-bottom:none;padding:0;}
 @media print{body{background:#FFFFFF;}.doc-bar,.page-tag{display:none !important;}.doc-pages{margin:0;padding:0;max-width:none;gap:0;}.page-frame,pre.doc-text-sheet{box-shadow:none;border:none;border-radius:0;page-break-after:always;break-after:page;}}
 </style></head><body>
-<header class="doc-bar"><div class="doc-bar__title"><span>${escapeHtml(title)}</span>${barBadge}</div><div class="doc-bar__actions">${toggleBtnHtml}<button type="button" class="btn btn-sec" id="dc-print-pdf">Print / Save PDF</button><a class="btn btn-pri" href="${dlBlobUrl}" download="${escapeHtml(title)}">Download Original</a></div></header>
-<main class="doc-pages">${bodyHtml}</main>
-</body></html>`);
-              win.document.close();
-              const printBtn = win.document.getElementById('dc-print-pdf');
-              if (printBtn) printBtn.addEventListener('click', () => win.print());
-              const toggleBtn = win.document.getElementById('dc-toggle-red');
-              if (toggleBtn) {
-                toggleBtn.addEventListener('click', () => {
-                  const hidden = win.document.body.classList.toggle('hide-red');
-                  toggleBtn.textContent = hidden ? 'Show Red Marks' : 'Hide Red Marks';
-                });
-              }
-            };
+<header class="doc-bar"><div class="doc-bar__title"><span>${escapeHtml(title)}</span><span id="dc-status-pill">${statusInitial}</span></div><div class="doc-bar__actions"><button type="button" class="btn btn-sec" id="dc-toggle-red"${toggleInitialStyle}>Hide Red Marks</button><button type="button" class="btn btn-sec" id="dc-print-pdf">Print / Save PDF</button><button type="button" class="btn btn-pri" id="dc-dl-orig">Download Original</button></div></header>
+<main class="doc-pages" id="dc-pages">${initialBody}</main>
+${externalLibsHtml}
+${scOpen}>
+${runnerScript}
+${scClose}
+</body></html>`;
 
-            if (ext === 'pdf' && window.pdfjsLib) {
-              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-              const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-              const pageHtmlList = [];
-              let markCount = 0;
-              for (let p = 1; p <= (pdf.numPages || 1); p += 1) {
-                const page = await pdf.getPage(p);
-                const vp1 = page.getViewport({ scale: 1 });
-                const scale = (840 / vp1.width) * 1.5;
-                const viewport = page.getViewport({ scale });
-                const c = document.createElement('canvas');
-                c.width = viewport.width;
-                c.height = viewport.height;
-                await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
-                const textContent = await page.getTextContent();
-                const pageLines = buildGroupedPdfLines(textContent, viewport, scale);
-                const { resolved, shapeMode } = resolveDocAnnotationRects(docData, pageLines, {
-                  page: p,
-                  shapeMode: insp.shapeMode,
-                  highlightMode: activeMode,
-                  selectedAnnId: insp.selectedAnnId,
-                  forceShowAll: insp.highlightMode === 'none'
-                });
-                markCount += resolved.length;
-                const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
-                const imgData = c.toDataURL('image/png');
-                pageHtmlList.push(`<div class="page-frame"><img src="${imgData}" alt="Page ${p}" /><div class="annotation-layer">${markersHtml}</div>${pdf.numPages > 1 ? `<span class="page-tag">Page ${p} / ${pdf.numPages}</span>` : ''}</div>`);
-              }
-              writeAnnotatedTab(meta.fileName || 'Document.pdf', pageHtmlList.join(''), markCount);
-              return;
-            }
-
-            if (imgExts.includes(ext)) {
-              const { resolved, shapeMode } = resolveDocAnnotationRects(docData, [], {
-                page: 1,
-                shapeMode: insp.shapeMode,
-                highlightMode: activeMode,
-                selectedAnnId: insp.selectedAnnId,
-                forceShowAll: insp.highlightMode === 'none'
-              });
-              const markersHtml = renderAnnotationMarkersHtml(resolved, shapeMode, activeMode, insp.selectedAnnId);
-              const imgHtml = `<div class="page-frame"><img src="${dlBlobUrl}" alt="${escapeHtml(meta.fileName || 'Document')}" /><div class="annotation-layer">${markersHtml}</div></div>`;
-              writeAnnotatedTab(meta.fileName || 'Image', imgHtml, resolved.length);
-              return;
-            }
-
-            if (textExts.includes(ext)) {
-              const rawTxt = new TextDecoder('utf-8', { fatal: false }).decode(buf);
-              const markedHtml = renderHighlightableText(rawTxt, docData);
-              const markMatches = (markedHtml.match(/class="paper-red-mistake"/g) || []).length;
-              writeAnnotatedTab(meta.fileName || 'Document', `<pre class="doc-text-sheet">${markedHtml}</pre>`, markMatches);
-              return;
-            }
-
-            if (officeExts.includes(ext)) {
-              const officeTxt = await extractOfficePreviewText(buf, ext);
-              const markedHtml = officeTxt
-                ? renderHighlightableText(officeTxt, docData)
-                : escapeHtml('Binary Office file — click Download Original above.');
-              const markMatches = (markedHtml.match(/class="paper-red-mistake"/g) || []).length;
-              writeAnnotatedTab(meta.fileName || 'Document', `<pre class="doc-text-sheet">${markedHtml}</pre>`, markMatches);
-              return;
-            }
-
-            if (win) {
-              win.location.replace(dlBlobUrl);
-            } else {
-              window.open(dlBlobUrl, '_blank');
-            }
-          } catch (err) {
-            if (win) win.location.replace(meta.signedUrl);
-            else window.open(meta.signedUrl, '_blank', 'noopener');
-          }
+          const htmlBlobUrl = URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }));
+          const popped = window.open(htmlBlobUrl, '_blank');
+          if (!popped) window.open(meta.signedUrl, '_blank');
         });
       }
 
