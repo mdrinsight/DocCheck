@@ -146,7 +146,8 @@
     (docRes.data || []).forEach((d) => {
       const parent = projectByUuid[d.project_id];
       const pCode = parent ? parent.project_code : '';
-      const docAiDone = Boolean(d.doc_type !== 'Other' || d.ocr_confidence != null || d.status === 'PASSED' || d.status === 'FAILED');
+      const hasVerifiedStamp = Boolean(d.extracted_data && d.extracted_data.verifiedAt);
+      const docAiDone = Boolean(d.doc_type !== 'Other' || d.ocr_confidence != null || d.status === 'PASSED' || d.status === 'FAILED' || hasVerifiedStamp);
       const uiSt = docAiDone ? normalizeProjectStatus(d.status) : 'pending';
       const item = {
         dbId: d.id,
@@ -368,7 +369,7 @@
    * Creates a new project row, uploads selected Files to Storage bucket "documents",
    * records document rows, and creates an admin notification.
    */
-  async function createProjectAndUpload({ name, submitterType, clientName, files }) {
+  async function createProjectAndUpload({ name, submitterType, clientName, files, onProgress }) {
     const sb = getClient();
     if (!sb) throw new Error('Supabase JS client not loaded');
 
@@ -399,6 +400,8 @@
     const uploadedDocs = [];
     const storageErrors = [];
     const list = Array.from(files || []);
+    const bytesTotal = list.reduce((sum, f) => sum + ((f && typeof f.size === 'number') ? f.size : 0), 0);
+    let bytesDone = 0;
 
     for (let i = 0; i < list.length; i += 1) {
       const f = list[i];
@@ -435,6 +438,12 @@
 
       if (docErr) throw docErr;
       uploadedDocs.push(docRow);
+      bytesDone += (f && typeof f.size === 'number') ? f.size : 0;
+      if (typeof onProgress === 'function') {
+        try {
+          onProgress({ done: i + 1, total: list.length, bytesDone, bytesTotal, currentFile: displayName });
+        } catch {}
+      }
     }
 
     const sourceNames = list

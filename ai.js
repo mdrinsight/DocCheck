@@ -113,28 +113,88 @@
     return data;
   }
 
-  async function verifyProject(projectCode, modelOverride) {
+  const SPEED_STORAGE_KEY = 'doccheck-ai-speed-factors-v1';
+
+  function loadSpeedFactors() {
+    try {
+      const raw = localStorage.getItem(SPEED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {}
+    return {};
+  }
+
+  function recordVerifyTiming(modelKey, baselineSec, actualMs) {
+    if (!baselineSec || !Number.isFinite(actualMs) || actualMs < 600) return;
+    try {
+      const actualSec = actualMs / 1000;
+      const ratio = Math.max(0.55, Math.min(2.2, actualSec / baselineSec));
+      const map = loadSpeedFactors();
+      const key = String(modelKey || 'auto');
+      const prev = typeof map[key] === 'number' ? map[key] : 1.0;
+      map[key] = Number((prev * 0.6 + ratio * 0.4).toFixed(3));
+      localStorage.setItem(SPEED_STORAGE_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function computeRawBaselineSec(opts, modelOverride) {
+    const info = (opts && typeof opts === 'object')
+      ? opts
+      : { fileCount: Number(opts) || 1 };
+    const chosen = modelOverride || info.modelOverride || getPreferredModel();
+    const totalFiles = Math.max(1, Number(info.fileCount) || 1);
+    const visualCount = typeof info.visualCount === 'number' ? Math.min(totalFiles, Math.max(0, info.visualCount)) : totalFiles;
+    const textCount = Math.max(0, totalFiles - visualCount);
+    const sizeMb = Math.max(0, Number(info.totalBytes || 0) / (1024 * 1024));
+    const zipExtra = info.hadZip ? 1.8 : 0;
+
+    if (chosen && chosen !== 'auto' && /flash-lite/i.test(chosen)) {
+      return Math.max(3, 2.2 + (visualCount * 1.15) + (textCount * 0.65) + (zipExtra * 0.7) + (sizeMb * 0.35));
+    }
+    return Math.max(5, 4.2 + (visualCount * 3.1) + (textCount * 1.35) + zipExtra + (sizeMb * 0.55));
+  }
+
+  async function verifyProject(projectCode, modelOverride, meta) {
     if (!projectCode) throw new Error('projectCode is required');
     const chosen = modelOverride || getPreferredModel();
+    const t0 = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+    const baseSec = computeRawBaselineSec(meta, chosen);
 
     try {
-      return await postVerifyProject({
+      const out = await postVerifyProject({
         projectCode,
         model: chosen === 'auto' ? undefined : chosen
-      }, 95000);
+      }, 60000);
+      const elapsedMs = (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()) - t0;
+      recordVerifyTiming(out && out.modelUsed ? out.modelUsed : chosen, baseSec, elapsedMs);
+      if (chosen === 'auto') recordVerifyTiming('auto', baseSec, elapsedMs);
+      return out;
     } catch (firstErr) {
-      // Automatic 1-time retry using verified backup model
+      // Automatic 1-time retry using verified fast backup model
       const shouldRetry = !firstErr.status || firstErr.status >= 500 || firstErr.status === 429 || firstErr.status === 408;
       if (!shouldRetry) throw firstErr;
-      await new Promise((r) => setTimeout(r, 900));
+      await new Promise((r) => setTimeout(r, 450));
       const fallbackModel = (chosen === 'auto' || chosen === 'gemini-3-flash-preview')
         ? 'gemini-3.5-flash-lite'
         : 'gemini-3-flash-preview';
-      return await postVerifyProject({
+      const out = await postVerifyProject({
         projectCode,
         model: fallbackModel
-      }, 95000);
+      }, 50000);
+      return out;
     }
+  }
+
+  function estimateVerifySeconds(fileInfo, modelOverride) {
+    const chosen = modelOverride || (fileInfo && typeof fileInfo === 'object' ? fileInfo.modelOverride : undefined) || getPreferredModel();
+    const rawSec = computeRawBaselineSec(fileInfo, chosen);
+    const factors = loadSpeedFactors();
+    const factor = typeof factors[chosen] === 'number'
+      ? factors[chosen]
+      : (chosen === 'auto' && typeof factors['gemini-3-flash-preview'] === 'number' ? factors['gemini-3-flash-preview'] : 1.0);
+    return Math.min(75, Math.max(3, Math.round(rawSec * factor)));
   }
 
   async function explainRule({ title, instruction, severity, modelOverride } = {}) {
@@ -183,6 +243,7 @@
     AVAILABLE_MODELS,
     getPreferredModel,
     setPreferredModel,
+    estimateVerifySeconds,
     verifyProject,
     explainRule,
     listAvailableModels

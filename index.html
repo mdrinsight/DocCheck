@@ -150,7 +150,26 @@
       overflow-x: clip;
       overscroll-behavior-x: none;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: default;
+      caret-color: transparent;
       transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+    textarea,
+    [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
+      caret-color: auto;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"],
+    select {
+      cursor: pointer;
     }
 
     button,
@@ -287,11 +306,66 @@
       inset: 0;
       border: 1px solid rgba(47, 87, 172, 0.18);
       border-radius: 999px;
+      overflow: hidden;
       background: linear-gradient(105deg, rgba(232, 237, 245, 0.94), rgba(220, 227, 238, 0.90));
       box-shadow: var(--shadow-nav);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       transition: border-radius 220ms var(--ease), background 220ms ease;
+    }
+
+    @keyframes dcNavSweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: 0% 0; }
+    }
+
+    .nav-edge-timeline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(37, 99, 235, 0.15);
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .nav-edge-timeline[hidden] {
+      display: none !important;
+    }
+
+    .nav-edge-timeline__fill {
+      display: block;
+      height: 100%;
+      width: 14%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563EB, #06B6D4, #3B82F6, #2563EB);
+      background-size: 200% 100%;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.55);
+      animation: dcNavSweep 1.2s linear infinite;
+      transition: width 380ms ease;
+    }
+
+    .nav-edge-timeline.is-done-pass .nav-edge-timeline__fill {
+      width: 100% !important;
+      background: #10B981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+      animation: none;
+    }
+
+    .nav-edge-timeline.is-done-fail .nav-edge-timeline__fill {
+      width: 100% !important;
+      background: #EF4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+      animation: none;
+    }
+
+    .nav-edge-timeline.is-done-review .nav-edge-timeline__fill {
+      width: 100% !important;
+      background: #F59E0B;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      animation: none;
     }
 
     html.dark .past-nav-glass {
@@ -541,6 +615,146 @@
 
     .orb-dot.is-urgent-red {
       background: var(--red-solid);
+    }
+
+    .nav-ai-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      max-width: 156px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font: 700 10.5px/1 var(--font-nav);
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: all 180ms var(--ease);
+    }
+
+    .nav-ai-pill[hidden] {
+      display: none !important;
+    }
+
+    .nav-ai-pill #nav-ai-pill-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-ai-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid rgba(37, 99, 235, 0.25);
+      border-top-color: var(--blue-primary);
+      animation: dcSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .nav-ai-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: rgba(37, 99, 235, 0.14);
+      pointer-events: none;
+    }
+
+    .nav-ai-track > span {
+      display: block;
+      height: 100%;
+      width: 15%;
+      background: var(--blue-primary);
+      transition: width 420ms ease;
+    }
+
+    .nav-ai-pill.is-done-pass {
+      background: var(--green-bg);
+      border-color: var(--green-line);
+      color: var(--green-ink);
+    }
+
+    .nav-ai-pill.is-done-pass .nav-ai-dot {
+      border: 0;
+      animation: none;
+      background: #10B981;
+    }
+
+    .nav-ai-pill.is-done-pass .nav-ai-track > span {
+      background: #10B981;
+      width: 100% !important;
+    }
+
+    .nav-ai-pill.is-done-fail {
+      background: var(--red-bg);
+      border-color: var(--red-line);
+      color: var(--red-ink);
+    }
+
+    .nav-ai-pill.is-done-fail .nav-ai-dot {
+      border: 0;
+      animation: none;
+      background: var(--red-solid);
+    }
+
+    .nav-ai-pill.is-done-fail .nav-ai-track > span {
+      background: var(--red-solid);
+      width: 100% !important;
+    }
+
+    .nav-ai-pill.is-done-review {
+      background: var(--amber-bg);
+      border-color: var(--amber-line);
+      color: var(--amber-ink);
+    }
+
+    .nav-ai-pill.is-done-review .nav-ai-dot {
+      border: 0;
+      animation: none;
+      background: #D97706;
+    }
+
+    html.dark .nav-ai-pill {
+      color: #BFDBFE;
+      background: rgba(37, 99, 235, 0.24);
+      border-color: rgba(96, 165, 250, 0.42);
+    }
+
+    .nav-notif-item.is-ai-running {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+    }
+
+    .nav-ai-mini-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.16);
+      overflow: hidden;
+      margin: 4px 0 2px;
+    }
+
+    .nav-ai-mini-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--blue-primary);
+      border-radius: 999px;
+      transition: width 420ms ease;
+    }
+
+    body[data-nav-dock="left"] .nav-ai-pill,
+    body[data-nav-dock="right"] .nav-ai-pill {
+      max-width: 100%;
+      width: 100%;
+      justify-content: flex-start;
+      order: -1;
     }
 
     .past-nav-project {
@@ -1199,6 +1413,23 @@
       border-color: var(--red-line);
       color: var(--red-ink);
       background: var(--red-bg);
+    }
+
+    @keyframes dcSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-btn.is-rechecking {
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+      background: var(--blue-soft);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .icon-btn.is-rechecking svg {
+      animation: dcSpin 0.85s linear infinite;
     }
 
     .search-field {
@@ -2589,6 +2820,9 @@
       background: var(--bg-offwhite);
       border: 1px solid var(--border-subtle);
       font-size: 0.78rem;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: default;
     }
 
     .bulk-select-bar.has-selection {
@@ -2603,6 +2837,8 @@
       font-weight: 700;
       color: var(--text-navy);
       cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .project-card__details {
@@ -3395,6 +3631,190 @@
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
     }
 
+    .dc-dl-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .dc-dl-wrap[hidden] {
+      display: none !important;
+    }
+
+    .dc-dl-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 60;
+      width: 274px;
+      max-width: calc(100vw - 24px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dc-dl-menu[hidden] {
+      display: none !important;
+    }
+
+    .dc-dl-item:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .dc-dl-err-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    .dc-dl-err-section[hidden] {
+      display: none !important;
+    }
+
+    .dc-dl-err-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 8px 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dc-dl-err-toggle {
+      border: 0;
+      background: transparent;
+      color: var(--blue-primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .dc-dl-err-toggle:hover {
+      background: var(--blue-soft);
+    }
+
+    .dc-dl-err-list {
+      max-height: 165px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 4px 2px;
+    }
+
+    .dc-dl-err-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      color: var(--text-navy);
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background 120ms ease;
+    }
+
+    .dc-dl-err-opt:hover {
+      background: var(--bg-offwhite);
+    }
+
+    .dc-dl-err-opt input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #DC2626;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .dc-dl-err-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 0.64rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .dc-dl-err-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .dc-dl-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-navy);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 140ms ease;
+    }
+
+    .dc-dl-item:hover {
+      background: var(--blue-soft);
+    }
+
+    .dc-dl-item strong {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-navy);
+    }
+
+    .dc-dl-item small {
+      display: block;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    .dc-dl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .dc-dl-dot--red {
+      background: #DC2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    .dc-dl-dot--clean {
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
     .page-input {
       width: 44px;
       height: 30px;
@@ -3412,6 +3832,22 @@
       padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px);
       display: block;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
+    }
+
+    .document-viewport.is-pannable {
+      cursor: grab;
+    }
+
+    .document-viewport.is-panning,
+    .document-viewport.is-panning * {
+      cursor: grabbing !important;
+    }
+
+    .document-zoom-spacer {
+      position: relative;
+      margin: 0 auto;
     }
 
     .insp-error-bar {
@@ -4456,6 +4892,21 @@
       }
 
       .pd-score-num {
+        font-size: 1.45rem;
+      }
+
+      .nav-ai-pill {
+        max-width: 98px;
+        height: 28px;
+        padding: 0 7px;
+        font-size: 9.5px;
+        gap: 4px;
+      }
+
+      .nav-ai-dot {
+        width: 8px;
+        height: 8px;
+      }
         font-size: 1.48rem;
       }
 
@@ -4635,7 +5086,11 @@
        ========================================================================= -->
   <header class="past-nav-header" id="siteHeader">
     <div class="past-nav-pill" id="navPill">
-      <div class="past-nav-glass" aria-hidden="true"></div>
+      <div class="past-nav-glass" aria-hidden="true">
+        <div id="nav-edge-timeline" class="nav-edge-timeline" hidden>
+          <span id="nav-edge-timeline-fill" class="nav-edge-timeline__fill"></span>
+        </div>
+      </div>
       <nav class="past-navbar" aria-label="Main navigation">
         <div class="nav-left-cluster">
           <button type="button" id="navBackBtn" class="nav-orb-btn" data-nav-back="1"
@@ -4688,6 +5143,13 @@
           <button type="button" id="themeToggle" class="theme-toggle-btn" title="Switch Theme (Light / Dark / System)"
             aria-label="Toggle theme">
             <i class="lucide-icon" data-lucide="sun" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" id="nav-ai-pill" class="nav-ai-pill" hidden
+            title="Background AI verification progress — click to view">
+            <span class="nav-ai-dot" aria-hidden="true"></span>
+            <span id="nav-ai-pill-text">AI Checking</span>
+            <span class="nav-ai-track" aria-hidden="true"><span id="nav-ai-pill-fill"></span></span>
           </button>
 
           <button type="button" id="topbar-notifications-btn" class="nav-orb-btn" aria-label="Notifications"
@@ -4915,6 +5377,7 @@
           </label>
           <div id="projects-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" id="projects-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
+            <button type="button" id="projects-bulk-recheck-btn" class="btn btn--primary btn--xs">Recheck AI</button>
             <button type="button" id="projects-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
           </div>
         </div>
@@ -4962,6 +5425,7 @@
           </label>
           <div id="attention-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" id="attention-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
+            <button type="button" id="attention-bulk-recheck-btn" class="btn btn--primary btn--xs">Recheck AI</button>
             <button type="button" id="attention-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
           </div>
         </div>
@@ -5297,9 +5761,18 @@
               <button type="button" id="inspector-zoom-out" class="icon-btn" aria-label="Zoom out"><i
                   class="lucide-icon" data-lucide="zoom-out" aria-hidden="true"></i></button>
               <select id="inspector-zoom-level" class="select-input select-input--xs" aria-label="Zoom level">
+                <option value="0.5">50%</option>
                 <option value="0.75">75%</option>
                 <option value="1" selected>100%</option>
                 <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="2">200%</option>
+                <option value="2.5">250%</option>
+                <option value="3">300%</option>
+                <option value="4">400%</option>
+                <option value="5">500%</option>
+                <option value="7.5">750%</option>
+                <option value="10">1000%</option>
               </select>
               <button type="button" id="inspector-zoom-in" class="icon-btn" aria-label="Zoom in"><i class="lucide-icon"
                   data-lucide="zoom-in" aria-hidden="true"></i></button>
@@ -5309,7 +5782,32 @@
               <button type="button" id="inspector-toggle-circles" class="btn btn--secondary btn--xs is-active">Error
                 Circles</button>
               <button type="button" id="inspector-toggle-boxes" class="btn btn--secondary btn--xs">Boxes</button>
-              <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs" hidden>Download</button>
+              <div id="inspector-dl-wrap" class="dc-dl-wrap" hidden>
+                <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs"
+                  aria-haspopup="menu" aria-expanded="false">Download ▾</button>
+                <div id="inspector-download-menu" class="dc-dl-menu" role="menu" hidden>
+                  <button type="button" id="inspector-dl-original-btn" class="dc-dl-item" role="menuitem">
+                    <span class="dc-dl-dot dc-dl-dot--clean" aria-hidden="true"></span>
+                    <span><strong>Without Errors (Original)</strong><small>Original file without red
+                        marks</small></span>
+                  </button>
+                  <div id="inspector-dl-err-section" class="dc-dl-err-section" hidden>
+                    <div class="dc-dl-err-head">
+                      <span>Errors to include</span>
+                      <div style="display:flex;gap:4px;">
+                        <button type="button" id="inspector-dl-all-btn" class="dc-dl-err-toggle">All</button>
+                        <button type="button" id="inspector-dl-none-btn" class="dc-dl-err-toggle">None</button>
+                      </div>
+                    </div>
+                    <div id="inspector-dl-err-list" class="dc-dl-err-list"></div>
+                  </div>
+                  <button type="button" id="inspector-dl-with-errors-btn" class="dc-dl-item" role="menuitem">
+                    <span class="dc-dl-dot dc-dl-dot--red" aria-hidden="true"></span>
+                    <span><strong id="inspector-dl-err-title">Download With Errors</strong><small
+                        id="inspector-dl-err-sub">Includes red circles/boxes &amp; badges</small></span>
+                  </button>
+                </div>
+              </div>
               <a id="inspector-open-file-link" href="#" target="_blank" class="btn btn--ghost btn--xs"
                 hidden>Open File ↗</a>
             </div>
@@ -5321,7 +5819,8 @@
           </div>
 
           <div id="document-preview-viewport" class="document-viewport">
-            <div id="document-canvas-stage" class="document-stage">
+            <div id="document-zoom-spacer" class="document-zoom-spacer">
+              <div id="document-canvas-stage" class="document-stage">
               <div id="doc-real-media-wrap" class="doc-real-media-wrap" hidden>
                 <canvas id="doc-real-pdf-canvas" class="doc-real-canvas" hidden></canvas>
                 <img id="doc-real-img" class="doc-real-img" alt="Uploaded document preview" hidden>
@@ -5350,6 +5849,7 @@
               </div>
 
               <div id="document-annotation-layer" class="annotation-layer"></div>
+            </div>
             </div>
           </div>
 
@@ -5923,7 +6423,8 @@
       function statusMeta(st) {
         if (st === 'passed') return { label: 'PASSED', cls: 'status-badge--passed', bar: 'bar--success' };
         if (st === 'failed') return { label: 'FAILED · REVIEW', cls: 'status-badge--failed', bar: 'bar--danger' };
-        if (st === 'pending') return { label: 'PENDING AI', cls: 'status-badge--info', bar: '' };
+        if (st === 'checking') return { label: 'CHECKING AI', cls: 'status-badge--info', bar: '' };
+        if (st === 'pending') return { label: 'QUEUED', cls: 'status-badge--info', bar: '' };
         return { label: 'NEEDS REVIEW', cls: 'status-badge--review', bar: 'bar--warning' };
       }
 
@@ -5932,6 +6433,7 @@
         if (p.overrideApproved) {
           return {
             aiVerified: true,
+            checking: false,
             status: 'passed',
             missingTypes: [],
             presentCount: MANDATORY_TYPES.length,
@@ -5945,9 +6447,12 @@
           };
         }
         if (!p.aiVerified) {
+          const isRunning = activeVerifyInFlight.has(p.id) || (typeof aiBgJobs !== 'undefined' && aiBgJobs.has(p.id));
+          const liveSnap = isRunning && typeof getAiJobSnapshot === 'function' ? getAiJobSnapshot(p.id) : null;
           return {
             aiVerified: false,
-            status: 'pending',
+            checking: isRunning,
+            status: isRunning ? 'checking' : 'pending',
             missingTypes: [],
             presentCount: 0,
             failedDocsCount: 0,
@@ -5955,8 +6460,8 @@
             passedDocsCount: 0,
             score: 0,
             adminNotified: false,
-            caption: 'Waiting for AI verification',
-            note: p.note || 'Uploaded to Supabase — waiting for AI to extract ZIPs and verify rules.'
+            caption: liveSnap ? liveSnap.shortLabel : (isRunning ? 'Checking AI...' : 'Queued for AI'),
+            note: liveSnap ? liveSnap.detailText : (p.note || 'Uploaded to Supabase — preparing automatic AI verification.')
           };
         }
         const docs = Array.isArray(p.docs) ? p.docs : [];
@@ -6351,6 +6856,256 @@
       const activeVerifyInFlight = new Set();
       let autoVerifyLoopActive = false;
 
+      const aiBgJobs = new Map();
+      let aiBgFlash = null;
+      let aiBgFlashTimer = null;
+      let aiBgTickerId = null;
+
+      function nowMonoMs() {
+        return (typeof performance !== 'undefined' && typeof performance.now === 'function')
+          ? performance.now()
+          : Date.now();
+      }
+
+      function computeDocProfile(filesOrDocs) {
+        const list = Array.isArray(filesOrDocs) ? filesOrDocs : [];
+        const visualExts = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic', 'heif', 'zip']);
+        let visualCount = 0;
+        let totalBytes = 0;
+        let hadZip = false;
+        list.forEach((item) => {
+          const fname = String((item && (item.fileName || item.name)) || '');
+          const fmt = String((item && item.format) || '').toLowerCase();
+          const ext = (fname.includes('.') ? fname.split('.').pop() : fmt).toLowerCase();
+          if (ext === 'zip' || fmt === 'zip') hadZip = true;
+          if (visualExts.has(ext) || visualExts.has(fmt)) visualCount += 1;
+          if (item && typeof item.size === 'number') totalBytes += item.size;
+        });
+        return {
+          fileCount: list.length || 1,
+          visualCount,
+          totalBytes,
+          hadZip
+        };
+      }
+
+      function getAiJobSnapshot(projectCode) {
+        const job = aiBgJobs.get(projectCode);
+        if (!job) return null;
+        const elapsedMs = Math.max(0, nowMonoMs() - job.startedMono);
+        const elapsedSec = elapsedMs / 1000;
+        const etaMs = Math.max(1000, job.etaSec * 1000);
+
+        let pct;
+        if (typeof job.exactProgressPct === 'number') {
+          pct = job.exactProgressPct;
+        } else {
+          const baseStart = job.floorPct || 8;
+          if (elapsedMs < etaMs) {
+            pct = baseStart + (elapsedMs / etaMs) * (91 - baseStart);
+          } else {
+            const overSec = (elapsedMs - etaMs) / 1000;
+            pct = 91 + 6 * (1 - Math.exp(-overSec / 10));
+          }
+        }
+        pct = Math.max(job.lastPct || 8, Math.min(97, Math.round(pct)));
+        job.lastPct = pct;
+
+        const batchTag = job.batchLabel ? `${job.batchLabel} · ` : '';
+        if (elapsedMs < etaMs) {
+          const rawLeft = Math.max(1, Math.ceil((etaMs - elapsedMs) / 1000));
+          const left = typeof job.lastLeftSec === 'number' ? Math.min(job.lastLeftSec, rawLeft) : rawLeft;
+          job.lastLeftSec = left;
+          return {
+            projectCode: job.projectCode,
+            name: job.name,
+            fileCount: job.fileCount,
+            pct,
+            etaLeftSec: left,
+            shortLabel: `${left}s`,
+            pillText: `${batchTag}${job.projectCode} · ${left}s`,
+            detailText: `${job.phase || 'AI checking'} (${job.fileCount} file${job.fileCount === 1 ? '' : 's'}) — ${left}s left`
+          };
+        }
+
+        const secTotal = Math.max(job.etaSec, Math.floor(elapsedSec));
+        const overSec = Math.max(1, Math.floor(elapsedSec - job.etaSec));
+        return {
+          projectCode: job.projectCode,
+          name: job.name,
+          fileCount: job.fileCount,
+          pct,
+          etaLeftSec: 0,
+          shortLabel: `+${overSec}s`,
+          pillText: `${batchTag}${job.projectCode} · ${secTotal}s`,
+          detailText: `Finishing AI check (${secTotal}s elapsed)...`
+        };
+      }
+
+      function renderNavbarAiPill() {
+        const pill = document.getElementById('nav-ai-pill');
+        const txt = document.getElementById('nav-ai-pill-text');
+        const fill = document.getElementById('nav-ai-pill-fill');
+        const edgeBar = document.getElementById('nav-edge-timeline');
+        const edgeFill = document.getElementById('nav-edge-timeline-fill');
+        if (pill) pill.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
+        if (edgeBar) edgeBar.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
+
+        if (aiBgJobs.size > 0) {
+          const firstKey = aiBgJobs.keys().next().value;
+          const snap = getAiJobSnapshot(firstKey);
+          const countPrefix = aiBgJobs.size > 1 ? `${aiBgJobs.size} AI · ` : '';
+          const pct = snap ? snap.pct : 25;
+          if (pill && txt && fill) {
+            pill.hidden = false;
+            pill.dataset.jobProject = firstKey;
+            txt.textContent = snap ? `${countPrefix}${aiBgJobs.size > 1 ? snap.shortLabel : snap.pillText}` : 'AI Checking...';
+            fill.style.width = `${pct}%`;
+          }
+          if (edgeBar && edgeFill) {
+            edgeBar.hidden = false;
+            edgeFill.style.width = `${pct}%`;
+          }
+          return;
+        }
+
+        if (aiBgFlash) {
+          const stCls = aiBgFlash.status === 'PASSED'
+            ? 'is-done-pass'
+            : (aiBgFlash.status === 'FAILED' ? 'is-done-fail' : 'is-done-review');
+          const stShort = aiBgFlash.status === 'PASSED' ? '✓ Pass' : (aiBgFlash.status === 'FAILED' ? '✕ Fail' : '! Review');
+          if (pill && txt && fill) {
+            pill.hidden = false;
+            pill.dataset.jobProject = aiBgFlash.projectCode || '';
+            pill.classList.add(stCls);
+            txt.textContent = `${aiBgFlash.projectCode} · ${stShort}`;
+            fill.style.width = '100%';
+          }
+          if (edgeBar && edgeFill) {
+            edgeBar.hidden = false;
+            edgeBar.classList.add(stCls);
+            edgeFill.style.width = '100%';
+          }
+          return;
+        }
+
+        if (pill) {
+          pill.hidden = true;
+          pill.dataset.jobProject = '';
+        }
+        if (edgeBar && edgeFill) {
+          edgeBar.hidden = true;
+          edgeFill.style.width = '0%';
+        }
+      }
+
+      function tickAiProgressUi() {
+        renderNavbarAiPill();
+
+        aiBgJobs.forEach((job, pid) => {
+          const snap = getAiJobSnapshot(pid);
+          if (!snap) return;
+          document.querySelectorAll(`[data-ai-live-chip="${CSS.escape(pid)}"]`).forEach((el) => {
+            el.textContent = `Checking ${snap.shortLabel}`;
+          });
+          document.querySelectorAll(`[data-ai-live-eta="${CSS.escape(pid)}"]`).forEach((el) => {
+            el.textContent = snap.detailText;
+          });
+          document.querySelectorAll(`[data-ai-live-score="${CSS.escape(pid)}"]`).forEach((el) => {
+            el.textContent = `~${snap.etaLeftSec > 0 ? `${snap.etaLeftSec}s` : 'Soon'}`;
+          });
+          document.querySelectorAll(`[data-ai-live-bar="${CSS.escape(pid)}"]`).forEach((el) => {
+            if (el.tagName === 'PROGRESS') el.value = snap.pct;
+            else el.style.width = `${snap.pct}%`;
+          });
+          if (lastUploadedProjectCode === pid) {
+            const upBar = document.getElementById('upload-overall-progress');
+            const upBadge = document.getElementById('upload-progress-badge');
+            const upStatus = document.getElementById('upload-progress-status');
+            if (upBar) upBar.value = Math.max(10, snap.pct);
+            if (upBadge) {
+              upBadge.className = 'status-badge status-badge--info';
+              upBadge.textContent = snap.etaLeftSec > 0 ? `${snap.etaLeftSec}s left` : `AI ${snap.shortLabel}`;
+            }
+            if (upStatus) upStatus.textContent = `${pid}: ${snap.detailText}`;
+          }
+        });
+      }
+
+      function startAiJob(projectCode, { name, fileCount, modelId, phase, fileMeta, floorPct, exactProgressPct, batchLabel } = {}) {
+        if (!projectCode) return;
+        if (aiBgFlashTimer) { clearTimeout(aiBgFlashTimer); aiBgFlashTimer = null; }
+        aiBgFlash = null;
+        const pRef = DEMO_PROJECTS[projectCode];
+        const profile = fileMeta || computeDocProfile(pRef && Array.isArray(pRef.docs) ? pRef.docs : Array.from({ length: fileCount || 1 }));
+        const count = fileCount || profile.fileCount || 1;
+        let etaSec;
+        if (projectCode === 'UPLOAD') {
+          const mb = (profile.totalBytes || 0) / (1024 * 1024);
+          etaSec = Math.max(2, Math.round(1 + count * 0.45 + mb * 0.9));
+        } else {
+          etaSec = (window.DocCheckAI && typeof window.DocCheckAI.estimateVerifySeconds === 'function')
+            ? window.DocCheckAI.estimateVerifySeconds({ ...profile, fileCount: count }, modelId)
+            : Math.max(5, Math.round(4.2 + (profile.visualCount || count) * 3.1));
+        }
+        aiBgJobs.set(projectCode, {
+          projectCode,
+          name: name || (pRef && pRef.name) || projectCode,
+          fileCount: count,
+          fileMeta: profile,
+          modelId: modelId || 'auto',
+          phase: phase || 'AI checking rules',
+          batchLabel: batchLabel || '',
+          floorPct: typeof floorPct === 'number' ? floorPct : 8,
+          lastPct: typeof floorPct === 'number' ? floorPct : 8,
+          exactProgressPct: typeof exactProgressPct === 'number' ? exactProgressPct : null,
+          lastLeftSec: etaSec,
+          startedMono: nowMonoMs(),
+          etaSec
+        });
+        activeVerifyInFlight.add(projectCode);
+        if (!aiBgTickerId) {
+          aiBgTickerId = setInterval(tickAiProgressUi, 200);
+        }
+        tickAiProgressUi();
+      }
+
+      function finishAiJob(projectCode, { status, error } = {}) {
+        if (!projectCode) return;
+        aiBgJobs.delete(projectCode);
+        activeVerifyInFlight.delete(projectCode);
+        if (aiBgJobs.size === 0 && aiBgTickerId) {
+          clearInterval(aiBgTickerId);
+          aiBgTickerId = null;
+        }
+        if (status) {
+          aiBgFlash = { projectCode, status: String(status).toUpperCase(), error: Boolean(error) };
+          if (aiBgFlashTimer) clearTimeout(aiBgFlashTimer);
+          aiBgFlashTimer = setTimeout(() => {
+            aiBgFlash = null;
+            renderNavbarAiPill();
+          }, 6000);
+        }
+        tickAiProgressUi();
+      }
+
+      const navAiPillBtn = document.getElementById('nav-ai-pill');
+      if (navAiPillBtn) {
+        navAiPillBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (aiBgJobs.size > 1) {
+            setNavNotificationsOpen(true);
+            return;
+          }
+          const pid = navAiPillBtn.dataset.jobProject;
+          if (pid && DEMO_PROJECTS[pid]) {
+            switchView('project-detail', { projectId: pid });
+          } else {
+            setNavNotificationsOpen(true);
+          }
+        });
+      }
+
       let activeSyncPromise = null;
       let queuedResync = false;
       let syncCounter = 0;
@@ -6366,16 +7121,25 @@
         try {
           for (const p of pending) {
             autoRetryAttempted.add(p.id);
-            activeVerifyInFlight.add(p.id);
+            const pMeta = computeDocProfile(p.docs);
+            startAiJob(p.id, { name: p.name, fileCount: p.docs.length, fileMeta: pMeta, phase: 'Auto AI verification' });
+            renderDashboard();
+            let resolvedSt = 'NEEDS REVIEW';
             try {
-              const out = await window.DocCheckAI.verifyProject(p.id);
-              const st = (out && out.result && out.result.project_status) || 'COMPLETE';
+              const out = await window.DocCheckAI.verifyProject(p.id, undefined, pMeta);
+              const outSt = out && out.result && out.result.project_status;
               const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
-              showToast(`${p.id} verified automatically: ${st}${mLabel}`);
+              await syncFromSupabase(false);
+              const syncedP = DEMO_PROJECTS[p.id];
+              const syncedEv = syncedP ? evaluateProject(syncedP) : null;
+              resolvedSt = (outSt && ['PASSED', 'FAILED', 'NEEDS REVIEW'].includes(outSt))
+                ? outSt
+                : (syncedEv ? (syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW')) : 'NEEDS REVIEW');
+              finishAiJob(p.id, { status: resolvedSt });
+              showToast(`${p.id} verified automatically: ${resolvedSt}${mLabel}`);
             } catch (err) {
+              finishAiJob(p.id, { status: 'NEEDS REVIEW', error: true });
               console.warn(`Auto-verify failed for ${p.id}:`, err && err.message ? err.message : err);
-            } finally {
-              activeVerifyInFlight.delete(p.id);
             }
             await syncFromSupabase(false);
           }
@@ -6455,6 +7219,7 @@
           'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
           'cloud-upload': '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>',
           'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+          'rotate-cw': '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
           'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
           'x-circle': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
           'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -6726,12 +7491,17 @@
           const totalExpected = pm.totalExpected;
           const passPct = pm.docPassPct;
           const failPct = pm.docFailPct;
-          const statusShort = ev.status === 'passed' ? '✓ Pass' : (ev.status === 'failed' ? '✕ Fail' : (ev.aiVerified ? '! Review' : 'Wait'));
+          const statusShort = ev.status === 'passed'
+            ? '✓ Pass'
+            : (ev.status === 'failed' ? '✕ Fail' : (ev.checking ? `Checking ${ev.caption}` : (ev.aiVerified ? '! Review' : 'Queued')));
           const isChecked = withCheckbox && selectedProjectIds.has(p.id);
-          const metaLine = !ev.aiVerified
-            ? `${p.id} · ${totalFiles} file${totalFiles === 1 ? '' : 's'} · Waiting`
-            : `${p.id} · ${passedFiles}/${totalExpected} passed · ${ev.score}%`;
+          const metaLine = ev.checking
+            ? `${p.id} · ${totalFiles} file${totalFiles === 1 ? '' : 's'} · AI running (${ev.caption})`
+            : (!ev.aiVerified
+              ? `${p.id} · ${totalFiles} file${totalFiles === 1 ? '' : 's'} · Queued`
+              : `${p.id} · ${passedFiles}/${totalExpected} passed · ${ev.score}%`);
           const sMeta = getProjectSearchMeta(p);
+          const jobSnap = ev.checking ? getAiJobSnapshot(p.id) : null;
 
           return `<article class="project-card project-card--clickable ${isChecked ? 'is-selected' : ''}" data-status="${ev.status}" data-project-id="${p.id}" data-search="${escapeHtml(sMeta.blob)}" data-files="${escapeHtml(sMeta.candidates.join(' | '))}" data-view-target="project-detail" tabindex="0">
               <div class="project-row-main">
@@ -6739,17 +7509,19 @@
                 <div class="project-row-center">
                   <div class="project-row-title-line">
                     <span class="project-row-title">${escapeHtml(p.name)}</span>
-                    <span class="status-badge ${m.cls}" style="padding:2px 7px;font-size:0.68rem;">${statusShort}</span>
+                    <span class="status-badge ${m.cls}" style="padding:2px 7px;font-size:0.68rem;" ${ev.checking ? `data-ai-live-chip="${escapeHtml(p.id)}"` : ''}>${statusShort}</span>
                   </div>
-                  <div class="project-row-sub">${escapeHtml(metaLine)}</div>
+                  <div class="project-row-sub" ${ev.checking ? `data-ai-live-eta="${escapeHtml(p.id)}"` : ''}>${escapeHtml(metaLine)}</div>
                   <div class="project-card__match" hidden></div>
                   <div class="measure-track" style="height:3px;margin-top:2px;">
-                    <div class="measure-fill--pass" style="width:${passPct}%;"></div>
-                    <div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>
+                    ${ev.checking
+                      ? `<div class="measure-fill--pass" style="width:${jobSnap ? jobSnap.pct : 25}%;background:var(--blue-primary);" data-ai-live-bar="${escapeHtml(p.id)}"></div>`
+                      : `<div class="measure-fill--pass" style="width:${passPct}%;"></div><div class="measure-fill--fail" style="width:${Math.max(0, Math.min(100 - passPct, failPct))}%;"></div>`}
                   </div>
                 </div>
                 <div class="project-row-actions">
                   <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                  <button type="button" class="icon-btn icon-btn--sm" data-recheck-project="${p.id}" aria-label="Recheck ${escapeHtml(p.name)} with AI" title="Recheck with AI"><i class="lucide-icon" data-lucide="rotate-cw"></i></button>
                   <button type="button" class="btn ${ev.status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="project-detail" data-project-id="${p.id}">${ev.status === 'failed' || ev.status === 'needs-review' ? 'Review' : 'Open'}</button>
                   <button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-delete-project="${p.id}" aria-label="Delete ${escapeHtml(p.name)}" title="Delete project"><i class="lucide-icon" data-lucide="trash-2"></i></button>
                 </div>
@@ -6898,6 +7670,7 @@
               </div>
               <div class="project-row-actions">
                 <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                ${a.projectId ? `<button type="button" class="icon-btn icon-btn--sm" data-recheck-project="${a.projectId}" aria-label="Recheck ${escapeHtml(a.projName)} with AI" title="Recheck with AI"><i class="lucide-icon" data-lucide="rotate-cw"></i></button>` : ''}
                 <button type="button" class="btn ${a.severity === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${a.target}" data-project-id="${a.projectId}">${a.btnText}</button>
                 ${a.projectId ? `<button type="button" class="icon-btn icon-btn--danger icon-btn--sm" data-delete-project="${a.projectId}" aria-label="Delete project" title="Delete project"><i class="lucide-icon" data-lucide="trash-2"></i></button>` : ''}
               </div>
@@ -7009,10 +7782,26 @@
           el.classList.toggle('is-urgent-red', urgentRedCount > 0);
         });
 
+        const runningJobs = Array.from(aiBgJobs.keys()).map((pid) => getAiJobSnapshot(pid)).filter(Boolean);
+        const runningNotifHtml = runningJobs.map((snap) => `
+          <li class="card notification-item is-unread" style="border-color:var(--blue-border);background:var(--blue-soft);">
+            <span class="notification-icon" style="background:rgba(37,99,235,0.14);color:var(--blue-primary);"><i class="lucide-icon" data-lucide="rotate-cw"></i></span>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.88rem;">
+                <strong>AI CHECKING · ${escapeHtml(snap.name)} (${escapeHtml(snap.projectCode)})</strong>
+                <span class="tag-chip tag-chip--blue" data-ai-live-chip="${escapeHtml(snap.projectCode)}">Checking ${escapeHtml(snap.shortLabel)}</span>
+              </div>
+              <p style="font-size:0.82rem;color:var(--text-navy);" data-ai-live-eta="${escapeHtml(snap.projectCode)}">${escapeHtml(snap.detailText)}</p>
+              <div class="nav-ai-mini-bar"><span style="width:${snap.pct}%;" data-ai-live-bar="${escapeHtml(snap.projectCode)}"></span></div>
+            </div>
+            <button type="button" class="btn btn--secondary btn--xs" data-view-target="project-detail" data-project-id="${escapeHtml(snap.projectCode)}">Open</button>
+          </li>
+        `).join('');
+
         const notifList = document.getElementById('notifications-list');
         if (notifList) {
-          notifList.innerHTML = feedEntries.length
-            ? feedEntries.map((a) => `
+          notifList.innerHTML = (runningNotifHtml || feedEntries.length)
+            ? runningNotifHtml + feedEntries.map((a) => `
                 <li class="card notification-item ${a.unread ? 'is-unread' : ''} ${a.urgentRed ? 'is-urgent-red' : ''}">
                   <span class="notification-icon ${a.severity === 'failed' ? 'notification-icon--danger' : (a.severity === 'passed' ? 'notification-icon--success' : 'notification-icon--warning')}"><i class="lucide-icon" data-lucide="${a.severity === 'failed' ? 'alert-circle' : (a.severity === 'passed' ? 'check-circle-2' : 'file-warning')}"></i></span>
                   <div style="flex:1;min-width:0;">
@@ -7034,14 +7823,33 @@
         const navNotifList = document.getElementById('nav-notifications-list');
         const navNotifChip = document.getElementById('nav-notif-count-chip');
         if (navNotifChip) {
-          navNotifChip.textContent = urgentRedCount > 0
-            ? `${urgentRedCount} Urgent`
-            : `${unreadTotal} Alert${unreadTotal === 1 ? '' : 's'}`;
-          navNotifChip.className = urgentRedCount > 0 ? 'status-badge status-badge--failed' : 'tag-chip tag-chip--blue';
+          if (runningJobs.length > 0 && urgentRedCount === 0) {
+            navNotifChip.textContent = `${runningJobs.length} Checking · ${runningJobs[0].shortLabel}`;
+            navNotifChip.className = 'tag-chip tag-chip--blue';
+          } else {
+            navNotifChip.textContent = urgentRedCount > 0
+              ? `${urgentRedCount} Urgent`
+              : `${unreadTotal} Alert${unreadTotal === 1 ? '' : 's'}`;
+            navNotifChip.className = urgentRedCount > 0 ? 'status-badge status-badge--failed' : 'tag-chip tag-chip--blue';
+          }
         }
+        const runningNavNotifHtml = runningJobs.map((snap) => `
+          <li class="nav-notif-item is-unread is-ai-running">
+            <div class="nav-notif-item__top">
+              <span class="tag-chip tag-chip--blue" data-ai-live-chip="${escapeHtml(snap.projectCode)}">Checking ${escapeHtml(snap.shortLabel)}</span>
+              <span style="font-size:0.7rem;color:var(--blue-primary);font-weight:700;">Background AI</span>
+            </div>
+            <p class="nav-notif-item__text" data-ai-live-eta="${escapeHtml(snap.projectCode)}">${escapeHtml(snap.name)} (${escapeHtml(snap.projectCode)}): ${escapeHtml(snap.detailText)}</p>
+            <div class="nav-ai-mini-bar"><span style="width:${snap.pct}%;" data-ai-live-bar="${escapeHtml(snap.projectCode)}"></span></div>
+            <div class="nav-notif-item__foot">
+              <span style="font-size:0.71rem;color:var(--text-muted);">${snap.fileCount} file${snap.fileCount === 1 ? '' : 's'}</span>
+              <button type="button" class="btn btn--secondary btn--xs" data-view-target="project-detail" data-project-id="${escapeHtml(snap.projectCode)}">Open</button>
+            </div>
+          </li>
+        `).join('');
         if (navNotifList) {
-          navNotifList.innerHTML = activeBellEntries.length
-            ? activeBellEntries.map((a) => `
+          navNotifList.innerHTML = (runningNavNotifHtml || activeBellEntries.length)
+            ? runningNavNotifHtml + activeBellEntries.map((a) => `
                 <li class="nav-notif-item ${a.unread ? 'is-unread' : ''} ${a.urgentRed ? 'is-urgent-red' : ''}">
                   <div class="nav-notif-item__top">
                     <span class="attention-item__rule ${a.severity === 'review' ? 'attention-item__rule--review' : ''}">${escapeHtml(a.tag)}</span>
@@ -7056,6 +7864,7 @@
               `).join('')
             : '<li style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.8rem;">All caught up — no active alerts.</li>';
         }
+        renderNavbarAiPill();
 
         filterOverviewTable();
         filterProjects();
@@ -7178,7 +7987,10 @@
 
       function buildProjectRulesListHtml(p, ev) {
         if (!ev.aiVerified) {
-          return `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Pending</strong><span class="status-badge status-badge--info">PENDING AI</span></div><p>Only the AI (<code>ai.js</code>) verifies documents and checks rules — waiting for AI to process this batch.</p></li>`;
+          if (ev.checking) {
+            return `<li class="rule-item"><div class="rule-item__top"><strong>AI Verification Running</strong><span class="status-badge status-badge--info" data-ai-live-chip="${escapeHtml(p.id)}">Checking ${escapeHtml(ev.caption)}</span></div><p data-ai-live-eta="${escapeHtml(p.id)}">${escapeHtml(ev.note)}</p></li>`;
+          }
+          return `<li class="rule-item"><div class="rule-item__top"><strong>AI Check Queued</strong><span class="status-badge status-badge--info">QUEUED</span></div><p>Waiting to run automatic AI rule verification.</p></li>`;
         }
         if (Array.isArray(p.aiChecks) && p.aiChecks.length) {
           return p.aiChecks.map((r) => {
@@ -7202,18 +8014,29 @@
         lastUploadedProjectCode = code;
         const ev = evaluateProject(p);
         const m = statusMeta(ev.status);
+        const liveSnap = ev.checking ? getAiJobSnapshot(code) : null;
         card.hidden = false;
         document.getElementById('upload-result-code').textContent = code;
-        document.getElementById('upload-result-model').textContent = p.modelUsed || (ev.aiVerified ? 'AI Verified' : 'Verifying...');
+        document.getElementById('upload-result-model').textContent = p.modelUsed || (ev.aiVerified ? 'AI Verified' : (ev.checking ? 'Running AI...' : 'Queued'));
         document.getElementById('upload-result-title').textContent = p.name;
-        document.getElementById('upload-result-score').textContent = ev.aiVerified ? `${ev.score}%` : '—';
+        const scoreEl = document.getElementById('upload-result-score');
+        scoreEl.textContent = ev.aiVerified ? `${ev.score}%` : (liveSnap ? liveSnap.shortLabel : '—');
+        if (ev.checking) scoreEl.setAttribute('data-ai-live-score', code);
+        else scoreEl.removeAttribute('data-ai-live-score');
         const b = document.getElementById('upload-result-badge');
         b.className = `status-badge ${m.cls}`;
-        b.textContent = m.label;
+        b.textContent = liveSnap ? `Checking ${liveSnap.shortLabel}` : m.label;
+        if (ev.checking) b.setAttribute('data-ai-live-chip', code);
+        else b.removeAttribute('data-ai-live-chip');
         const bar = document.getElementById('upload-result-bar');
-        bar.value = ev.score;
+        bar.value = ev.aiVerified ? ev.score : (liveSnap ? liveSnap.pct : 0);
         bar.className = `progress-bar ${m.bar}`;
-        document.getElementById('upload-result-note').textContent = ev.note || 'Waiting for AI check...';
+        if (ev.checking) bar.setAttribute('data-ai-live-bar', code);
+        else bar.removeAttribute('data-ai-live-bar');
+        const upNoteEl = document.getElementById('upload-result-note');
+        upNoteEl.textContent = ev.note || 'Preparing AI check...';
+        if (ev.checking) upNoteEl.setAttribute('data-ai-live-eta', code);
+        else upNoteEl.removeAttribute('data-ai-live-eta');
         document.getElementById('upload-result-measuring').innerHTML = buildProjectMeasuresHtml(p, ev);
         document.getElementById('upload-result-checklist').innerHTML = buildProjectChecklistHtml(p, ev);
         document.getElementById('upload-result-rules-list').innerHTML = buildProjectRulesListHtml(p, ev);
@@ -7233,7 +8056,10 @@
           }
         }
         const recheckBtn = document.getElementById('upload-result-recheck-btn');
-        if (recheckBtn) recheckBtn.textContent = !ev.aiVerified ? 'Verify with AI' : 'Recheck AI';
+        if (recheckBtn) {
+          recheckBtn.disabled = ev.checking;
+          recheckBtn.textContent = ev.checking ? 'Checking...' : (!ev.aiVerified ? 'Verify with AI' : 'Recheck AI');
+        }
 
         const rBtn = document.getElementById('upload-result-rules-btn');
         const rWrap = document.getElementById('upload-result-rules-wrap');
@@ -7319,7 +8145,8 @@
         if (recheckWrap && runAiBtn) {
           recheckWrap.hidden = false;
           recheckWrap.style.display = 'flex';
-          runAiBtn.textContent = !ev.aiVerified ? 'Verify with AI' : 'Recheck with AI';
+          runAiBtn.disabled = ev.checking;
+          runAiBtn.textContent = ev.checking ? 'Checking...' : (!ev.aiVerified ? 'Verify with AI' : 'Recheck with AI');
         }
 
         const ovActs = document.getElementById('pd-override-actions');
@@ -7340,27 +8167,41 @@
           }
         }
 
+        const pdLiveSnap = ev.checking ? getAiJobSnapshot(id) : null;
         document.getElementById('project-detail-code-badge').textContent = id;
         document.getElementById('project-detail-heading').textContent = p.name;
         document.getElementById('project-detail-subtitle').textContent = p.subtitle;
         document.getElementById('pd-code').textContent = id;
         document.getElementById('pd-client').textContent = p.client;
         document.getElementById('pd-submitted').textContent = p.submitted;
-        document.getElementById('pd-model-used').textContent = p.modelUsed || (ev.aiVerified ? 'Unrecorded (Recheck)' : 'Pending AI');
+        document.getElementById('pd-model-used').textContent = p.modelUsed || (ev.aiVerified ? 'Unrecorded (Recheck)' : (ev.checking ? 'Running AI...' : 'Queued'));
         document.getElementById('pd-mandatory-count').textContent = !ev.aiVerified
-          ? `${p.docs.length} uploaded (Pending AI)`
+          ? `${p.docs.length} uploaded (${ev.checking ? 'Checking AI' : 'Queued'})`
           : (ev.missingTypes.length ? `${ev.presentCount} / 4 (${ev.missingTypes.length} Missing — FAILED)` : `${ev.presentCount} / 4 Present`);
         document.getElementById('pd-amount-pair').textContent = p.amountPair;
         document.getElementById('pd-authority').textContent = p.authority;
-        document.getElementById('pd-score-value').textContent = ev.aiVerified ? `${ev.score}%` : '—';
-        document.getElementById('pd-score-caption').textContent = ev.caption;
+        const pdScoreEl = document.getElementById('pd-score-value');
+        pdScoreEl.textContent = ev.aiVerified ? `${ev.score}%` : (pdLiveSnap ? pdLiveSnap.shortLabel : '—');
+        if (ev.checking) pdScoreEl.setAttribute('data-ai-live-score', id);
+        else pdScoreEl.removeAttribute('data-ai-live-score');
+        const pdCapEl = document.getElementById('pd-score-caption');
+        pdCapEl.textContent = ev.caption;
+        if (ev.checking) pdCapEl.setAttribute('data-ai-live-chip', id);
+        else pdCapEl.removeAttribute('data-ai-live-chip');
         const bar = document.getElementById('pd-score-bar');
-        bar.value = ev.score;
+        bar.value = ev.aiVerified ? ev.score : (pdLiveSnap ? pdLiveSnap.pct : 0);
         bar.className = `progress-bar ${m.bar}`;
+        if (ev.checking) bar.setAttribute('data-ai-live-bar', id);
+        else bar.removeAttribute('data-ai-live-bar');
         const badge = document.getElementById('pd-status-badge');
         badge.className = `status-badge ${m.cls}`;
-        badge.textContent = m.label;
-        document.getElementById('pd-status-note').textContent = ev.note;
+        badge.textContent = pdLiveSnap ? `Checking ${pdLiveSnap.shortLabel}` : m.label;
+        if (ev.checking) badge.setAttribute('data-ai-live-chip', id);
+        else badge.removeAttribute('data-ai-live-chip');
+        const pdNoteEl = document.getElementById('pd-status-note');
+        pdNoteEl.textContent = ev.note;
+        if (ev.checking) pdNoteEl.setAttribute('data-ai-live-eta', id);
+        else pdNoteEl.removeAttribute('data-ai-live-eta');
 
         const inspectFirstBtn = document.getElementById('pd-inspect-first-btn');
         if (inspectFirstBtn) {
@@ -7412,12 +8253,83 @@
         initIcons();
       }
 
-      let insp = { page: 1, total: 1, zoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '' };
-      function applyZoom() {
+      let insp = { page: 1, total: 1, zoom: 1, _appliedZoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '', dlSelectedAnnIds: new Set() };
+      function syncZoomSelect(z) {
+        const sel = document.getElementById('inspector-zoom-level');
+        if (!sel) return;
+        const pct = Math.round(z * 100);
+        const valStr = String(Number(z.toFixed(2)));
+        let match = Array.from(sel.options).find((o) => Math.abs(Number(o.value) - z) < 0.005);
+        if (!match) {
+          Array.from(sel.options).filter((o) => o.dataset.customZoom === '1').forEach((o) => o.remove());
+          match = document.createElement('option');
+          match.value = valStr;
+          match.textContent = `${pct}%`;
+          match.dataset.customZoom = '1';
+          sel.appendChild(match);
+        }
+        sel.value = match.value;
+      }
+
+      function applyZoom(anchorClientPt) {
+        const vp = document.getElementById('document-preview-viewport');
+        const spacer = document.getElementById('document-zoom-spacer');
         const stage = document.getElementById('document-canvas-stage');
-        if (!stage) return;
-        stage.style.transformOrigin = insp.zoom > 1 ? 'top left' : 'top center';
-        stage.style.transform = `scale(${insp.zoom})`;
+        if (!stage || !vp || !spacer) return;
+
+        const prevZoom = insp._appliedZoom || 1;
+        const zoomChanged = Math.abs(prevZoom - insp.zoom) > 0.001;
+        let ratioX = 0.5;
+        let ratioY = 0;
+        let anchorLocalX = vp.clientWidth / 2;
+        let anchorLocalY = vp.clientHeight / 2;
+
+        if (zoomChanged && vp.scrollWidth > 0 && vp.scrollHeight > 0) {
+          if (anchorClientPt) {
+            const rect = vp.getBoundingClientRect();
+            anchorLocalX = Math.max(0, Math.min(vp.clientWidth, anchorClientPt.x - rect.left));
+            anchorLocalY = Math.max(0, Math.min(vp.clientHeight, anchorClientPt.y - rect.top));
+          }
+          ratioX = (vp.scrollLeft + anchorLocalX) / Math.max(1, vp.scrollWidth);
+          ratioY = (vp.scrollTop + anchorLocalY) / Math.max(1, vp.scrollHeight);
+        }
+
+        stage.style.width = '';
+        if (insp.zoom > 1) {
+          const baseW = stage.offsetWidth || 630;
+          stage.style.width = `${baseW}px`;
+          const baseH = stage.offsetHeight || 420;
+          spacer.style.width = `${Math.ceil(baseW * insp.zoom)}px`;
+          spacer.style.height = `${Math.ceil(baseH * insp.zoom)}px`;
+          stage.style.transformOrigin = 'top left';
+          stage.style.transform = `scale(${insp.zoom})`;
+        } else {
+          const baseH = stage.offsetHeight || 0;
+          spacer.style.width = '';
+          spacer.style.height = (insp.zoom < 1 && baseH) ? `${Math.ceil(baseH * insp.zoom)}px` : '';
+          stage.style.transformOrigin = 'top center';
+          stage.style.transform = insp.zoom === 1 ? '' : `scale(${insp.zoom})`;
+        }
+
+        insp._appliedZoom = insp.zoom;
+        const canPan = insp.zoom > 1 || vp.scrollWidth > vp.clientWidth + 2 || vp.scrollHeight > vp.clientHeight + 2;
+        vp.classList.toggle('is-pannable', canPan);
+
+        if (zoomChanged) {
+          if (insp.zoom === 1 && !anchorClientPt) {
+            vp.scrollLeft = 0;
+            vp.scrollTop = 0;
+          } else {
+            vp.scrollLeft = Math.max(0, ratioX * vp.scrollWidth - anchorLocalX);
+            vp.scrollTop = Math.max(0, ratioY * vp.scrollHeight - anchorLocalY);
+          }
+        }
+      }
+
+      function setInspectorZoom(nextZoom, anchorClientPt) {
+        insp.zoom = Math.max(0.5, Math.min(10, Number(nextZoom) || 1));
+        syncZoomSelect(insp.zoom);
+        applyZoom(anchorClientPt);
       }
 
       function syncInspectorHighlightButtons() {
@@ -7704,11 +8616,12 @@
         const shapeMode = opts.shapeMode === 'box' ? 'box' : 'circle';
         const highlightMode = opts.highlightMode || 'all';
         const selectedAnnId = opts.selectedAnnId || null;
+        const selectedIds = opts.selectedIds instanceof Set ? opts.selectedIds : null;
         const forceShowAll = Boolean(opts.forceShowAll);
         const pageAnns = anns.filter((a) => !a.page || Number(a.page) === page);
         const lines = Array.isArray(textLines) ? textLines : [];
 
-        if (!pageAnns.length || (!forceShowAll && highlightMode === 'none')) {
+        if (!pageAnns.length || (!forceShowAll && highlightMode === 'none' && !selectedIds)) {
           return { anns, pageAnns, resolved: [], shapeMode };
         }
 
@@ -7754,7 +8667,9 @@
 
         const resolved = [];
         pageAnns.forEach((a, idx) => {
-          const shouldShow = forceShowAll || highlightMode === 'all' || (highlightMode === 'single' && selectedAnnId === a.id);
+          const shouldShow = selectedIds
+            ? selectedIds.has(a.id)
+            : (forceShowAll || highlightMode === 'all' || (highlightMode === 'single' && selectedAnnId === a.id));
           if (!shouldShow) return;
           const globalIdx = anns.findIndex((x) => x.id === a.id);
           const errNum = (globalIdx >= 0 ? globalIdx : idx) + 1;
@@ -7933,6 +8848,7 @@
         });
 
         layer.innerHTML = renderAnnotationMarkersHtml(resolved, shapeMode, insp.highlightMode, insp.selectedAnnId);
+        applyZoom();
       }
 
       async function renderPdfPage(pageNum, seq) {
@@ -7943,7 +8859,7 @@
         const ctx = canvas.getContext('2d');
         const vp1 = page.getViewport({ scale: 1 });
         const targetWidth = 630;
-        const scale = (targetWidth / vp1.width) * 1.5;
+        const scale = (targetWidth / vp1.width) * 2.5;
         const viewport = page.getViewport({ scale });
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -8012,6 +8928,8 @@
         const textPre = document.getElementById('doc-real-text-preview');
         const fallback = document.getElementById('doc-fallback-surface');
         const openLink = document.getElementById('inspector-open-file-link');
+        const dlWrap = document.getElementById('inspector-dl-wrap');
+        const dlMenu = document.getElementById('inspector-download-menu');
         const dlBtn = document.getElementById('inspector-download-file-btn');
 
         pdfCanvas.hidden = true;
@@ -8020,7 +8938,12 @@
         mediaWrap.hidden = true;
         fallback.hidden = false;
         if (openLink) openLink.hidden = true;
-        if (dlBtn) dlBtn.hidden = true;
+        if (dlWrap) dlWrap.hidden = true;
+        if (dlMenu) dlMenu.hidden = true;
+        if (dlBtn) {
+          dlBtn.hidden = true;
+          dlBtn.setAttribute('aria-expanded', 'false');
+        }
         insp.pdfDoc = null;
         insp.pageTextRects = [];
 
@@ -8042,7 +8965,9 @@
           openLink.href = signedUrl;
           openLink.hidden = false;
         }
+        if (dlWrap) dlWrap.hidden = false;
         if (dlBtn) dlBtn.hidden = false;
+        resetDownloadErrorSelection(d);
 
         const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif'];
         const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
@@ -8131,6 +9056,10 @@
           document.getElementById('doc-real-media-wrap').hidden = true;
           document.getElementById('doc-fallback-surface').hidden = false;
           document.getElementById('inspector-open-file-link').hidden = true;
+          const dlWrapEmpty = document.getElementById('inspector-dl-wrap');
+          if (dlWrapEmpty) dlWrapEmpty.hidden = true;
+          const dlMenuEmpty = document.getElementById('inspector-download-menu');
+          if (dlMenuEmpty) dlMenuEmpty.hidden = true;
           const dlBtnEmpty = document.getElementById('inspector-download-file-btn');
           if (dlBtnEmpty) dlBtnEmpty.hidden = true;
           const sugEmpty = document.getElementById('inspector-suggestion-card');
@@ -8443,16 +9372,18 @@
         });
         const cnt = selectedProjectIds.size;
 
-        const updateBar = (barId, labelId, actionsId, allCbId, delBtnId, emptyLabel, listSelector) => {
+        const updateBar = (barId, labelId, actionsId, allCbId, recheckBtnId, delBtnId, emptyLabel, listSelector) => {
           const bar = document.getElementById(barId);
           const lbl = document.getElementById(labelId);
           const acts = document.getElementById(actionsId);
           const allCb = document.getElementById(allCbId);
+          const recBtn = document.getElementById(recheckBtnId);
           const delBtn = document.getElementById(delBtnId);
           if (bar) bar.classList.toggle('has-selection', cnt > 0);
           if (lbl) lbl.textContent = cnt > 0 ? `${cnt} selected` : emptyLabel;
           if (acts) acts.style.display = cnt > 0 ? 'flex' : 'none';
-          if (delBtn) delBtn.textContent = `Delete (${cnt})`;
+          if (recBtn && !recBtn.disabled) recBtn.textContent = `Recheck AI (${cnt})`;
+          if (delBtn && !delBtn.disabled) delBtn.textContent = `Delete (${cnt})`;
           if (allCb) {
             const visibleIds = Array.from(document.querySelectorAll(`${listSelector} [data-select-project]`))
               .filter((c) => { const row = c.closest('.project-card, .attention-item'); return row && !row.hidden; })
@@ -8460,8 +9391,8 @@
             allCb.checked = visibleIds.length > 0 && visibleIds.every((id) => selectedProjectIds.has(id));
           }
         };
-        updateBar('projects-bulk-bar', 'projects-select-count-label', 'projects-bulk-actions', 'projects-select-all-cb', 'projects-bulk-delete-btn', 'Select Projects', '#projects-grid');
-        updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
+        updateBar('projects-bulk-bar', 'projects-select-count-label', 'projects-bulk-actions', 'projects-select-all-cb', 'projects-bulk-recheck-btn', 'projects-bulk-delete-btn', 'Select Projects', '#projects-grid');
+        updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-recheck-btn', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
       }
 
       function askConfirmDelete({ title, message, confirmText = 'Delete' }) {
@@ -8545,9 +9476,80 @@
         }
       }
 
-      const wireBulkControls = (allCbId, clearBtnId, delBtnId, listSelector) => {
+      async function handleBulkRecheckProjects(triggerBtn) {
+        const ids = Array.from(selectedProjectIds).filter((id) => DEMO_PROJECTS[id]);
+        if (!ids.length) return;
+        if (!window.DocCheckAI || typeof window.DocCheckAI.verifyProject !== 'function') {
+          showToast('AI verifier is not loaded yet.');
+          return;
+        }
+        const siblingDelBtn = triggerBtn && triggerBtn.parentElement
+          ? triggerBtn.parentElement.querySelector('[id$="-bulk-delete-btn"]')
+          : null;
+        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `Rechecking 0/${ids.length}...`; }
+        if (siblingDelBtn) siblingDelBtn.disabled = true;
+
+        let okCount = 0;
+        let skipCount = 0;
+        let failCount = 0;
+        try {
+          for (let idx = 0; idx < ids.length; idx++) {
+            const pid = ids[idx];
+            const proj = DEMO_PROJECTS[pid];
+            if (!proj || !Array.isArray(proj.docs) || proj.docs.length === 0) {
+              skipCount++;
+              continue;
+            }
+            if (triggerBtn) triggerBtn.textContent = `Rechecking ${idx + 1}/${ids.length}...`;
+            autoRetryAttempted.add(pid);
+            const projMeta = computeDocProfile(proj.docs);
+            startAiJob(pid, {
+              name: proj.name,
+              fileCount: proj.docs.length,
+              fileMeta: projMeta,
+              batchLabel: `${idx + 1}/${ids.length}`,
+              phase: 'Bulk AI Recheck'
+            });
+            renderDashboard();
+            try {
+              clearProjectReviewed(pid);
+              proj.overrideApproved = false;
+              if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.clearProjectOverride === 'function') {
+                await window.DocCheckDB.clearProjectOverride(pid);
+              }
+              const out = await window.DocCheckAI.verifyProject(pid, undefined, projMeta);
+              const outSt = out && out.result && out.result.project_status;
+              okCount++;
+              await syncFromSupabase(false);
+              const sp = DEMO_PROJECTS[pid];
+              const sev = sp ? evaluateProject(sp) : null;
+              const finalSt = (outSt && ['PASSED', 'FAILED', 'NEEDS REVIEW'].includes(outSt))
+                ? outSt
+                : (sev ? (sev.status === 'passed' ? 'PASSED' : (sev.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW')) : 'NEEDS REVIEW');
+              finishAiJob(pid, { status: finalSt });
+            } catch (err) {
+              failCount++;
+              finishAiJob(pid, { status: 'NEEDS REVIEW', error: true });
+              console.warn(`Bulk recheck failed for ${pid}:`, err && err.message ? err.message : err);
+            }
+          }
+          selectedProjectIds.clear();
+          const summaryParts = [];
+          if (okCount) summaryParts.push(`${okCount} rechecked`);
+          if (skipCount) summaryParts.push(`${skipCount} skipped (no files)`);
+          if (failCount) summaryParts.push(`${failCount} failed`);
+          showToast(`Bulk AI Recheck: ${summaryParts.join(', ') || 'done'}.`);
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+          if (siblingDelBtn) siblingDelBtn.disabled = false;
+          syncBulkBarsUI();
+        }
+      }
+
+      const wireBulkControls = (allCbId, clearBtnId, recheckBtnId, delBtnId, listSelector) => {
         const allCb = document.getElementById(allCbId);
         const clr = document.getElementById(clearBtnId);
+        const rec = document.getElementById(recheckBtnId);
         const del = document.getElementById(delBtnId);
         if (allCb) {
           allCb.addEventListener('change', () => {
@@ -8560,10 +9562,11 @@
           });
         }
         if (clr) clr.addEventListener('click', () => { selectedProjectIds.clear(); syncBulkBarsUI(); });
+        if (rec) rec.addEventListener('click', () => handleBulkRecheckProjects(rec));
         if (del) del.addEventListener('click', () => handleBulkDeleteProjects(del));
       };
-      wireBulkControls('projects-select-all-cb', 'projects-bulk-clear-btn', 'projects-bulk-delete-btn', '#projects-grid');
-      wireBulkControls('attention-select-all-cb', 'attention-bulk-clear-btn', 'attention-bulk-delete-btn', '#attention-queue-list');
+      wireBulkControls('projects-select-all-cb', 'projects-bulk-clear-btn', 'projects-bulk-recheck-btn', 'projects-bulk-delete-btn', '#projects-grid');
+      wireBulkControls('attention-select-all-cb', 'attention-bulk-clear-btn', 'attention-bulk-recheck-btn', 'attention-bulk-delete-btn', '#attention-queue-list');
 
       document.addEventListener('change', (e) => {
         const cb = e.target.closest('[data-select-project]');
@@ -8635,7 +9638,7 @@
           e.stopPropagation();
           return;
         }
-        if (e.target.closest('.project-card__details') && !e.target.closest('[data-view-target], [data-doc-action], [data-delete-project]')) {
+        if (e.target.closest('.project-card__details') && !e.target.closest('[data-view-target], [data-doc-action], [data-delete-project], [data-recheck-project]')) {
           e.stopPropagation();
           return;
         }
@@ -8650,6 +9653,16 @@
             detBtn.setAttribute('aria-expanded', String(isOpen));
             detBtn.textContent = isOpen ? '▴' : '▾';
           }
+          return;
+        }
+        const recheckBtn = e.target.closest('[data-recheck-project]');
+        if (recheckBtn) {
+          e.stopPropagation();
+          const pid = recheckBtn.dataset.recheckProject;
+          runRecheckForProject(pid, {
+            btn: recheckBtn,
+            afterDone: () => { if (activeProjectId === pid) loadProject(pid); }
+          });
           return;
         }
         const delBtn = e.target.closest('[data-delete-project]');
@@ -9090,18 +10103,43 @@
         }
 
         badge.className = 'status-badge status-badge--info';
-        badge.textContent = '35%';
-        bar.value = 35;
-        status.textContent = 'Saving project & uploading files to Supabase Storage...';
+        badge.textContent = 'Uploading...';
+        bar.value = 25;
+        status.textContent = 'Uploading files to Supabase Storage...';
 
         if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+          const uploadProfile = computeDocProfile(filesToSend);
+          startAiJob('UPLOAD', {
+            name: projName,
+            fileCount: filesToSend.length,
+            fileMeta: uploadProfile,
+            floorPct: 6,
+            exactProgressPct: 6,
+            phase: `Uploading 0/${filesToSend.length} to Storage`
+          });
           try {
             const res = await window.DocCheckDB.createProjectAndUpload({
               name: projName,
               submitterType,
               clientName,
-              files: filesToSend
+              files: filesToSend,
+              onProgress: ({ done, total }) => {
+                const upJob = aiBgJobs.get('UPLOAD');
+                const upPct = Math.round(6 + (done / Math.max(1, total)) * 18);
+                if (upJob) {
+                  upJob.exactProgressPct = upPct;
+                  upJob.phase = `Uploading ${done}/${total} files`;
+                }
+                bar.value = upPct;
+                badge.textContent = `Upload ${done}/${total}`;
+                status.textContent = `Uploaded ${done} of ${total} file(s) to Supabase...`;
+                tickAiProgressUi();
+              }
             });
+            const prevUploadJob = aiBgJobs.get('UPLOAD');
+            const uploadCarryPct = prevUploadJob ? (prevUploadJob.lastPct || 24) : 24;
+            aiBgJobs.delete('UPLOAD');
+            activeVerifyInFlight.delete('UPLOAD');
             queuedUploadFiles = [];
             selectedList.innerHTML = '';
             updateQueueCount();
@@ -9111,69 +10149,100 @@
             lastUploadedProjectCode = pCode;
             const upRulesWrap = document.getElementById('upload-result-rules-wrap');
             if (upRulesWrap) upRulesWrap.hidden = true;
-            const canVerifyAI = Boolean(window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function');
-            if (canVerifyAI) {
-              activeVerifyInFlight.add(pCode);
-              autoRetryAttempted.add(pCode);
+            if (Array.isArray(res.storageErrors) && res.storageErrors.length > 0) {
+              showToast(`Upload note: ${res.storageErrors[0]}`);
             }
-            await syncFromSupabase(false);
-            renderUploadLiveResult(pCode);
 
-            if (canVerifyAI) {
-              bar.value = 70;
+            const canVerifyAI = Boolean(window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function');
+            if (canVerifyAI && res.uploadedDocs && res.uploadedDocs.length > 0) {
+              autoRetryAttempted.add(pCode);
+              startAiJob(pCode, {
+                name: projName,
+                fileCount: res.uploadedDocs.length,
+                fileMeta: uploadProfile,
+                floorPct: Math.max(24, uploadCarryPct),
+                phase: uploadProfile.hadZip ? 'Unpacking ZIP & verifying AI' : 'AI reading & checking rules'
+              });
+              await syncFromSupabase(false);
+              renderUploadLiveResult(pCode);
+
+              const snap0 = getAiJobSnapshot(pCode);
+              bar.value = snap0 ? snap0.pct : 28;
               badge.className = 'status-badge status-badge--info';
-              badge.textContent = 'AI Running...';
-              status.textContent = `${pCode} uploaded — AI is extracting ZIPs & verifying rules...`;
-              try {
-                const aiOut = await window.DocCheckAI.verifyProject(pCode);
-                const finalSt = (aiOut && aiOut.result && aiOut.result.project_status) || 'COMPLETE';
-                const modelNote = aiOut && aiOut.modelUsed ? ` · Model: ${aiOut.modelUsed}` : '';
-                bar.value = 100;
-                badge.className = `status-badge ${finalSt === 'PASSED' ? 'status-badge--passed' : (finalSt === 'FAILED' ? 'status-badge--failed' : 'status-badge--review')}`;
-                badge.textContent = finalSt;
-                status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
-                await syncFromSupabase(false);
-                renderUploadLiveResult(pCode);
-                if (window.innerWidth <= 1120) {
-                  const resCardEl = document.getElementById('upload-live-result-card');
-                  if (resCardEl && !resCardEl.hidden) resCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-                showToast(`${pCode}: ${finalSt}${modelNote}`);
-              } catch (aiErr) {
-                await syncFromSupabase(false);
-                const syncedProj = DEMO_PROJECTS[pCode];
-                const syncedEv = syncedProj ? evaluateProject(syncedProj) : null;
-                bar.value = 100;
-                if (syncedEv && syncedEv.aiVerified) {
-                  const finalSt = syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW');
-                  const modelNote = syncedProj.modelUsed ? ` · Model: ${syncedProj.modelUsed}` : '';
-                  badge.className = `status-badge ${statusMeta(syncedEv.status).cls}`;
-                  badge.textContent = finalSt;
-                  status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
+              badge.textContent = snap0 ? `${snap0.etaLeftSec}s left` : 'AI Running';
+              status.textContent = `${pCode} uploaded — ${snap0 ? snap0.detailText : 'verifying in background'}. You can switch pages anytime.`;
+
+              // Run AI verification asynchronously in background so user can navigate freely across all pages!
+              (async () => {
+                try {
+                  const aiOut = await window.DocCheckAI.verifyProject(pCode, undefined, uploadProfile);
+                  const outSt = aiOut && aiOut.result && aiOut.result.project_status;
+                  const modelUsed = (aiOut && aiOut.modelUsed) || '';
+                  await syncFromSupabase(false);
+                  const syncedP = DEMO_PROJECTS[pCode];
+                  const syncedEv = syncedP ? evaluateProject(syncedP) : null;
+                  const finalSt = (outSt && ['PASSED', 'FAILED', 'NEEDS REVIEW'].includes(outSt))
+                    ? outSt
+                    : (syncedEv ? (syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW')) : 'NEEDS REVIEW');
+                  const modelNote = (modelUsed || (syncedP && syncedP.modelUsed))
+                    ? ` · Model: ${modelUsed || syncedP.modelUsed}`
+                    : '';
+                  finishAiJob(pCode, { status: finalSt });
+                  if (lastUploadedProjectCode === pCode) {
+                    bar.value = 100;
+                    badge.className = `status-badge ${finalSt === 'PASSED' ? 'status-badge--passed' : (finalSt === 'FAILED' ? 'status-badge--failed' : 'status-badge--review')}`;
+                    badge.textContent = finalSt;
+                    status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
+                    renderUploadLiveResult(pCode);
+                  }
+                  renderDashboard();
+                  if (activeProjectId === pCode) loadProject(pCode);
                   showToast(`${pCode}: ${finalSt}${modelNote}`);
-                } else {
-                  badge.className = 'status-badge status-badge--review';
-                  badge.textContent = 'Needs Retry';
-                  status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — click Recheck AI below.`;
-                  showToast(`${pCode} saved — AI note: ${aiErr.message}`);
+                } catch (aiErr) {
+                  await syncFromSupabase(false);
+                  const syncedProj = DEMO_PROJECTS[pCode];
+                  const syncedEv = syncedProj ? evaluateProject(syncedProj) : null;
+                  if (syncedEv && syncedEv.aiVerified) {
+                    const finalSt = syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW');
+                    const modelNote = syncedProj.modelUsed ? ` · Model: ${syncedProj.modelUsed}` : '';
+                    finishAiJob(pCode, { status: finalSt });
+                    if (lastUploadedProjectCode === pCode) {
+                      bar.value = 100;
+                      badge.className = `status-badge ${statusMeta(syncedEv.status).cls}`;
+                      badge.textContent = finalSt;
+                      status.textContent = `${pCode} AI verification complete: ${finalSt}${modelNote}.`;
+                      renderUploadLiveResult(pCode);
+                    }
+                    showToast(`${pCode}: ${finalSt}${modelNote}`);
+                  } else {
+                    finishAiJob(pCode, { status: 'NEEDS REVIEW', error: true });
+                    if (lastUploadedProjectCode === pCode) {
+                      bar.value = 100;
+                      badge.className = 'status-badge status-badge--review';
+                      badge.textContent = 'Needs Retry';
+                      status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — click Recheck AI below.`;
+                      renderUploadLiveResult(pCode);
+                    }
+                    showToast(`${pCode} saved — AI note: ${aiErr.message}`);
+                  }
+                  renderDashboard();
+                  if (activeProjectId === pCode) loadProject(pCode);
                 }
-                renderUploadLiveResult(pCode);
-                if (window.innerWidth <= 1120) {
-                  const resCardEl = document.getElementById('upload-live-result-card');
-                  if (resCardEl && !resCardEl.hidden) resCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-              } finally {
-                activeVerifyInFlight.delete(pCode);
-              }
+              })();
             } else {
+              finishAiJob('UPLOAD', { status: (res.uploadedDocs && res.uploadedDocs.length) ? 'PASSED' : 'NEEDS REVIEW' });
+              await syncFromSupabase(false);
               bar.value = 100;
-              badge.className = 'status-badge status-badge--passed';
-              badge.textContent = 'Saved';
-              status.textContent = `${pCode} uploaded to Supabase — waiting for AI verification.`;
+              badge.className = res.uploadedDocs && res.uploadedDocs.length ? 'status-badge status-badge--passed' : 'status-badge status-badge--review';
+              badge.textContent = res.uploadedDocs && res.uploadedDocs.length ? 'Saved' : 'No Files';
+              status.textContent = res.uploadedDocs && res.uploadedDocs.length
+                ? `${pCode} uploaded to Supabase.`
+                : `${pCode} had no readable files stored.`;
               renderUploadLiveResult(pCode);
               showToast(`New project ${pCode} received.`);
             }
           } catch (err) {
+            finishAiJob('UPLOAD', { status: 'FAILED', error: true });
             badge.className = 'status-badge status-badge--failed';
             badge.textContent = 'Error';
             status.textContent = `Upload error: ${err && err.message ? err.message : 'Check Supabase connection.'}`;
@@ -9479,72 +10548,615 @@ ${scClose}
         });
       }
 
-      const downloadFileBtn = document.getElementById('inspector-download-file-btn');
-      if (downloadFileBtn) {
-        downloadFileBtn.addEventListener('click', async () => {
-          const meta = insp.openFileMeta;
-          if (!meta || !meta.signedUrl) return;
-          const origText = downloadFileBtn.textContent;
-          downloadFileBtn.disabled = true;
-          downloadFileBtn.textContent = 'Saving...';
-          try {
+      function triggerBlobDownload(blob, fileName) {
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName || 'document';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+      }
+
+      function buildWithErrorsFileName(origName, newExt) {
+        const clean = String(origName || 'document').trim() || 'document';
+        const dot = clean.lastIndexOf('.');
+        const base = dot > 0 ? clean.slice(0, dot) : clean;
+        const ext = newExt || (dot > 0 ? clean.slice(dot) : '.pdf');
+        return `${base}_with_errors${ext.startsWith('.') ? ext : '.' + ext}`;
+      }
+
+      function buildPdfBlobFromCanvases(canvases) {
+        const encoder = new TextEncoder();
+        const chunks = [];
+        let offset = 0;
+        const pushBytes = (bytes) => { chunks.push(bytes); offset += bytes.byteLength; };
+        const pushAscii = (str) => pushBytes(encoder.encode(str));
+
+        const decodeBase64 = (b64) => {
+          const bin = atob(b64);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        };
+
+        pushAscii('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        const objOffsets = [];
+        const beginObj = (id) => {
+          objOffsets[id] = offset;
+          pushAscii(`${id} 0 obj\n`);
+        };
+        const endObj = () => pushAscii('\nendobj\n');
+
+        const pageCount = canvases.length;
+        const pageObjIds = [];
+        for (let i = 0; i < pageCount; i++) pageObjIds.push(3 + i * 3);
+
+        beginObj(1);
+        pushAscii('<< /Type /Catalog /Pages 2 0 R >>');
+        endObj();
+
+        beginObj(2);
+        pushAscii(`<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`);
+        endObj();
+
+        canvases.forEach((canvas, idx) => {
+          const flat = document.createElement('canvas');
+          flat.width = canvas.width;
+          flat.height = canvas.height;
+          const fctx = flat.getContext('2d');
+          fctx.fillStyle = '#FFFFFF';
+          fctx.fillRect(0, 0, flat.width, flat.height);
+          fctx.drawImage(canvas, 0, 0);
+
+          const jpegB64 = flat.toDataURL('image/jpeg', 0.92).split(',')[1];
+          const jpegBytes = decodeBase64(jpegB64);
+
+          const ptW = 595;
+          const ptH = Math.max(200, Math.round((595 * flat.height) / Math.max(1, flat.width)));
+          const pageId = 3 + idx * 3;
+          const contentId = pageId + 1;
+          const imgId = pageId + 2;
+          const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im0 Do\nQ\n`;
+
+          beginObj(pageId);
+          pushAscii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+          endObj();
+
+          beginObj(contentId);
+          pushAscii(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream`);
+          endObj();
+
+          beginObj(imgId);
+          pushAscii(`<< /Type /XObject /Subtype /Image /Width ${flat.width} /Height ${flat.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.byteLength} >>\nstream\n`);
+          pushBytes(jpegBytes);
+          pushAscii('\nendstream');
+          endObj();
+        });
+
+        const totalObjs = 3 + pageCount * 3;
+        const xrefOffset = offset;
+        pushAscii(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+        for (let id = 1; id < totalObjs; id++) {
+          pushAscii(`${String(objOffsets[id] || 0).padStart(10, '0')} 00000 n \n`);
+        }
+        pushAscii(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      function drawAnnotationsOnCanvas(canvas, d, pageLines, pageNum, opts = {}) {
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const { resolved, shapeMode } = resolveDocAnnotationRects(d, pageLines, {
+          page: pageNum,
+          shapeMode: opts.shapeMode || insp.shapeMode || 'circle',
+          highlightMode: 'all',
+          selectedAnnId: '',
+          selectedIds: opts.selectedIds instanceof Set ? opts.selectedIds : null,
+          forceShowAll: true
+        });
+        const isBox = shapeMode === 'box';
+        const strokeW = Math.max(2.2, Math.round(cw * 0.0032));
+
+        resolved.forEach(({ errNum, rect, inkStyle, badgeMode }) => {
+          const rx = (rect.left / 100) * cw;
+          const ry = (rect.top / 100) * ch;
+          const rw = (rect.width / 100) * cw;
+          const rh = (rect.height / 100) * ch;
+
+          // Red ink filter strictly over erroneous note substring (matching paper preview)
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighten';
+          ctx.fillStyle = '#DC2626';
+          if (inkStyle) {
+            const ix = rx + (inkStyle.leftPct / 100) * rw;
+            const iw = (inkStyle.widthPct / 100) * rw;
+            ctx.fillRect(ix, ry + 1, iw, Math.max(4, rh - 2));
+          } else {
+            ctx.fillRect(rx + 2, ry + 2, Math.max(4, rw - 4), Math.max(4, rh - 4));
+          }
+          ctx.restore();
+
+          // White outer halo + sharp red circle/box border
+          const radius = isBox ? Math.max(4, strokeW * 1.4) : rh / 2;
+          const traceShape = (pad) => {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(rx - pad, ry - pad, rw + pad * 2, rh + pad * 2, radius + pad);
+            } else {
+              ctx.rect(rx - pad, ry - pad, rw + pad * 2, rh + pad * 2);
+            }
+          };
+
+          ctx.save();
+          traceShape(strokeW * 0.45);
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.lineWidth = strokeW * 1.9;
+          ctx.stroke();
+
+          traceShape(0);
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = strokeW;
+          ctx.stroke();
+
+          // Solid red numbered badge
+          const badgeR = Math.max(10, Math.round(cw * 0.015));
+          let bx = rx - badgeR - 4;
+          let by = ry + rh / 2;
+          if (badgeMode === 'top') {
+            bx = rx + rw - badgeR;
+            by = Math.max(badgeR + 4, ry - badgeR - 4);
+          } else if (badgeMode === 'right' || rx < badgeR * 2 + 8) {
+            bx = Math.min(cw - badgeR - 4, rx + rw + badgeR + 4);
+          }
+          bx = Math.max(badgeR + 4, Math.min(cw - badgeR - 4, bx));
+          by = Math.max(badgeR + 4, Math.min(ch - badgeR - 4, by));
+
+          ctx.beginPath();
+          ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = '#DC2626';
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.5, strokeW * 0.65);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `800 ${Math.max(11, Math.round(badgeR * 1.1))}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(errNum), bx, by + 0.5);
+          ctx.restore();
+        });
+        return resolved.length;
+      }
+
+      function renderAnnotatedTextCanvases(rawText, d, title, selectedIds) {
+        const W = 1240;
+        const H = 1754;
+        const padX = 78;
+        const padY = 92;
+        const lineH = 38;
+        const canvases = [];
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+        const hasFilter = selectedIds instanceof Set;
+        const annEntries = anns
+          .map((a, idx) => ({
+            id: a.id,
+            idx: idx + 1,
+            label: String(a.label || ''),
+            kws: extractDocKeywords(a.label, d)
+          }))
+          .filter((entry) => !hasFilter || selectedIds.has(entry.id));
+
+        const makePage = (pageNum) => {
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#64748B';
+          ctx.font = '600 18px system-ui, sans-serif';
+          ctx.fillText(`${title || 'Document'} · Annotated With Errors (Page ${pageNum})`, padX, 48);
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(padX, 62);
+          ctx.lineTo(W - padX, 62);
+          ctx.stroke();
+          return { c, ctx };
+        };
+
+        let pageNum = 1;
+        let { c, ctx } = makePage(pageNum);
+        canvases.push(c);
+        let y = padY + 12;
+        const maxChars = 76;
+
+        String(rawText || '(Empty document)').slice(0, 40000).split('\n').forEach((origLine) => {
+          const chunks = [];
+          if (!origLine.length) chunks.push('');
+          else {
+            for (let i = 0; i < origLine.length; i += maxChars) chunks.push(origLine.slice(i, i + maxChars));
+          }
+          const lower = origLine.toLowerCase();
+          let bestEntry = null;
+          let bestScore = 0;
+          annEntries.forEach((entry) => {
+            let s = 0;
+            entry.kws.forEach((k) => { if (lower.includes(k.toLowerCase())) s += Math.min(10, k.length); });
+            if (s > bestScore) { bestScore = s; bestEntry = entry; }
+          });
+          const hasErrParen = !hasFilter && /\([^()]*\b(error|mismatch|missing|invalid|unapproved|unauthorized|not\s+in|before|after|exceed|late|fail|wrong|warning|discrepancy|expired|conflict|rejected)\b[^()]*\)/i.test(origLine);
+          const flagged = Boolean(origLine.trim() && (bestScore >= 4 || hasErrParen));
+          const sub = flagged ? findErrorSubSpan(origLine, bestEntry ? bestEntry.label : '', d, bestEntry ? bestEntry.kws : []) : null;
+
+          chunks.forEach((chunk, ci) => {
+            if (y > H - 70) {
+              pageNum += 1;
+              const next = makePage(pageNum);
+              c = next.c;
+              ctx = next.ctx;
+              canvases.push(c);
+              y = padY + 12;
+            }
+            ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+            const subStart = ci === 0 && sub ? Math.min(chunk.length, sub.start) : 0;
+            const subEnd = ci === 0 && sub ? Math.min(chunk.length, sub.end) : 0;
+
+            if (flagged && subEnd > subStart) {
+              const pre = chunk.slice(0, subStart);
+              const red = chunk.slice(subStart, subEnd);
+              const post = chunk.slice(subEnd);
+              const wPre = ctx.measureText(pre).width;
+              const wRed = ctx.measureText(red).width;
+              const wFull = ctx.measureText(chunk).width;
+
+              ctx.fillStyle = '#0F172A';
+              ctx.fillText(pre, padX, y);
+              ctx.fillStyle = '#DC2626';
+              ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+              ctx.fillText(red, padX + wPre, y);
+              ctx.fillStyle = '#0F172A';
+              ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+              ctx.fillText(post, padX + wPre + wRed, y);
+
+              ctx.save();
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') ctx.roundRect(padX - 8, y - 24, wFull + 16, 32, 16);
+              else ctx.rect(padX - 8, y - 24, wFull + 16, 32);
+              ctx.strokeStyle = '#DC2626';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+              if (bestEntry) {
+                const bx = Math.min(W - padX, padX + wFull + 22);
+                ctx.beginPath();
+                ctx.arc(bx, y - 8, 12, 0, Math.PI * 2);
+                ctx.fillStyle = '#DC2626';
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 13px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(bestEntry.idx), bx, y - 8);
+              }
+              ctx.restore();
+            } else {
+              ctx.fillStyle = flagged ? '#DC2626' : '#0F172A';
+              ctx.fillText(chunk, padX, y);
+            }
+            y += lineH;
+          });
+        });
+        return canvases;
+      }
+
+      async function downloadOriginalFile(btnToSpin) {
+        const meta = insp.openFileMeta;
+        if (!meta || !meta.signedUrl) return;
+        const origHtml = btnToSpin ? btnToSpin.innerHTML : '';
+        if (btnToSpin) { btnToSpin.disabled = true; btnToSpin.textContent = 'Downloading Original...'; }
+        try {
+          const resp = await fetch(meta.signedUrl);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const blob = await resp.blob();
+          triggerBlobDownload(blob, meta.fileName || 'document');
+          showToast(`Downloaded original: ${meta.fileName || 'document'}`);
+        } catch (err) {
+          const sep = meta.signedUrl.includes('?') ? '&' : '?';
+          const a = document.createElement('a');
+          a.href = `${meta.signedUrl}${sep}download=${encodeURIComponent(meta.fileName || 'document')}`;
+          a.download = meta.fileName || 'document';
+          a.target = '_blank';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } finally {
+          if (btnToSpin) { btnToSpin.disabled = false; btnToSpin.innerHTML = origHtml; }
+        }
+      }
+
+      function resetDownloadErrorSelection(d) {
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+        insp.dlSelectedAnnIds = new Set(anns.map((a) => a.id));
+        renderDownloadErrorPicker(d);
+      }
+
+      function renderDownloadErrorPicker(d) {
+        const sec = document.getElementById('inspector-dl-err-section');
+        const list = document.getElementById('inspector-dl-err-list');
+        const btn = document.getElementById('inspector-dl-with-errors-btn');
+        const titleEl = document.getElementById('inspector-dl-err-title');
+        const subEl = document.getElementById('inspector-dl-err-sub');
+        const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
+
+        if (sec) sec.hidden = anns.length === 0;
+        if (list) {
+          list.innerHTML = anns.map((a, idx) => {
+            const on = insp.dlSelectedAnnIds.has(a.id);
+            return `<label class="dc-dl-err-opt"><input type="checkbox" data-dl-err-cb="${escapeHtml(a.id)}" ${on ? 'checked' : ''}><span class="dc-dl-err-num">${idx + 1}</span><span class="dc-dl-err-label">${escapeHtml(a.label || `Error #${idx + 1}`)}</span></label>`;
+          }).join('');
+        }
+        const selectedCount = anns.filter((a) => insp.dlSelectedAnnIds.has(a.id)).length;
+        if (!anns.length) {
+          if (titleEl) titleEl.textContent = 'Download With Errors';
+          if (subEl) subEl.textContent = 'No flagged errors — clean copy';
+          if (btn) btn.disabled = false;
+        } else if (selectedCount === 0) {
+          if (titleEl) titleEl.textContent = 'Download With Errors';
+          if (subEl) subEl.textContent = 'Select at least 1 error above';
+          if (btn) btn.disabled = true;
+        } else {
+          if (titleEl) {
+            titleEl.textContent = selectedCount === anns.length
+              ? `With Errors (All ${anns.length})`
+              : `With Errors (${selectedCount} of ${anns.length})`;
+          }
+          if (subEl) subEl.textContent = 'Only checked errors appear on download';
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function downloadFileWithErrors(btnToSpin) {
+        const meta = insp.openFileMeta;
+        const d = insp.docData;
+        if (!meta || !meta.signedUrl || !d) return;
+        const anns = Array.isArray(d.annotations) ? d.annotations : [];
+        const selectedIds = anns.length ? new Set(insp.dlSelectedAnnIds) : new Set();
+        if (anns.length > 0 && selectedIds.size === 0) {
+          showToast('Select at least 1 error to include.');
+          return;
+        }
+        const origHtml = btnToSpin ? btnToSpin.innerHTML : '';
+        if (btnToSpin) { btnToSpin.disabled = true; btnToSpin.textContent = 'Preparing Marked Copy...'; }
+
+        try {
+          const ext = String(meta.ext || '').toLowerCase();
+          const imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'avif', 'tif', 'tiff', 'heic', 'heif'];
+          const textExts = ['txt', 'csv', 'tsv', 'json', 'xml', 'md', 'log', 'html', 'htm', 'rtf', 'yaml', 'yml', 'ini'];
+          const officeExts = ['docx', 'xlsx', 'pptx', 'odt', 'ods'];
+
+          if (ext === 'pdf' && insp.pdfDoc) {
+            const canvases = [];
+            const totalPages = insp.pdfDoc.numPages || 1;
+            for (let p = 1; p <= totalPages; p += 1) {
+              const page = await insp.pdfDoc.getPage(p);
+              const vp1 = page.getViewport({ scale: 1 });
+              const scale = (630 / vp1.width) * 2.2;
+              const viewport = page.getViewport({ scale });
+              const c = document.createElement('canvas');
+              c.width = viewport.width;
+              c.height = viewport.height;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, c.width, c.height);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const tc = await page.getTextContent();
+              const lines = buildGroupedPdfLines(tc, viewport, scale);
+              drawAnnotationsOnCanvas(c, d, lines, p, { shapeMode: insp.shapeMode, selectedIds });
+              canvases.push(c);
+            }
+            const pdfBlob = buildPdfBlobFromCanvases(canvases);
+            const outName = buildWithErrorsFileName(meta.fileName, '.pdf');
+            triggerBlobDownload(pdfBlob, outName);
+            showToast(`Downloaded with errors: ${outName}`);
+            return;
+          }
+
+          if (imgExts.includes(ext)) {
             const resp = await fetch(meta.signedUrl);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const blob = await resp.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = meta.fileName || 'document';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-          } catch (err) {
-            const sep = meta.signedUrl.includes('?') ? '&' : '?';
-            const a = document.createElement('a');
-            a.href = `${meta.signedUrl}${sep}download=${encodeURIComponent(meta.fileName || 'document')}`;
-            a.download = meta.fileName || 'document';
-            a.target = '_blank';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          } finally {
-            downloadFileBtn.disabled = false;
-            downloadFileBtn.textContent = origText;
+            const rawBlob = await resp.blob();
+            const objUrl = URL.createObjectURL(rawBlob);
+            try {
+              const img = await new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = reject;
+                im.src = objUrl;
+              });
+              const natW = img.naturalWidth || 1000;
+              const natH = img.naturalHeight || 1300;
+              const scaleUp = natW < 900 ? (900 / natW) : 1;
+              const c = document.createElement('canvas');
+              c.width = Math.round(natW * scaleUp);
+              c.height = Math.round(natH * scaleUp);
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              drawAnnotationsOnCanvas(c, d, [], 1, { shapeMode: insp.shapeMode, selectedIds });
+              const pngBlob = await new Promise((res) => c.toBlob(res, 'image/png'));
+              const outName = buildWithErrorsFileName(meta.fileName, '.png');
+              triggerBlobDownload(pngBlob, outName);
+              showToast(`Downloaded with errors: ${outName}`);
+            } finally {
+              URL.revokeObjectURL(objUrl);
+            }
+            return;
           }
+
+          let plainTxt = '';
+          const preEl = document.getElementById('doc-real-text-preview');
+          if (preEl && !preEl.hidden && preEl.textContent) {
+            plainTxt = preEl.textContent;
+          } else if (textExts.includes(ext)) {
+            const r = await fetch(meta.signedUrl);
+            plainTxt = await r.text();
+          } else if (officeExts.includes(ext)) {
+            const r = await fetch(meta.signedUrl);
+            plainTxt = (await extractOfficePreviewText(await r.arrayBuffer(), ext)) || '';
+          }
+          if (!plainTxt) {
+            const filteredAnns = anns.filter((a) => !selectedIds.size || selectedIds.has(a.id));
+            plainTxt = `${d.title}\nProject: ${d.projectLabel}\nStatus: ${d.badgeText}\nTotal: ${d.total}\nAuthority: ${d.seal}\n\nFlagged Issues:\n${filteredAnns.map((a, i) => `#${i + 1} ${a.label}: ${a.reason || ''}`).join('\n') || 'None'}`;
+          }
+          const txtCanvases = renderAnnotatedTextCanvases(plainTxt, d, meta.fileName, selectedIds);
+          const txtPdfBlob = buildPdfBlobFromCanvases(txtCanvases);
+          const outName = buildWithErrorsFileName(meta.fileName, '.pdf');
+          triggerBlobDownload(txtPdfBlob, outName);
+          showToast(`Downloaded with errors: ${outName}`);
+        } catch (err) {
+          showToast(`Download error: ${err && err.message ? err.message : 'Check network'}`);
+        } finally {
+          if (btnToSpin) { btnToSpin.disabled = false; btnToSpin.innerHTML = origHtml; }
+        }
+      }
+
+      const downloadFileBtn = document.getElementById('inspector-download-file-btn');
+      const downloadMenu = document.getElementById('inspector-download-menu');
+      const downloadWrap = document.getElementById('inspector-dl-wrap');
+      const dlWithErrorsBtn = document.getElementById('inspector-dl-with-errors-btn');
+      const dlOriginalBtn = document.getElementById('inspector-dl-original-btn');
+      const dlErrSection = document.getElementById('inspector-dl-err-section');
+      const dlAllBtn = document.getElementById('inspector-dl-all-btn');
+      const dlNoneBtn = document.getElementById('inspector-dl-none-btn');
+
+      const setDownloadMenuOpen = (open) => {
+        if (!downloadMenu || !downloadFileBtn) return;
+        downloadMenu.hidden = !open;
+        downloadFileBtn.setAttribute('aria-expanded', String(open));
+      };
+
+      if (downloadFileBtn && downloadMenu) {
+        downloadFileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setDownloadMenuOpen(downloadMenu.hidden);
+        });
+        downloadMenu.addEventListener('click', (e) => {
+          if (!e.target.closest('#inspector-dl-with-errors-btn, #inspector-dl-original-btn')) {
+            e.stopPropagation();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!downloadMenu.hidden && downloadWrap && !downloadWrap.contains(e.target)) {
+            setDownloadMenuOpen(false);
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !downloadMenu.hidden) setDownloadMenuOpen(false);
+        });
+      }
+      if (dlErrSection) {
+        dlErrSection.addEventListener('change', (e) => {
+          const cb = e.target.closest('[data-dl-err-cb]');
+          if (!cb) return;
+          const id = cb.dataset.dlErrCb;
+          if (cb.checked) insp.dlSelectedAnnIds.add(id);
+          else insp.dlSelectedAnnIds.delete(id);
+          renderDownloadErrorPicker(insp.docData);
+        });
+      }
+      if (dlAllBtn) {
+        dlAllBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const anns = insp.docData && Array.isArray(insp.docData.annotations) ? insp.docData.annotations : [];
+          insp.dlSelectedAnnIds = new Set(anns.map((a) => a.id));
+          renderDownloadErrorPicker(insp.docData);
+        });
+      }
+      if (dlNoneBtn) {
+        dlNoneBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          insp.dlSelectedAnnIds = new Set();
+          renderDownloadErrorPicker(insp.docData);
+        });
+      }
+      if (dlOriginalBtn) {
+        dlOriginalBtn.addEventListener('click', async () => {
+          setDownloadMenuOpen(false);
+          await downloadOriginalFile(downloadFileBtn);
+        });
+      }
+      if (dlWithErrorsBtn) {
+        dlWithErrorsBtn.addEventListener('click', async () => {
+          setDownloadMenuOpen(false);
+          await downloadFileWithErrors(downloadFileBtn);
         });
       }
 
       async function runRecheckForProject(projectCode, { btn, modelSel, noteEl, afterDone }) {
         if (!projectCode || !window.DocCheckAI) return;
+        const projRef = DEMO_PROJECTS[projectCode];
+        if (!projRef || !Array.isArray(projRef.docs) || projRef.docs.length === 0) {
+          showToast(`${projectCode} has no uploaded files to verify.`);
+          return;
+        }
         const chosenModel = modelSel ? modelSel.value : undefined;
-        const wasPending = btn && btn.textContent.toLowerCase().includes('verify with');
+        const origHtml = btn ? btn.innerHTML : '';
+        const isIconBtn = Boolean(btn && btn.classList && btn.classList.contains('icon-btn'));
         if (btn) {
           btn.disabled = true;
-          btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
+          btn.classList.add('is-rechecking');
+          if (!isIconBtn) {
+            const wasPending = btn.textContent.toLowerCase().includes('verify with');
+            btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
+          }
         }
         if (modelSel) modelSel.disabled = true;
-        activeVerifyInFlight.add(projectCode);
         autoRetryAttempted.add(projectCode);
+        const recheckProfile = computeDocProfile(projRef.docs);
+        startAiJob(projectCode, {
+          name: projRef.name,
+          fileCount: projRef.docs.length,
+          fileMeta: recheckProfile,
+          modelId: chosenModel,
+          phase: 'AI rechecking rules'
+        });
+        renderDashboard();
+        let resolvedSt = 'NEEDS REVIEW';
         try {
           clearProjectReviewed(projectCode);
-          if (DEMO_PROJECTS[projectCode]) DEMO_PROJECTS[projectCode].overrideApproved = false;
+          projRef.overrideApproved = false;
           if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.clearProjectOverride === 'function') {
             await window.DocCheckDB.clearProjectOverride(projectCode);
           }
-          const out = await window.DocCheckAI.verifyProject(projectCode, chosenModel);
-          const st = (out && out.result && out.result.project_status) || 'COMPLETE';
+          const out = await window.DocCheckAI.verifyProject(projectCode, chosenModel, recheckProfile);
+          const outSt = out && out.result && out.result.project_status;
           const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
           await syncFromSupabase(false);
-          showToast(`${projectCode}: ${st}${mLabel}`);
+          const syncedP = DEMO_PROJECTS[projectCode];
+          const syncedEv = syncedP ? evaluateProject(syncedP) : null;
+          resolvedSt = (outSt && ['PASSED', 'FAILED', 'NEEDS REVIEW'].includes(outSt))
+            ? outSt
+            : (syncedEv ? (syncedEv.status === 'passed' ? 'PASSED' : (syncedEv.status === 'failed' ? 'FAILED' : 'NEEDS REVIEW')) : 'NEEDS REVIEW');
+          finishAiJob(projectCode, { status: resolvedSt });
+          showToast(`${projectCode}: ${resolvedSt}${mLabel}`);
         } catch (err) {
+          finishAiJob(projectCode, { status: 'NEEDS REVIEW', error: true });
           const msg = err && err.message ? err.message : 'Check GEMINI_API_KEY in Supabase';
           if (noteEl) noteEl.textContent = `AI Error: ${msg}`;
           showToast(`AI note: ${msg}`);
         } finally {
-          activeVerifyInFlight.delete(projectCode);
-          if (btn) btn.disabled = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('is-rechecking');
+            if (isIconBtn && btn.isConnected) btn.innerHTML = origHtml;
+          }
           if (modelSel) modelSel.disabled = false;
+          renderDashboard();
           if (afterDone) afterDone();
         }
       }
@@ -9686,10 +11298,65 @@ ${scClose}
         if (insp.pdfDoc) renderPdfPage(v, insp.renderSeq);
         else renderDocAnnotations(insp.docData);
       });
-      document.getElementById('inspector-zoom-in').addEventListener('click', () => { insp.zoom = Math.min(1.25, insp.zoom + 0.25); document.getElementById('inspector-zoom-level').value = String(insp.zoom); applyZoom(); });
-      document.getElementById('inspector-zoom-out').addEventListener('click', () => { insp.zoom = Math.max(0.75, insp.zoom - 0.25); document.getElementById('inspector-zoom-level').value = String(insp.zoom); applyZoom(); });
-      document.getElementById('inspector-zoom-fit').addEventListener('click', () => { insp.zoom = 1; document.getElementById('inspector-zoom-level').value = '1'; applyZoom(); });
-      document.getElementById('inspector-zoom-level').addEventListener('change', (e) => { insp.zoom = Number(e.target.value); applyZoom(); });
+      document.getElementById('inspector-zoom-in').addEventListener('click', () => {
+        const step = insp.zoom >= 5 ? 1 : (insp.zoom >= 2 ? 0.5 : 0.25);
+        setInspectorZoom(Math.round((insp.zoom + step) * 100) / 100);
+      });
+      document.getElementById('inspector-zoom-out').addEventListener('click', () => {
+        const step = insp.zoom > 5 ? 1 : (insp.zoom > 2 ? 0.5 : 0.25);
+        setInspectorZoom(Math.round((insp.zoom - step) * 100) / 100);
+      });
+      document.getElementById('inspector-zoom-fit').addEventListener('click', () => {
+        setInspectorZoom(1);
+      });
+      document.getElementById('inspector-zoom-level').addEventListener('change', (e) => {
+        setInspectorZoom(Number(e.target.value));
+      });
+
+      const docPreviewVp = document.getElementById('document-preview-viewport');
+      if (docPreviewVp) {
+        let panDrag = null;
+        docPreviewVp.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          if (e.target.closest('button, a, select, input, .annotation-badge')) return;
+          const canScroll = insp.zoom > 1 || docPreviewVp.scrollWidth > docPreviewVp.clientWidth + 2 || docPreviewVp.scrollHeight > docPreviewVp.clientHeight + 2;
+          if (!canScroll) return;
+          panDrag = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            scrollLeft: docPreviewVp.scrollLeft,
+            scrollTop: docPreviewVp.scrollTop
+          };
+          docPreviewVp.classList.add('is-panning');
+          try { docPreviewVp.setPointerCapture(e.pointerId); } catch {}
+          e.preventDefault();
+        });
+        docPreviewVp.addEventListener('pointermove', (e) => {
+          if (!panDrag || e.pointerId !== panDrag.id) return;
+          docPreviewVp.scrollLeft = panDrag.scrollLeft - (e.clientX - panDrag.startX);
+          docPreviewVp.scrollTop = panDrag.scrollTop - (e.clientY - panDrag.startY);
+        });
+        const endPanDrag = (e) => {
+          if (!panDrag || (e.pointerId !== undefined && e.pointerId !== panDrag.id)) return;
+          const pid = panDrag.id;
+          panDrag = null;
+          docPreviewVp.classList.remove('is-panning');
+          try { if (docPreviewVp.hasPointerCapture(pid)) docPreviewVp.releasePointerCapture(pid); } catch {}
+        };
+        docPreviewVp.addEventListener('pointerup', endPanDrag);
+        docPreviewVp.addEventListener('pointercancel', endPanDrag);
+        docPreviewVp.addEventListener('wheel', (e) => {
+          if (!e.ctrlKey && !e.metaKey) return;
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
+          setInspectorZoom(Math.round(insp.zoom * factor * 100) / 100, { x: e.clientX, y: e.clientY });
+        }, { passive: false });
+        window.addEventListener('resize', () => {
+          const inspView = document.getElementById('view-inspector');
+          if (inspView && !inspView.hidden) applyZoom();
+        });
+      }
       document.getElementById('inspector-toggle-boxes').addEventListener('click', () => {
         insp.shapeMode = 'box';
         if (insp.highlightMode === 'none') {
