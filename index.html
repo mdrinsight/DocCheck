@@ -4754,20 +4754,20 @@
 
       .theme-toggle-btn,
       .nav-orb-btn {
-        width: 29px;
-        height: 29px;
+        width: 27px;
+        height: 27px;
       }
 
       .theme-toggle-btn svg,
       .nav-orb-btn svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
       }
 
       .past-nav-project {
-        width: 29px;
-        height: 29px;
-        min-height: 29px;
+        width: 27px;
+        height: 27px;
+        min-height: 27px;
       }
 
       .card {
@@ -4929,41 +4929,19 @@
         font-size: 1.45rem;
       }
 
-      body[data-nav-dock="top"].is-nav-ai-active .app-main,
-      body[data-nav-dock="left"].is-nav-ai-active .app-main,
-      body[data-nav-dock="right"].is-nav-ai-active .app-main {
-        padding-top: 112px !important;
-      }
-
-      body[data-nav-dock] .past-nav-pill.is-ai-active .past-nav-glass,
-      .past-nav-pill.is-ai-active .past-nav-glass {
-        border-radius: 20px;
-      }
-
-      body[data-nav-dock] .past-nav-pill.is-ai-active .past-navbar,
-      .past-nav-pill.is-ai-active .past-navbar {
-        align-items: flex-start;
-        padding: 9px 10px 42px;
-      }
-
       .nav-ai-pill {
-        position: absolute;
-        left: 10px;
-        right: 10px;
-        bottom: 9px;
-        max-width: none;
-        width: auto;
-        height: 26px;
-        padding: 0 12px;
-        font-size: 10.5px;
-        line-height: 1.2;
-        gap: 5px;
-        justify-content: center;
+        max-width: 92px;
+        height: 25px;
+        padding: 0 7px;
+        font-size: 9.5px;
+        line-height: 1;
+        gap: 4px;
+        flex-shrink: 1;
       }
 
       .nav-ai-dot {
-        width: 7px;
-        height: 7px;
+        width: 6px;
+        height: 6px;
       }
 
       .pd-recheck-cluster {
@@ -5072,9 +5050,9 @@
       }
 
       .past-nav-project {
-        width: 29px;
-        height: 29px;
-        min-height: 29px;
+        width: 27px;
+        height: 27px;
+        min-height: 27px;
         padding: 0;
         justify-content: center;
       }
@@ -5087,7 +5065,7 @@
       }
 
       .past-nav-brand {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
       }
 
       .nav-left-cluster {
@@ -5101,18 +5079,17 @@
       .theme-toggle-btn,
       .nav-orb-btn,
       .past-nav-project {
-        width: 27px;
-        height: 27px;
-        min-height: 27px;
+        width: 25px;
+        height: 25px;
+        min-height: 25px;
       }
 
       .nav-ai-pill {
-        left: 8px;
-        right: 8px;
-        bottom: 7px;
+        max-width: 78px;
         height: 24px;
-        padding: 0 8px;
-        font-size: 9.5px;
+        padding: 0 6px;
+        font-size: 9px;
+        gap: 3px;
       }
     }
 
@@ -7031,7 +7008,7 @@
           pct,
           etaLeftSec: 0,
           shortLabel: `+${overSec}s`,
-          pillText: `${batchTag}${job.projectCode} · ${secTotal}s`,
+          pillText: `${batchTag}${job.projectCode} · +${overSec}s`,
           detailText: `Finishing AI check (${secTotal}s elapsed)...`
         };
       }
@@ -7045,23 +7022,27 @@
         const edgeFill = document.getElementById('nav-edge-timeline-fill');
         if (pill) pill.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
         if (edgeBar) edgeBar.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
-
-        const setActiveFlag = (on) => {
-          if (navPillEl && navPillEl.classList) navPillEl.classList.toggle('is-ai-active', Boolean(on));
-          if (document.body && document.body.classList) document.body.classList.toggle('is-nav-ai-active', Boolean(on));
-        };
+        if (navPillEl && navPillEl.classList) navPillEl.classList.remove('is-ai-active');
+        if (document.body && document.body.classList) document.body.classList.remove('is-nav-ai-active');
 
         if (aiBgJobs.size > 0) {
-          const firstKey = aiBgJobs.keys().next().value;
-          const snap = getAiJobSnapshot(firstKey);
-          const countPrefix = aiBgJobs.size > 1 ? `${aiBgJobs.size} AI · ` : '';
-          const pct = snap ? snap.pct : 25;
-          setActiveFlag(true);
+          const allKeys = Array.from(aiBgJobs.keys());
+          const projectKeys = allKeys.filter((k) => k !== 'UPLOAD');
+          const primaryKey = projectKeys[0] || allKeys[0];
+          const snap = getAiJobSnapshot(primaryKey);
+          const countPrefix = projectKeys.length > 1 ? `${projectKeys.length} · ` : '';
+          const pct = snap ? snap.pct : 20;
+
           if (pill && txt && fill) {
-            pill.hidden = false;
-            pill.dataset.jobProject = firstKey;
-            txt.textContent = snap ? `${countPrefix}${snap.pillText}` : 'AI Checking...';
-            fill.style.width = `${pct}%`;
+            if (primaryKey === 'UPLOAD') {
+              pill.hidden = true;
+              pill.dataset.jobProject = '';
+            } else {
+              pill.hidden = false;
+              pill.dataset.jobProject = primaryKey;
+              txt.textContent = snap ? `${countPrefix}${snap.pillText}` : primaryKey;
+              fill.style.width = `${pct}%`;
+            }
           }
           if (edgeBar && edgeFill) {
             edgeBar.hidden = false;
@@ -7076,9 +7057,8 @@
             : (aiBgFlash.status === 'FAILED' ? 'is-done-fail' : 'is-done-review');
           const stShort = aiBgFlash.status === 'PASSED' ? '✓ Pass' : (aiBgFlash.status === 'FAILED' ? '✕ Fail' : '! Review');
           const isMobileScreen = typeof window !== 'undefined' && window.innerWidth <= 640;
-          setActiveFlag(!isMobileScreen);
           if (pill && txt && fill) {
-            if (isMobileScreen) {
+            if (isMobileScreen || aiBgFlash.projectCode === 'UPLOAD') {
               pill.hidden = true;
               pill.dataset.jobProject = '';
             } else {
@@ -7097,7 +7077,6 @@
           return;
         }
 
-        setActiveFlag(false);
         if (pill) {
           pill.hidden = true;
           pill.dataset.jobProject = '';
