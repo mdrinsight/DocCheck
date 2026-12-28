@@ -11,51 +11,51 @@
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_m68YN3bsyLVdgR1HvykmAA_HY6h1pg8';
   const STORAGE_KEY = 'doccheck-ai-model';
 
-  const RETIRED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  const RETIRED_MODELS = new Set([
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-3.6-flash',
+    'gemini-3.7-flash',
+    'gemini-3.8-flash',
+    'gemini-2.5-pro',
+    'gemini-3.1-pro-preview',
+    'gemini-pro-latest',
+    'gemini-flash-latest',
+    'gemini-flash-lite-latest'
+  ]);
 
   const AVAILABLE_MODELS = [
     {
       id: 'auto',
       name: 'Auto (Recommended)',
-      subtitle: 'Uses gemini-3.5-flash-lite first with automatic fallback across 6 verified Gemini models',
+      subtitle: 'Uses Gemini 3 Flash first for accurate OCR, dates & bounding boxes, with automatic Flash-Lite backup',
       badge: 'Default',
       isFallbackPool: true
     },
     {
-      id: 'gemini-3.5-flash-lite',
-      name: 'gemini-3.5-flash-lite',
-      subtitle: 'Fastest multimodal OCR, PDFs, Office files & red circle bbox highlights',
+      id: 'gemini-3-flash-preview',
+      name: 'gemini-3-flash-preview',
+      subtitle: 'Verified Gemini 3 Flash — best multimodal OCR, rule logic, chronology & red circle alignment',
       badge: 'Recommended'
     },
     {
-      id: 'gemini-flash-lite-latest',
-      name: 'gemini-flash-lite-latest',
-      subtitle: 'Latest Gemini Flash-Lite multimodal model with high rate stability',
+      id: 'gemini-3.5-flash-lite',
+      name: 'gemini-3.5-flash-lite',
+      subtitle: 'Verified fast Gemini 3.5 Flash-Lite backup model (~1s response)',
+      badge: 'Fast'
+    },
+    {
+      id: 'gemini-3.1-flash-lite',
+      name: 'gemini-3.1-flash-lite',
+      subtitle: 'Verified stable Gemini 3.1 Flash-Lite backup model',
       badge: 'Fast'
     },
     {
       id: 'gemini-3.1-flash-lite-preview',
       name: 'gemini-3.1-flash-lite-preview',
-      subtitle: 'Low-latency 3.1 Flash-Lite backup for quick batch checks',
+      subtitle: 'Verified low-latency Gemini 3.1 Flash-Lite Preview backup',
       badge: 'Fast'
-    },
-    {
-      id: 'gemini-3.5-flash',
-      name: 'gemini-3.5-flash',
-      subtitle: 'Higher reasoning Gemini 3.5 Flash for complex multi-document rules',
-      badge: 'Flash'
-    },
-    {
-      id: 'gemini-3-flash-preview',
-      name: 'gemini-3-flash-preview',
-      subtitle: 'Gemini 3 Flash balanced accuracy & multimodal inspection',
-      badge: 'Flash'
-    },
-    {
-      id: 'gemini-2.5-pro',
-      name: 'gemini-2.5-pro',
-      subtitle: 'Deep verification Pro model for tough scans and intricate rules',
-      badge: 'Pro'
     }
   ];
 
@@ -78,7 +78,7 @@
     } catch {}
   }
 
-  async function fetchWithTimeout(url, options, timeoutMs = 48000) {
+  async function fetchWithTimeout(url, options, timeoutMs = 95000) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     try {
@@ -93,7 +93,7 @@
     }
   }
 
-  async function postVerifyProject(payload, timeoutMs = 48000) {
+  async function postVerifyProject(payload, timeoutMs = 95000) {
     const res = await fetchWithTimeout(`${SUPABASE_URL}/functions/v1/verify-project`, {
       method: 'POST',
       headers: {
@@ -121,19 +121,19 @@
       return await postVerifyProject({
         projectCode,
         model: chosen === 'auto' ? undefined : chosen
-      }, 48000);
+      }, 95000);
     } catch (firstErr) {
-      // Automatic 1-time retry (uses backup Flash-Lite model if Auto or primary timed out / 5xx)
+      // Automatic 1-time retry using verified backup model
       const shouldRetry = !firstErr.status || firstErr.status >= 500 || firstErr.status === 429 || firstErr.status === 408;
       if (!shouldRetry) throw firstErr;
       await new Promise((r) => setTimeout(r, 900));
-      const fallbackModel = (chosen === 'auto' || chosen === 'gemini-3.5-flash-lite')
-        ? 'gemini-flash-lite-latest'
-        : 'gemini-3.5-flash-lite';
+      const fallbackModel = (chosen === 'auto' || chosen === 'gemini-3-flash-preview')
+        ? 'gemini-3.5-flash-lite'
+        : 'gemini-3-flash-preview';
       return await postVerifyProject({
         projectCode,
         model: fallbackModel
-      }, 48000);
+      }, 95000);
     }
   }
 

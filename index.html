@@ -1886,10 +1886,12 @@
       gap: 10px;
       font-size: 0.83rem;
     }
+
     .ai-rule-preview.is-unclear {
       border-color: var(--red-line);
       background: var(--red-bg);
     }
+
     .ai-rule-preview__head {
       display: flex;
       align-items: center;
@@ -1897,15 +1899,18 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .ai-rule-preview__body {
       color: var(--text-navy);
       line-height: 1.5;
     }
+
     .ai-rule-preview__checks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
+
     .ai-rule-preview__check-pill {
       padding: 8px 10px;
       border-radius: 8px;
@@ -1914,6 +1919,7 @@
       font-size: 0.77rem;
       color: var(--text-slate);
     }
+
     .ai-rule-preview__confirm {
       display: flex;
       align-items: center;
@@ -1923,8 +1929,11 @@
       padding-top: 8px;
       border-top: 1px solid var(--border-subtle);
     }
+
     @media (max-width: 640px) {
-      .ai-rule-preview__checks { grid-template-columns: 1fr; }
+      .ai-rule-preview__checks {
+        grid-template-columns: 1fr;
+      }
     }
 
     .notify-chip {
@@ -3680,9 +3689,12 @@
     }
 
     @keyframes annFocusPulse {
-      0%, 100% {
+
+      0%,
+      100% {
         box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
       }
+
       50% {
         box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.10);
       }
@@ -4585,8 +4597,8 @@
       <div class="past-nav-glass" aria-hidden="true"></div>
       <nav class="past-navbar" aria-label="Main navigation">
         <div class="nav-left-cluster">
-          <button type="button" id="navBackBtn" class="nav-orb-btn" data-nav-back="1"
-            aria-label="Go Back" title="Go Back" hidden>
+          <button type="button" id="navBackBtn" class="nav-orb-btn" data-nav-back="1" aria-label="Go Back"
+            title="Go Back" hidden>
             <i class="lucide-icon" data-lucide="arrow-left" aria-hidden="true"></i>
           </button>
           <button type="button" id="navDragHandle" class="nav-drag-handle"
@@ -4689,8 +4701,10 @@
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="global-search-input" class="search-field__input"
               placeholder="Search project, file, folder, or .zip...">
-            <button type="button" id="global-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
-            <button type="button" id="global-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+            <button type="button" id="global-search-clear" class="search-field__clear" aria-label="Clear search"
+              hidden>&times;</button>
+            <button type="button" id="global-search-submit" class="search-field__submit"
+              aria-label="Search">Search</button>
           </div>
           <button type="button" id="overview-ai-rules-btn" class="btn btn--secondary btn--sm"
             data-view-target="settings-rules">
@@ -4729,8 +4743,7 @@
               class="text-danger">0</strong></span>
         </div>
 
-        <div class="line-legend-pills" id="graph-series-pills"
-          aria-label="Graph lines — tap any line to explain it">
+        <div class="line-legend-pills" id="graph-series-pills" aria-label="Graph lines — tap any line to explain it">
           <button type="button" class="line-pill is-selected" data-graph-series="all">
             <span>Show All</span>
             <strong id="legend-all-pct">0%–100%</strong>
@@ -4811,8 +4824,10 @@
               <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
               <input type="search" id="overview-projects-search" class="search-field__input"
                 placeholder="Search project, file, folder, or .zip...">
-              <button type="button" id="overview-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
-              <button type="button" id="overview-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+              <button type="button" id="overview-search-clear" class="search-field__clear" aria-label="Clear search"
+                hidden>&times;</button>
+              <button type="button" id="overview-search-submit" class="search-field__submit"
+                aria-label="Search">Search</button>
             </div>
           </div>
         </div>
@@ -4850,8 +4865,10 @@
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="projects-search-input" class="search-field__input"
               placeholder="Search project, file, folder, or .zip...">
-            <button type="button" id="projects-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
-            <button type="button" id="projects-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+            <button type="button" id="projects-search-clear" class="search-field__clear" aria-label="Clear search"
+              hidden>&times;</button>
+            <button type="button" id="projects-search-submit" class="search-field__submit"
+              aria-label="Search">Search</button>
           </div>
         </div>
 
@@ -4862,7 +4879,8 @@
           </label>
           <div id="projects-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" id="projects-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
-            <button type="button" id="projects-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
+            <button type="button" id="projects-bulk-delete-btn" class="btn btn--primary btn--xs"
+              style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
           </div>
         </div>
 
@@ -4891,9 +4909,12 @@
           <div class="search-field">
             <label for="attention-search-input" class="sr-only">Search alerts, files, folders, or ZIPs</label>
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
-            <input type="search" id="attention-search-input" class="search-field__input" placeholder="Search issue, project, file, folder, or .zip...">
-            <button type="button" id="attention-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
-            <button type="button" id="attention-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+            <input type="search" id="attention-search-input" class="search-field__input"
+              placeholder="Search issue, project, file, folder, or .zip...">
+            <button type="button" id="attention-search-clear" class="search-field__clear" aria-label="Clear search"
+              hidden>&times;</button>
+            <button type="button" id="attention-search-submit" class="search-field__submit"
+              aria-label="Search">Search</button>
           </div>
           <select id="attention-severity-filter" class="select-input select-input--sm" aria-label="Filter by status">
             <option value="all">All Issues</option>
@@ -4909,7 +4930,8 @@
           </label>
           <div id="attention-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" id="attention-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
-            <button type="button" id="attention-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
+            <button type="button" id="attention-bulk-delete-btn" class="btn btn--primary btn--xs"
+              style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
           </div>
         </div>
 
@@ -4942,8 +4964,10 @@
             <i class="lucide-icon search-field__icon" data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="documents-search-input" class="search-field__input"
               placeholder="Search file, folder, .zip, or project...">
-            <button type="button" id="documents-search-clear" class="search-field__clear" aria-label="Clear search" hidden>&times;</button>
-            <button type="button" id="documents-search-submit" class="search-field__submit" aria-label="Search">Search</button>
+            <button type="button" id="documents-search-clear" class="search-field__clear" aria-label="Clear search"
+              hidden>&times;</button>
+            <button type="button" id="documents-search-submit" class="search-field__submit"
+              aria-label="Search">Search</button>
           </div>
         </div>
 
@@ -4959,7 +4983,8 @@
       <div class="view-header">
         <div>
           <h1 id="failed-docs-heading" class="view-title">Failed Documents</h1>
-          <p class="view-subtitle">Documents marked FAILED by AI — inspect errors or replace any specific file below.</p>
+          <p class="view-subtitle">Documents marked FAILED by AI — inspect errors or replace any specific file below.
+          </p>
         </div>
         <button type="button" class="btn btn--secondary btn--sm" data-nav-back="1">← Back</button>
       </div>
@@ -5037,7 +5062,8 @@
 
           <div class="pd-hero-foot">
             <div class="pd-hero-foot-actions">
-              <button type="button" id="upload-result-recheck-btn" class="btn btn--secondary btn--xs">Recheck AI</button>
+              <button type="button" id="upload-result-recheck-btn" class="btn btn--secondary btn--xs">Recheck
+                AI</button>
               <button type="button" id="upload-result-inspect-btn" class="btn btn--secondary btn--xs"
                 data-view-target="inspector">Inspect Docs</button>
               <button type="button" id="upload-result-open-btn" class="btn btn--primary btn--xs"
@@ -5126,8 +5152,8 @@
           <button type="button" id="pd-inspect-first-btn" class="btn btn--primary btn--sm"
             data-view-target="inspector">Inspect Docs</button>
           <button type="button" class="btn btn--secondary btn--sm" data-view-target="upload">+ New</button>
-          <button type="button" id="pd-delete-project-btn" class="icon-btn icon-btn--danger"
-            aria-label="Delete Project" title="Delete Project"><i class="lucide-icon" data-lucide="trash-2"></i></button>
+          <button type="button" id="pd-delete-project-btn" class="icon-btn icon-btn--danger" aria-label="Delete Project"
+            title="Delete Project"><i class="lucide-icon" data-lucide="trash-2"></i></button>
         </div>
       </div>
 
@@ -5163,13 +5189,34 @@
 
         <div id="pd-meta-collapse" class="pd-meta-collapse" hidden>
           <dl class="pd-meta-grid">
-            <div class="pd-meta-cell"><dt>Project ID</dt><dd id="pd-code" class="mono-id">—</dd></div>
-            <div class="pd-meta-cell"><dt>Submitted By</dt><dd id="pd-client">—</dd></div>
-            <div class="pd-meta-cell"><dt>Submitted</dt><dd id="pd-submitted">—</dd></div>
-            <div class="pd-meta-cell"><dt>AI Model</dt><dd id="pd-model-used" class="mono-id">—</dd></div>
-            <div class="pd-meta-cell"><dt>Mandatory</dt><dd id="pd-mandatory-count">0 / 4</dd></div>
-            <div class="pd-meta-cell"><dt>Quote / Inv</dt><dd id="pd-amount-pair">—</dd></div>
-            <div class="pd-meta-cell"><dt>Date Order</dt><dd id="pd-authority">—</dd></div>
+            <div class="pd-meta-cell">
+              <dt>Project ID</dt>
+              <dd id="pd-code" class="mono-id">—</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>Submitted By</dt>
+              <dd id="pd-client">—</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>Submitted</dt>
+              <dd id="pd-submitted">—</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>AI Model</dt>
+              <dd id="pd-model-used" class="mono-id">—</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>Mandatory</dt>
+              <dd id="pd-mandatory-count">0 / 4</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>Quote / Inv</dt>
+              <dd id="pd-amount-pair">—</dd>
+            </div>
+            <div class="pd-meta-cell">
+              <dt>Date Order</dt>
+              <dd id="pd-authority">—</dd>
+            </div>
           </dl>
         </div>
       </article>
@@ -5183,7 +5230,8 @@
               <span id="pd-mandatory-badge" class="tag-chip tag-chip--blue">4 / 4 Checked</span>
             </div>
           </div>
-          <div id="pd-doc-measuring" class="pd-measuring-grid" aria-label="Document and mandatory checks measuring"></div>
+          <div id="pd-doc-measuring" class="pd-measuring-grid" aria-label="Document and mandatory checks measuring">
+          </div>
           <ul id="pd-mandatory-checklist" class="checklist-items"></ul>
         </section>
 
@@ -5191,7 +5239,8 @@
           <div class="pd-rules-summary-row">
             <div>
               <h2 class="card-title">AI Rule Breakdown</h2>
-              <p id="pd-rules-summary-note" class="pd-rules-summary-note">Tap Show Rules to view every AI verification check.</p>
+              <p id="pd-rules-summary-note" class="pd-rules-summary-note">Tap Show Rules to view every AI verification
+                check.</p>
             </div>
             <button type="button" id="pd-toggle-rules-btn" class="pd-details-toggle" aria-expanded="false"
               aria-controls="pd-rules-breakdown-wrap">Show Rules ▾</button>
@@ -5211,8 +5260,8 @@
       <div class="view-header">
         <div>
           <div class="eyebrow-row">
-            <button type="button" id="inspector-back-project-btn" class="btn btn--ghost btn--xs"
-              data-nav-back="1">← Back</button>
+            <button type="button" id="inspector-back-project-btn" class="btn btn--ghost btn--xs" data-nav-back="1">←
+              Back</button>
             <span id="inspector-doc-id-badge" class="mono-id">—</span>
             <span id="inspector-format-badge" class="tag-chip tag-chip--blue">No file</span>
             <span id="inspector-model-badge" class="tag-chip">Model: —</span>
@@ -5256,9 +5305,10 @@
               <button type="button" id="inspector-toggle-circles" class="btn btn--secondary btn--xs is-active">Error
                 Circles</button>
               <button type="button" id="inspector-toggle-boxes" class="btn btn--secondary btn--xs">Boxes</button>
-              <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs" hidden>Download</button>
-              <a id="inspector-open-file-link" href="#" target="_blank" class="btn btn--ghost btn--xs"
-                hidden>Open File ↗</a>
+              <button type="button" id="inspector-download-file-btn" class="btn btn--secondary btn--xs"
+                hidden>Download</button>
+              <a id="inspector-open-file-link" href="#" target="_blank" class="btn btn--ghost btn--xs" hidden>Open File
+                ↗</a>
             </div>
           </div>
 
@@ -5693,7 +5743,8 @@
                 <form id="ai-rule-form" class="form-grid">
                   <div class="form-group">
                     <label for="ai-rule-title" class="form-label">Rule Title</label>
-                    <input type="text" id="ai-rule-title" class="text-input" placeholder="e.g., Tax / VAT Number Match (or let AI suggest)">
+                    <input type="text" id="ai-rule-title" class="text-input"
+                      placeholder="e.g., Tax / VAT Number Match (or let AI suggest)">
                   </div>
                   <div class="form-group">
                     <label for="ai-rule-severity" class="form-label">Action if Violated</label>
@@ -5703,15 +5754,20 @@
                     </select>
                   </div>
                   <div class="form-group form-group--full">
-                    <label for="ai-rule-desc" class="form-label">AI Verification Instruction <span style="font-weight:500;color:var(--text-muted);">(Press Enter to check what AI understands)</span></label>
+                    <label for="ai-rule-desc" class="form-label">AI Verification Instruction <span
+                        style="font-weight:500;color:var(--text-muted);">(Press Enter to check what AI
+                        understands)</span></label>
                     <input type="text" id="ai-rule-desc" class="text-input"
-                      placeholder="Type rule &amp; press Enter — AI will explain what it understands and ask Yes / No" required>
+                      placeholder="Type rule &amp; press Enter — AI will explain what it understands and ask Yes / No"
+                      required>
                   </div>
                   <div id="ai-rule-preview-box" class="ai-rule-preview" hidden aria-live="polite"></div>
                   <div class="form-actions form-group--full">
                     <button type="button" class="btn btn--ghost btn--sm" id="btn-cancel-rule-form">Cancel</button>
-                    <button type="button" class="btn btn--secondary btn--sm" id="btn-check-rule-ai">Test with AI (Enter)</button>
-                    <button type="submit" id="btn-submit-ai-rule" class="btn btn--primary btn--sm" hidden>+ Add Rule to AI</button>
+                    <button type="button" class="btn btn--secondary btn--sm" id="btn-check-rule-ai">Test with AI
+                      (Enter)</button>
+                    <button type="submit" id="btn-submit-ai-rule" class="btn btn--primary btn--sm" hidden>+ Add Rule to
+                      AI</button>
                   </div>
                 </form>
               </section>
@@ -5778,7 +5834,7 @@
           if (n.projectId === projectId) n.isRead = true;
         });
         if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.markProjectNotificationsRead === 'function') {
-          window.DocCheckDB.markProjectNotificationsRead(projectId).catch(() => {});
+          window.DocCheckDB.markProjectNotificationsRead(projectId).catch(() => { });
         }
         if (!silent) {
           renderDashboard();
@@ -7375,8 +7431,12 @@
         };
       }
 
-      function extractDocKeywords(label, d) {
+      function extractDocKeywords(annOrLabel, d) {
         const kws = [];
+        const annObj = (annOrLabel && typeof annOrLabel === 'object') ? annOrLabel : null;
+        const label = annObj ? (annObj.label || '') : String(annOrLabel || '');
+        if (annObj && annObj.matchedText) kws.push(String(annObj.matchedText).trim());
+        if (annObj && annObj.errorNote) kws.push(String(annObj.errorNote).trim());
         const l = String(label || '').toLowerCase();
         if (/amount|total|mismatch|price|\$/i.test(l) && d && d.total && d.total !== 'Pending AI Read') {
           kws.push(d.total, d.total.replace(/\.00$/, ''));
@@ -7531,7 +7591,7 @@
           let rect = null;
           let inkStyle = null;
           let badgeMode = 'left';
-          const kws = extractDocKeywords(a.label, d);
+          const kws = extractDocKeywords(a, d);
           const textHit = findBestTextHit(a, kws);
           if (textHit) {
             // Outer red circle/box wraps the FULL error line so users see full context
@@ -8195,7 +8255,7 @@
       const selectedProjectIds = new Set();
 
       function syncBulkBarsUI() {
-        Object.keys(DEMO_PROJECTS).forEach(() => {});
+        Object.keys(DEMO_PROJECTS).forEach(() => { });
         Array.from(selectedProjectIds).forEach((pid) => {
           if (!DEMO_PROJECTS[pid]) selectedProjectIds.delete(pid);
         });
@@ -9537,7 +9597,7 @@ ${scClose}
           if (nProj) reviewedProjectIds.add(nProj);
           saveReviewedProjects();
           if (window.DocCheckDB && window.DocCheckDB.isReady() && dbId && typeof window.DocCheckDB.deleteNotificationById === 'function') {
-            window.DocCheckDB.deleteNotificationById(dbId).catch(() => {});
+            window.DocCheckDB.deleteNotificationById(dbId).catch(() => { });
           }
           renderDashboard();
           showToast('Notification removed.');

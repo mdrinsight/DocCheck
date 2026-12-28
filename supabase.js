@@ -254,6 +254,8 @@
           id: `ann-${d.doc_code}-${idx}`,
           type: a && a.type === 'box' ? 'box' : 'circle',
           label: (a && a.label) || 'Mistake Flagged',
+          matchedText: (a && a.matched_text) ? String(a.matched_text) : '',
+          errorNote: (a && a.error_note_text) ? String(a.error_note_text) : '',
           reason: resolved.desc,
           fix: resolved.fix,
           page: Number((a && a.page) || 1),
@@ -303,10 +305,10 @@
         })),
         results: docChecks ? docChecks : {
           mandatory: { s: docAiDone ? uiSt : 'pending', text: docAiDone ? `AI detected type: ${d.doc_type}.` : 'Waiting for AI classification.' },
-          authority: { s: docAiDone ? uiSt : 'pending', text: d.authority_text || 'Waiting for AI authority check.' },
-          amount: { s: docAiDone ? uiSt : 'pending', text: d.amount_text || 'Waiting for AI amount check.' },
-          dates: { s: docAiDone ? uiSt : 'pending', text: d.doc_timestamp || 'Waiting for AI date check.' },
-          quality: { s: docAiDone ? uiSt : 'pending', text: d.ocr_confidence != null ? `AI & OCR confidence: ${d.ocr_confidence}%` : 'Waiting for AI OCR scan.' }
+          authority: { s: docAiDone ? uiSt : 'pending', text: d.authority_text || (docAiDone ? (d.summary || 'Checked by AI.') : 'Waiting for AI authority check.') },
+          amount: { s: docAiDone ? uiSt : 'pending', text: d.amount_text || (docAiDone ? (d.summary || 'Checked by AI.') : 'Waiting for AI amount check.') },
+          dates: { s: docAiDone ? uiSt : 'pending', text: d.doc_timestamp || (docAiDone ? (d.summary || 'Checked by AI.') : 'Waiting for AI date check.') },
+          quality: { s: docAiDone ? uiSt : 'pending', text: d.ocr_confidence != null ? `AI & OCR confidence: ${d.ocr_confidence}%` : (docAiDone ? 'Processed by AI vision & OCR.' : 'Waiting for AI OCR scan.') }
         }
       };
     });
@@ -605,7 +607,7 @@
     if (upErr) throw upErr;
 
     if (docRow.storage_path) {
-      await sb.storage.from(STORAGE_BUCKET).remove([docRow.storage_path]).catch(() => {});
+      try { await sb.storage.from(STORAGE_BUCKET).remove([docRow.storage_path]); } catch {}
     }
 
     const { error: updDocErr } = await sb.from('documents').update({
@@ -686,7 +688,7 @@
 
     await sb.from('notifications').delete().eq('document_id', docRow.id);
     if (docRow.storage_path) {
-      await sb.storage.from(STORAGE_BUCKET).remove([docRow.storage_path]).catch(() => {});
+      try { await sb.storage.from(STORAGE_BUCKET).remove([docRow.storage_path]); } catch {}
     }
     const { error: delErr } = await sb.from('documents').delete().eq('id', docRow.id);
     if (delErr) throw delErr;
@@ -719,21 +721,23 @@
 
     // Also sweep storage folder & extracted subfolder for complete cleanup
     const collectFolder = async (prefix) => {
-      const { data: items } = await sb.storage.from(STORAGE_BUCKET).list(prefix, { limit: 200 });
-      (items || []).forEach((it) => {
-        if (it && it.name && it.id) pathsToDelete.add(`${prefix}/${it.name}`);
-      });
+      try {
+        const { data: items } = await sb.storage.from(STORAGE_BUCKET).list(prefix, { limit: 200 });
+        (items || []).forEach((it) => {
+          if (it && it.name && it.id) pathsToDelete.add(`${prefix}/${it.name}`);
+        });
+      } catch {}
     };
-    await collectFolder(projectCode).catch(() => {});
-    await collectFolder(`${projectCode}/extracted`).catch(() => {});
+    await collectFolder(projectCode);
+    await collectFolder(`${projectCode}/extracted`);
 
     if (pathsToDelete.size > 0) {
-      await sb.storage.from(STORAGE_BUCKET).remove(Array.from(pathsToDelete)).catch(() => {});
+      try { await sb.storage.from(STORAGE_BUCKET).remove(Array.from(pathsToDelete)); } catch {}
     }
 
     const { error: delNotifErr } = await sb.from('notifications').delete().eq('project_id', projRow.id);
     if (delNotifErr) throw delNotifErr;
-    await sb.from('notifications').delete().ilike('message', `%(${projectCode})%`).catch(() => {});
+    try { await sb.from('notifications').delete().ilike('message', `%(${projectCode})%`); } catch {}
 
     const { error: delDocErr } = await sb.from('documents').delete().eq('project_id', projRow.id);
     if (delDocErr) throw delDocErr;
