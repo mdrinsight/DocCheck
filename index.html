@@ -2508,14 +2508,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 8px;
+      margin: -4px 0 -4px -4px;
+      border-radius: 8px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .proj-select-cb {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       border-radius: 5px;
       accent-color: var(--blue-primary);
       cursor: pointer;
@@ -4566,6 +4570,54 @@
         justify-content: center;
       }
     }
+
+    .dc-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(6, 10, 24, 0.55);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .dc-confirm-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .dc-confirm-card {
+      width: min(400px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(2, 6, 23, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dc-confirm-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-navy);
+    }
+
+    .dc-confirm-msg {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .dc-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
   </style>
 </head>
 
@@ -4722,7 +4774,7 @@
           <span class="graph-kpi-chip">Projects <strong id="kpi-total-projects">0</strong></span>
           <span class="graph-kpi-chip">Passed <strong id="kpi-projects-passed" class="text-success">0</strong></span>
           <span class="graph-kpi-chip">Failed <strong id="kpi-projects-failed" class="text-danger">0</strong></span>
-          <span class="graph-kpi-chip">Needs Review <strong id="kpi-admin-review" class="text-danger">0</strong></span>
+          <span class="graph-kpi-chip" title="Projects waiting for AI or marked Needs Review">Review / Wait <strong id="kpi-admin-review" class="text-danger">0</strong></span>
           <span class="graph-kpi-chip">Files <strong id="kpi-total-docs">0</strong></span>
           <span class="graph-kpi-chip">Docs Passed <strong id="kpi-docs-passed" class="text-success">0</strong></span>
           <span class="graph-kpi-chip">Docs Failed <strong id="kpi-docs-failed" class="text-danger">0</strong></span>
@@ -5726,6 +5778,17 @@
 
   </main>
 
+  <div id="dc-confirm-modal" class="dc-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="dc-confirm-title" hidden>
+    <div class="dc-confirm-card">
+      <h3 id="dc-confirm-title" class="dc-confirm-title">Delete Project?</h3>
+      <p id="dc-confirm-msg" class="dc-confirm-msg">This removes the project and all its documents.</p>
+      <div class="dc-confirm-actions">
+        <button type="button" id="dc-confirm-cancel" class="btn btn--secondary btn--sm">Cancel</button>
+        <button type="button" id="dc-confirm-ok" class="btn btn--primary btn--sm" style="background:var(--red-solid);border-color:var(--red-solid);">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <div id="app-toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- =========================================================================
@@ -5871,10 +5934,10 @@
             aiVerified: true,
             status: 'passed',
             missingTypes: [],
-            presentCount: p.docs.length,
+            presentCount: MANDATORY_TYPES.length,
             failedDocsCount: 0,
             reviewDocsCount: 0,
-            passedDocsCount: p.docs.length,
+            passedDocsCount: (p.docs || []).length,
             score: 100,
             adminNotified: false,
             caption: 'Approved by admin',
@@ -5896,19 +5959,22 @@
             note: p.note || 'Uploaded to Supabase — waiting for AI to extract ZIPs and verify rules.'
           };
         }
-        const missingTypes = Array.isArray(p.missingDocs) ? p.missingDocs : [];
-        const failedDocs = p.docs.filter((d) => d.status === 'failed');
-        const reviewDocs = p.docs.filter((d) => d.status === 'needs-review');
-        const passedDocs = p.docs.filter((d) => d.status === 'passed');
-        const presentTypes = new Set(p.docs.filter((d) => d.type && d.type !== 'Other').map((d) => d.type));
+        const docs = Array.isArray(p.docs) ? p.docs : [];
+        const uniqMissing = Array.from(new Set((Array.isArray(p.missingDocs) ? p.missingDocs : []).filter(Boolean)));
+        const failedDocs = docs.filter((d) => d.status === 'failed');
+        const reviewDocs = docs.filter((d) => d.status === 'needs-review');
+        const passedDocs = docs.filter((d) => d.status === 'passed');
+        const presentMandatory = new Set(docs.map((d) => d.type).filter((t) => MANDATORY_TYPES.includes(t)));
+        const mandMissingCount = uniqMissing.filter((t) => MANDATORY_TYPES.includes(t)).length;
+        const presentCount = Math.max(0, Math.min(MANDATORY_TYPES.length - mandMissingCount, presentMandatory.size));
         const status = p.status || 'needs-review';
-        const score = typeof p.score === 'number' ? p.score : 0;
+        const score = typeof p.score === 'number' ? Math.max(0, Math.min(100, p.score)) : 0;
 
         return {
           aiVerified: true,
           status,
-          missingTypes,
-          presentCount: presentTypes.size,
+          missingTypes: uniqMissing,
+          presentCount,
           failedDocsCount: failedDocs.length,
           reviewDocsCount: reviewDocs.length,
           passedDocsCount: passedDocs.length,
@@ -5916,6 +5982,93 @@
           adminNotified: status === 'failed' || status === 'needs-review',
           caption: status === 'passed' ? 'Verified by AI' : (p.note || 'AI verification complete'),
           note: p.note || ''
+        };
+      }
+
+      function compareProjectsChrono(a, b) {
+        const ta = a && a.submittedAt ? Date.parse(a.submittedAt) : NaN;
+        const tb = b && b.submittedAt ? Date.parse(b.submittedAt) : NaN;
+        if (!Number.isNaN(ta) && !Number.isNaN(tb) && ta !== tb) return ta - tb;
+        const na = parseInt(String((a && a.id) || '').replace(/\D+/g, ''), 10);
+        const nb = parseInt(String((b && b.id) || '').replace(/\D+/g, ''), 10);
+        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+        return String((a && a.id) || '').localeCompare(String((b && b.id) || ''));
+      }
+
+      function computeProjectMetrics(p, ev) {
+        const docs = Array.isArray(p && p.docs) ? p.docs : [];
+        const totalFiles = docs.length;
+        const passedFiles = p && p.overrideApproved ? totalFiles : ev.passedDocsCount;
+        const failedFiles = p && p.overrideApproved ? 0 : ev.failedDocsCount;
+        const reviewFiles = p && p.overrideApproved ? 0 : ev.reviewDocsCount;
+        const failedOrReviewFiles = failedFiles + reviewFiles;
+        const pendingFiles = (!ev.aiVerified || (p && p.overrideApproved)) ? 0 : docs.filter((d) => d.status === 'pending').length;
+        const missingCount = (!ev.aiVerified || (p && p.overrideApproved)) ? 0 : ev.missingTypes.length;
+        const totalExpected = totalFiles + missingCount;
+        const docIssueCount = p && p.overrideApproved ? 0 : (failedOrReviewFiles + missingCount);
+        const aiScorePct = (p && p.overrideApproved) ? 100 : (ev.aiVerified ? Math.max(0, Math.min(100, Math.round(ev.score))) : 0);
+        const docPassPct = !ev.aiVerified
+          ? 0
+          : (totalExpected ? Math.round((passedFiles / totalExpected) * 100) : 0);
+        const mandPct = ev.aiVerified ? Math.round((ev.presentCount / MANDATORY_TYPES.length) * 100) : 0;
+        const mandFailPct = ev.aiVerified ? Math.max(0, 100 - mandPct) : 0;
+
+        let docFailPct = 0;
+        let problemPct = 0;
+        let problemDetail = 'Waiting for AI check';
+
+        if (!ev.aiVerified) {
+          docFailPct = 0;
+          problemPct = 0;
+          problemDetail = 'Waiting for AI check';
+        } else if (p && p.overrideApproved) {
+          docFailPct = 0;
+          problemPct = 0;
+          problemDetail = 'Approved (0%)';
+        } else if (docIssueCount > 0 && totalExpected > 0) {
+          const allDecided = pendingFiles === 0 && (passedFiles + docIssueCount === totalExpected);
+          docFailPct = allDecided ? Math.max(1, 100 - docPassPct) : Math.min(100, Math.round((docIssueCount / totalExpected) * 100));
+          problemPct = docFailPct;
+          const parts = [];
+          if (failedOrReviewFiles) parts.push(`${failedOrReviewFiles} failed file${failedOrReviewFiles === 1 ? '' : 's'}`);
+          if (missingCount) parts.push(`${missingCount} missing`);
+          problemDetail = `${docIssueCount} of ${totalExpected} (${parts.join(', ')}) (${problemPct}%)`;
+        } else if (ev.status === 'failed' || ev.status === 'needs-review') {
+          const checks = Array.isArray(p.aiChecks) ? p.aiChecks : [];
+          const badChecks = checks.filter((c) => c && (c.status === 'failed' || c.status === 'needs-review')).length;
+          problemPct = (checks.length && badChecks > 0)
+            ? Math.max(1, Math.round((badChecks / checks.length) * 100))
+            : Math.max(1, 100 - aiScorePct);
+          problemDetail = (checks.length && badChecks > 0)
+            ? `${badChecks} of ${checks.length} rules flagged (${problemPct}%)`
+            : `Rule check flagged (${problemPct}%)`;
+        } else {
+          problemPct = 0;
+          problemDetail = 'No problems (0%)';
+        }
+
+        const docPassDetail = !ev.aiVerified
+          ? `Waiting for AI (${totalFiles} file${totalFiles === 1 ? '' : 's'})`
+          : (totalExpected ? `${passedFiles} of ${totalExpected} files passed (${docPassPct}%)` : '0 files');
+
+        return {
+          totalFiles,
+          passedFiles,
+          failedFiles,
+          reviewFiles,
+          failedOrReviewFiles,
+          pendingFiles,
+          missingCount,
+          totalExpected,
+          docIssueCount,
+          aiScorePct,
+          docPassPct,
+          docFailPct,
+          mandPct,
+          mandFailPct,
+          problemPct,
+          problemDetail,
+          docPassDetail
         };
       }
 
@@ -5941,13 +6094,16 @@
 
         if (selectedGraphSeriesKey === 'all') {
           const latestChips = series.map((s) => {
-            const v = s.values[s.values.length - 1] ?? 0;
-            return `<span class="graph-kpi-chip"><span class="line-swatch" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span><strong>${v}%</strong></span>`;
+            const v = (s.overallPct !== undefined && s.overallPct !== null)
+              ? s.overallPct
+              : (s.values[s.values.length - 1] ?? 0);
+            const vTxt = typeof v === 'number' ? `${v}%` : String(v);
+            return `<span class="graph-kpi-chip"><span class="line-swatch" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span><strong>${escapeHtml(vTxt)}</strong></span>`;
           }).join('');
           banner.innerHTML = `
             <div class="graph-focus-banner__main">
-              <div class="graph-focus-banner__title">All 4 lines shown (0% to 100%)</div>
-              <div class="graph-focus-banner__desc">Tap any colored line on the graph—or any pill button above—to see what it means in plain words.</div>
+              <div class="graph-focus-banner__title">All 4 lines shown (0% to 100% across ${labels.length} project${labels.length === 1 ? '' : 's'})</div>
+              <div class="graph-focus-banner__desc">Tap any colored line on the graph—or any pill button above—to inspect each project's exact numbers.</div>
             </div>
             <div class="graph-focus-banner__stats">${latestChips}</div>`;
           return;
@@ -5958,12 +6114,14 @@
         const prevVal = sel.values.length > 1 ? sel.values[sel.values.length - 2] : latestVal;
         const prevName = labels.length > 1 ? labels[labels.length - 2] : '';
         const stepDelta = latestVal - prevVal;
+        const overallVal = (sel.overallPct !== undefined && sel.overallPct !== null) ? sel.overallPct : latestVal;
+        const overallTxt = typeof overallVal === 'number' ? `${overallVal}%` : String(overallVal);
 
-        let stepLabel = `Only 1 project so far: ${latestVal}%`;
+        let stepLabel = `${labels[labels.length - 1]}: ${latestVal}%`;
         if (sel.values.length > 1) {
-          if (stepDelta > 0) stepLabel = `Went up +${stepDelta}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
-          else if (stepDelta < 0) stepLabel = `Dropped ${Math.abs(stepDelta)}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
-          else stepLabel = `Same as ${prevName} (${latestVal}%)`;
+          if (stepDelta > 0) stepLabel = `Latest ${labels[labels.length - 1]} went up +${stepDelta}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
+          else if (stepDelta < 0) stepLabel = `Latest ${labels[labels.length - 1]} dropped ${Math.abs(stepDelta)}% from ${prevName} (${prevVal}% → ${latestVal}%)`;
+          else stepLabel = `Latest ${labels[labels.length - 1]} same as ${prevName} (${latestVal}%)`;
         }
 
         const trailHtml = labels.map((lbl, idx) => {
@@ -5976,7 +6134,7 @@
             <div class="graph-focus-banner__title">
               <span class="line-swatch" style="background:${sel.color};"></span>
               <span>${escapeHtml(sel.label)}</span>
-              <span class="tag-chip tag-chip--blue">Now ${latestVal}%</span>
+              <span class="tag-chip tag-chip--blue">Overall ${escapeHtml(overallTxt)}</span>
               <span class="graph-kpi-chip"><strong>${escapeHtml(stepLabel)}</strong></span>
             </div>
             <div class="graph-focus-banner__desc">${escapeHtml(sel.meaning)}</div>
@@ -6068,7 +6226,9 @@
           const isFocused = selectedGraphSeriesKey === s.key;
           const isDimmed = selectedGraphSeriesKey !== 'all' && !isFocused;
           const pts = vals.map((v, i) => [xAt(i), yAt(v)]);
-          const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+          const d = pts.length === 1
+            ? `M${padL.toFixed(1)},${pts[0][1].toFixed(1)} L${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+            : pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
           const dashAttr = s.dashed ? ' stroke-dasharray="7 5"' : '';
 
           if (isFocused && pts.length > 1) {
@@ -6085,7 +6245,7 @@
             const val = vals[i];
             const prev = i > 0 ? vals[i - 1] : val;
             const delta = i > 0 ? val - prev : 0;
-            const r = isFocused ? 5.8 : 4.6;
+            const r = pts.length === 1 ? 6.2 : (isFocused ? 5.8 : 4.6);
             const det = s.details && s.details[i] ? s.details[i] : `${val}%`;
             const deltaPart = isFocused && i > 0 && delta !== 0 ? ` (${delta > 0 ? '+' : ''}${delta}%)` : '';
             const anchor = xCount <= 1 ? 'middle' : (i === 0 ? 'start' : (i === xCount - 1 ? 'end' : 'middle'));
@@ -6191,6 +6351,10 @@
       const activeVerifyInFlight = new Set();
       let autoVerifyLoopActive = false;
 
+      let activeSyncPromise = null;
+      let queuedResync = false;
+      let syncCounter = 0;
+
       async function autoVerifyPendingProjects() {
         if (autoVerifyLoopActive || !window.DocCheckAI || typeof window.DocCheckAI.verifyProject !== 'function') return;
         const pending = Object.values(DEMO_PROJECTS).filter((p) => (
@@ -6213,8 +6377,8 @@
             } finally {
               activeVerifyInFlight.delete(p.id);
             }
+            await syncFromSupabase(false);
           }
-          await syncFromSupabase(false);
         } finally {
           autoVerifyLoopActive = false;
         }
@@ -6222,31 +6386,49 @@
 
       async function syncFromSupabase(showFailToast) {
         if (!window.DocCheckDB || !window.DocCheckDB.isReady()) return false;
+        if (activeSyncPromise) {
+          queuedResync = true;
+          return activeSyncPromise;
+        }
+        activeSyncPromise = (async () => {
+          let ok = false;
+          do {
+            queuedResync = false;
+            const seq = ++syncCounter;
+            try {
+              const data = await window.DocCheckDB.fetchAll();
+              if (seq !== syncCounter) continue;
+              DEMO_PROJECTS = data.projectsMap || {};
+              DEMO_DOCS = data.docsMap || {};
+              liveNotifications = Array.isArray(data.notifications) ? data.notifications : [];
+              const projKeys = Object.keys(DEMO_PROJECTS);
+              const docKeys = Object.keys(DEMO_DOCS);
+              if (!DEMO_PROJECTS[activeProjectId]) activeProjectId = projKeys[0] || '';
+              if (!DEMO_DOCS[activeDocId]) activeDocId = docKeys[0] || '';
+              if (data.authorities.length > 0) authoritiesList = data.authorities;
+              if (data.aiRules.length > 0) {
+                aiRules = data.aiRules;
+                saveAiRules();
+              }
+              renderAiRules();
+              renderAuthorities();
+              renderDashboard();
+              loadProject(activeProjectId);
+              loadDoc(activeDocId);
+              autoVerifyPendingProjects();
+              ok = true;
+            } catch (err) {
+              console.warn('Supabase sync failed:', err && err.message ? err.message : err);
+              if (showFailToast) showToast('Supabase connection error — check network.');
+              ok = false;
+            }
+          } while (queuedResync);
+          return ok;
+        })();
         try {
-          const data = await window.DocCheckDB.fetchAll();
-          DEMO_PROJECTS = data.projectsMap || {};
-          DEMO_DOCS = data.docsMap || {};
-          liveNotifications = Array.isArray(data.notifications) ? data.notifications : [];
-          const projKeys = Object.keys(DEMO_PROJECTS);
-          const docKeys = Object.keys(DEMO_DOCS);
-          if (!DEMO_PROJECTS[activeProjectId]) activeProjectId = projKeys[0] || '';
-          if (!DEMO_DOCS[activeDocId]) activeDocId = docKeys[0] || '';
-          if (data.authorities.length > 0) authoritiesList = data.authorities;
-          if (data.aiRules.length > 0) {
-            aiRules = data.aiRules;
-            saveAiRules();
-          }
-          renderAiRules();
-          renderAuthorities();
-          renderDashboard();
-          loadProject(activeProjectId);
-          loadDoc(activeDocId);
-          autoVerifyPendingProjects();
-          return true;
-        } catch (err) {
-          console.warn('Supabase sync failed:', err && err.message ? err.message : err);
-          if (showFailToast) showToast('Supabase connection error — check network.');
-          return false;
+          return await activeSyncPromise;
+        } finally {
+          activeSyncPromise = null;
         }
       }
 
@@ -6305,30 +6487,44 @@
       }
 
       function renderDashboard() {
-        const list = Object.values(DEMO_PROJECTS).map((p) => ({ p, ev: evaluateProject(p) }));
+        const list = Object.values(DEMO_PROJECTS)
+          .sort((a, b) => compareProjectsChrono(b, a))
+          .map((p) => ({ p, ev: evaluateProject(p) }));
         const totalProjects = list.length;
         const passedProjects = list.filter((x) => x.ev.status === 'passed').length;
         const failedProjects = list.filter((x) => x.ev.status === 'failed').length;
-        const unreviewedAlertsCount = list.filter(({ p, ev }) => (
-          ev.aiVerified && !p.overrideApproved && (ev.status === 'failed' || ev.status === 'needs-review') && !isProjectReviewed(p.id)
-        )).length;
-        const adminReviewTotal = unreviewedAlertsCount;
+        const reviewOrPendingProjects = Math.max(0, totalProjects - passedProjects - failedProjects);
 
         let docsReceived = 0;
         let docsPassed = 0;
         let docsFailed = 0;
-        let docsReview = 0;
         let docsMissing = 0;
+        let verifiedProjCount = 0;
+        let verifiedScoreSum = 0;
+        let verifiedExpectedFiles = 0;
+        let verifiedPassedFiles = 0;
+        let verifiedIssueFiles = 0;
+        let verifiedPendingFiles = 0;
+        let verifiedProblemPctSum = 0;
         const allDocRows = [];
 
         list.forEach(({ p, ev }) => {
-          docsReceived += p.docs.length;
-          if (ev.aiVerified) docsMissing += ev.missingTypes.length;
+          const pm = computeProjectMetrics(p, ev);
+          docsReceived += pm.totalFiles;
+          docsPassed += pm.passedFiles;
+          docsFailed += pm.failedFiles;
+          docsMissing += pm.missingCount;
+          if (ev.aiVerified) {
+            verifiedProjCount += 1;
+            verifiedScoreSum += pm.aiScorePct;
+            verifiedExpectedFiles += pm.totalExpected;
+            verifiedPassedFiles += pm.passedFiles;
+            verifiedIssueFiles += pm.docIssueCount;
+            verifiedPendingFiles += pm.pendingFiles;
+            verifiedProblemPctSum += pm.problemPct;
+          }
           p.docs.forEach((d) => {
             const st = p.overrideApproved ? 'passed' : d.status;
-            if (st === 'passed') docsPassed++;
-            else if (st === 'failed') docsFailed++;
-            else if (st === 'needs-review') docsReview++;
             allDocRows.push({ project: p, doc: d, status: st });
           });
         });
@@ -6336,7 +6532,7 @@
         document.getElementById('kpi-total-projects').textContent = String(totalProjects);
         document.getElementById('kpi-projects-passed').textContent = String(passedProjects);
         document.getElementById('kpi-projects-failed').textContent = String(failedProjects);
-        document.getElementById('kpi-admin-review').textContent = String(adminReviewTotal);
+        document.getElementById('kpi-admin-review').textContent = String(reviewOrPendingProjects);
         document.getElementById('kpi-total-docs').textContent = String(docsReceived);
         document.getElementById('kpi-docs-passed').textContent = String(docsPassed);
         document.getElementById('kpi-docs-failed').textContent = String(docsFailed);
@@ -6346,96 +6542,108 @@
         const summaryPill = document.getElementById('overview-graph-summary-pill');
         if (summaryPill) summaryPill.textContent = `${passedProjects}/${totalProjects} Projects Passed (${projPassOverallPct}%) · ${docsReceived} Files`;
 
-        // Single Big Unified Percentage & Counts Graph (0% - 100%)
-        const chrono = [...list].reverse();
+        // Single Big Unified Percentage & Counts Graph (0% - 100%), sorted strictly oldest -> newest
+        const chrono = [...list].sort((a, b) => compareProjectsChrono(a.p, b.p));
         const lineLabels = [];
         const aiScoreVals = []; const aiScoreDetails = [];
         const docPassPctVals = []; const docPassPctDetails = [];
         const overallCleanVals = []; const overallCleanDetails = [];
         const alertPctVals = []; const alertPctDetails = [];
 
-        if (chrono.length === 1) {
-          lineLabels.push('Baseline');
-          aiScoreVals.push(0); aiScoreDetails.push('0% Start');
-          docPassPctVals.push(0); docPassPctDetails.push('0% Start');
-          overallCleanVals.push(0); overallCleanDetails.push('0% Start');
-          alertPctVals.push(0); alertPctDetails.push('0% Start');
-        }
-
         let runTotalProjects = 0;
         let runPassedProjects = 0;
         chrono.forEach(({ p, ev }) => {
-          const totalF = p.docs.length;
-          const passedF = p.overrideApproved ? totalF : ev.passedDocsCount;
-          const issueF = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.missingTypes.length);
-          const docPassPct = totalF ? Math.round((passedF / totalF) * 100) : 0;
-          const aiScorePct = p.overrideApproved ? 100 : (ev.aiVerified ? Math.round(ev.score) : 0);
-          const denom = Math.max(totalF + ev.missingTypes.length, 4);
-          const alertPct = p.overrideApproved ? 0 : Math.min(100, Math.round((issueF / denom) * 100));
+          const pm = computeProjectMetrics(p, ev);
 
           runTotalProjects += 1;
           if (p.overrideApproved || ev.status === 'passed') runPassedProjects += 1;
           const cumPct = runTotalProjects ? Math.round((runPassedProjects / runTotalProjects) * 100) : 0;
 
+          const aiLabelSt = ev.aiVerified
+            ? (p.overrideApproved ? 'Approved' : (ev.status === 'passed' ? 'Passed' : (ev.status === 'failed' ? 'Failed' : 'Review')))
+            : 'Waiting AI';
+
           lineLabels.push(p.id);
-          aiScoreVals.push(aiScorePct);
-          aiScoreDetails.push(`${aiScorePct}% (${ev.aiVerified ? (p.overrideApproved ? 'Approved' : (ev.status === 'passed' ? 'Passed' : (ev.status === 'failed' ? 'Failed' : 'Review'))) : 'Waiting'})`);
-          docPassPctVals.push(docPassPct);
-          docPassPctDetails.push(`${passedF} of ${totalF} files passed (${docPassPct}%)`);
+          aiScoreVals.push(pm.aiScorePct);
+          aiScoreDetails.push(`${pm.aiScorePct}% (${aiLabelSt})`);
+          docPassPctVals.push(pm.docPassPct);
+          docPassPctDetails.push(pm.docPassDetail);
           overallCleanVals.push(cumPct);
           overallCleanDetails.push(`${runPassedProjects} of ${runTotalProjects} projects passed (${cumPct}%)`);
-          alertPctVals.push(alertPct);
-          alertPctDetails.push(issueF ? `${issueF} problem${issueF === 1 ? '' : 's'} (${alertPct}%)` : 'No problems (0%)');
+          alertPctVals.push(pm.problemPct);
+          alertPctDetails.push(pm.problemDetail);
         });
 
-        const setLegPct = (id, vals) => {
+        const overallAiScorePct = verifiedProjCount
+          ? Math.round(verifiedScoreSum / verifiedProjCount)
+          : (totalProjects ? 'Wait' : null);
+        const overallDocsPassPct = verifiedExpectedFiles
+          ? Math.round((verifiedPassedFiles / verifiedExpectedFiles) * 100)
+          : (totalProjects ? 'Wait' : null);
+        const overallProjPassPct = totalProjects ? projPassOverallPct : null;
+        let overallProblemPct = totalProjects ? 'Wait' : null;
+        if (verifiedProjCount) {
+          if (verifiedIssueFiles > 0 && verifiedExpectedFiles > 0) {
+            const allVerifiedResolved = verifiedPendingFiles === 0 && (verifiedPassedFiles + verifiedIssueFiles === verifiedExpectedFiles);
+            overallProblemPct = allVerifiedResolved
+              ? Math.max(1, 100 - (typeof overallDocsPassPct === 'number' ? overallDocsPassPct : 0))
+              : Math.min(100, Math.round((verifiedIssueFiles / verifiedExpectedFiles) * 100));
+          } else {
+            overallProblemPct = Math.round(verifiedProblemPctSum / verifiedProjCount);
+          }
+        }
+
+        const setLegPct = (id, pctVal) => {
           const el = document.getElementById(id);
-          if (el) el.textContent = vals.length ? `${vals[vals.length - 1]}%` : '—';
+          if (!el) return;
+          if (pctVal === null || pctVal === undefined) el.textContent = '—';
+          else if (typeof pctVal === 'number') el.textContent = `${pctVal}%`;
+          else el.textContent = String(pctVal);
         };
-        setLegPct('legend-ai-score-pct', aiScoreVals);
-        setLegPct('legend-docs-pass-pct', docPassPctVals);
-        setLegPct('legend-overall-clean-pct', overallCleanVals);
-        setLegPct('legend-alert-pct', alertPctVals);
+        setLegPct('legend-ai-score-pct', overallAiScorePct);
+        setLegPct('legend-docs-pass-pct', overallDocsPassPct);
+        setLegPct('legend-overall-clean-pct', overallProjPassPct);
+        setLegPct('legend-alert-pct', overallProblemPct);
 
         renderMultiLineGraph('overview-main-graph-svg', lineLabels, [
           {
             key: 'ai-score',
             label: 'Project Score %',
             color: '#2563EB',
+            overallPct: overallAiScorePct,
             values: aiScoreVals,
             details: aiScoreDetails,
-            meaning: 'Shows each project’s check score out of 100%. Higher means the project followed more rules cleanly.'
+            meaning: 'Shows each project’s check score out of 100%. The pill shows the overall average score across checked projects.'
           },
           {
             key: 'docs-pass-pct',
             label: 'Files Passed %',
             color: '#10B981',
+            overallPct: overallDocsPassPct,
             values: docPassPctVals,
             details: docPassPctDetails,
-            meaning: 'Shows what % of files passed inside each project (for example: 2 of 3 files passed = 67%, all 4 passed = 100%).'
+            meaning: 'Shows what % of expected files passed (uploaded + any missing mandatory files). Together with Problems Found %, both add up to 100%.'
           },
           {
             key: 'overall-clean-pct',
             label: 'Projects Passed %',
             color: '#06B6D4',
+            overallPct: overallProjPassPct,
             values: overallCleanVals,
             details: overallCleanDetails,
-            meaning: 'Shows what % of total projects passed overall up to that point (for example: 6 of 12 projects passed = 50%).'
+            meaning: 'Shows what % of all projects passed up to each point—matching the top summary count.'
           },
           {
             key: 'alert-pct',
             label: 'Problems Found %',
             color: '#EF4444',
             dashed: true,
+            overallPct: overallProblemPct,
             values: alertPctVals,
             details: alertPctDetails,
-            meaning: 'Shows how much of each project had errors or missing files. 0% means zero mistakes! Lower is better.'
+            meaning: 'Shows what % of each project had failed files, missing mandatory docs, or flagged rule checks. 0% means zero mistakes!'
           }
         ]);
-
-        document.querySelectorAll('[data-badge-count="attention"]').forEach((el) => {
-          el.textContent = String(adminReviewTotal);
-        });
 
         const barsWrap = document.getElementById('chart-mandatory-bars');
         if (barsWrap) {
@@ -6445,13 +6653,28 @@
               return `<div class="mandatory-mini-pill"><strong>${type}</strong><span>${list.length ? 'Pending AI' : '0 / 0'}</span></div>`;
             }
             let passC = 0;
-            verifiedList.forEach(({ p }) => {
-              const doc = p.docs.find((d) => d.type === type);
-              if (doc && (p.overrideApproved || doc.status === 'passed')) passC++;
+            let failC = 0;
+            let missN = 0;
+            verifiedList.forEach(({ p, ev }) => {
+              if (p.overrideApproved) {
+                passC++;
+                return;
+              }
+              const docsOfType = (p.docs || []).filter((d) => d.type === type);
+              if (ev.missingTypes.includes(type) || docsOfType.length === 0) {
+                missN++;
+              } else if (docsOfType.some((d) => d.status === 'failed' || d.status === 'needs-review')) {
+                failC++;
+              } else if (docsOfType.every((d) => d.status === 'passed')) {
+                passC++;
+              } else {
+                failC++;
+              }
             });
-            const missN = verifiedList.filter(({ p }) => !p.docs.some((d) => d.type === type)).length;
-            const note = missN ? `${passC}/${verifiedList.length} · ${missN} Miss` : `${passC}/${verifiedList.length} OK`;
-            return `<div class="mandatory-mini-pill"><strong>${type}</strong><span class="${missN ? 'text-danger' : 'text-success'}">${note}</span></div>`;
+            const totalV = verifiedList.length;
+            const hasIssues = failC > 0 || missN > 0;
+            const note = `${passC}/${totalV} OK${failC ? ` · ${failC} Fail` : ''}${missN ? ` · ${missN} Miss` : ''}`;
+            return `<div class="mandatory-mini-pill"><strong>${type}</strong><span class="${hasIssues ? 'text-danger' : 'text-success'}">${note}</span></div>`;
           }).join('');
         }
 
@@ -6495,13 +6718,14 @@
 
         function buildMiniProjectCard({ p, ev, withCheckbox, inspectDoc }) {
           const m = statusMeta(ev.status);
-          const totalFiles = p.docs.length;
-          const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
-          const failedOrReviewFiles = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
-          const missingCount = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
-          const totalExpected = totalFiles + missingCount;
-          const passPct = totalExpected ? Math.round((passedFiles / totalExpected) * 100) : 0;
-          const failPct = totalExpected ? Math.round(((failedOrReviewFiles + missingCount) / totalExpected) * 100) : 0;
+          const pm = computeProjectMetrics(p, ev);
+          const totalFiles = pm.totalFiles;
+          const passedFiles = pm.passedFiles;
+          const failedOrReviewFiles = pm.failedOrReviewFiles;
+          const missingCount = pm.missingCount;
+          const totalExpected = pm.totalExpected;
+          const passPct = pm.docPassPct;
+          const failPct = pm.docFailPct;
           const statusShort = ev.status === 'passed' ? '✓ Pass' : (ev.status === 'failed' ? '✕ Fail' : (ev.aiVerified ? '! Review' : 'Wait'));
           const isChecked = withCheckbox && selectedProjectIds.has(p.id);
           const metaLine = !ev.aiVerified
@@ -6852,15 +7076,15 @@
       let lastUploadedProjectCode = '';
 
       function buildProjectMeasuresHtml(p, ev) {
-        const totalFiles = p.docs.length;
-        const passedFiles = p.overrideApproved ? totalFiles : ev.passedDocsCount;
-        const failedOrRev = p.overrideApproved ? 0 : (ev.failedDocsCount + ev.reviewDocsCount);
-        const missingCnt = p.overrideApproved || !ev.aiVerified ? 0 : ev.missingTypes.length;
-        const totalDocsScope = totalFiles + missingCnt;
-        const passPct = totalDocsScope ? Math.round((passedFiles / totalDocsScope) * 100) : 0;
-        const failPct = totalDocsScope ? Math.round(((failedOrRev + missingCnt) / totalDocsScope) * 100) : 0;
-        const mandPct = ev.aiVerified ? Math.round((ev.presentCount / 4) * 100) : 0;
-        const mandFailPct = ev.aiVerified ? Math.max(0, 100 - mandPct) : 0;
+        const pm = computeProjectMetrics(p, ev);
+        const passedFiles = pm.passedFiles;
+        const failedOrRev = pm.failedOrReviewFiles;
+        const missingCnt = pm.missingCount;
+        const totalDocsScope = pm.totalExpected;
+        const passPct = pm.docPassPct;
+        const failPct = pm.docFailPct;
+        const mandPct = pm.mandPct;
+        const mandFailPct = pm.mandFailPct;
 
         return `
           <div class="measure-box">
@@ -6892,7 +7116,9 @@
             ? '<span class="measure-pill--muted">Awaiting AI</span>'
             : (missingCnt
               ? `<span class="measure-pill--fail">✕ ${escapeHtml(ev.missingTypes.join(', '))}</span>`
-              : '<span class="measure-pill--pass">✓ 4/4 Present</span>')}
+              : (ev.presentCount === MANDATORY_TYPES.length
+                ? '<span class="measure-pill--pass">✓ 4/4 Present</span>'
+                : `<span class="measure-pill--muted">${ev.presentCount}/4 Detected</span>`))}
             </div>
           </div>`;
       }
@@ -7123,7 +7349,7 @@
         document.getElementById('pd-model-used').textContent = p.modelUsed || (ev.aiVerified ? 'Unrecorded (Recheck)' : 'Pending AI');
         document.getElementById('pd-mandatory-count').textContent = !ev.aiVerified
           ? `${p.docs.length} uploaded (Pending AI)`
-          : (ev.missingTypes.length ? `${ev.presentCount} / 4 (${ev.missingTypes.length} Missing — FAILED)` : '4 / 4 Present');
+          : (ev.missingTypes.length ? `${ev.presentCount} / 4 (${ev.missingTypes.length} Missing — FAILED)` : `${ev.presentCount} / 4 Present`);
         document.getElementById('pd-amount-pair').textContent = p.amountPair;
         document.getElementById('pd-authority').textContent = p.authority;
         document.getElementById('pd-score-value').textContent = ev.aiVerified ? `${ev.score}%` : '—';
@@ -7145,7 +7371,7 @@
 
         const mb = document.getElementById('pd-mandatory-badge');
         if (mb) {
-          mb.textContent = !ev.aiVerified ? 'Pending AI' : (ev.missingTypes.length ? `${ev.presentCount} / 4 Missing` : '4 / 4 Present');
+          mb.textContent = !ev.aiVerified ? 'Pending AI' : (ev.missingTypes.length ? `${ev.presentCount} / 4 Missing` : `${ev.presentCount} / 4 Present`);
           mb.className = `tag-chip ${ev.missingTypes.length ? '' : 'tag-chip--blue'}`;
         }
 
@@ -8238,12 +8464,48 @@
         updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
       }
 
+      function askConfirmDelete({ title, message, confirmText = 'Delete' }) {
+        const modal = document.getElementById('dc-confirm-modal');
+        const titleEl = document.getElementById('dc-confirm-title');
+        const msgEl = document.getElementById('dc-confirm-msg');
+        const okBtn = document.getElementById('dc-confirm-ok');
+        const cancelBtn = document.getElementById('dc-confirm-cancel');
+        if (!modal || !okBtn || !cancelBtn) return Promise.resolve(true);
+        if (titleEl) titleEl.textContent = title || 'Confirm Delete';
+        if (msgEl) msgEl.textContent = message || 'Are you sure you want to delete?';
+        okBtn.textContent = confirmText;
+        modal.hidden = false;
+        return new Promise((resolve) => {
+          const cleanup = (ans) => {
+            modal.hidden = true;
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            modal.removeEventListener('click', onBackdrop);
+            document.removeEventListener('keydown', onEsc);
+            resolve(ans);
+          };
+          const onOk = () => cleanup(true);
+          const onCancel = () => cleanup(false);
+          const onBackdrop = (ev) => { if (ev.target === modal) cleanup(false); };
+          const onEsc = (ev) => { if (ev.key === 'Escape') cleanup(false); };
+          okBtn.addEventListener('click', onOk);
+          cancelBtn.addEventListener('click', onCancel);
+          modal.addEventListener('click', onBackdrop);
+          document.addEventListener('keydown', onEsc);
+          okBtn.focus();
+        });
+      }
+
       async function handleBulkDeleteProjects(triggerBtn) {
         const ids = Array.from(selectedProjectIds).filter((id) => DEMO_PROJECTS[id]);
         if (!ids.length) return;
-        if (!window.confirm(`Delete ${ids.length} selected project(s) and all their documents?`)) return;
+        const ok = await askConfirmDelete({
+          title: `Delete ${ids.length} Selected Project${ids.length === 1 ? '' : 's'}?`,
+          message: `This permanently deletes ${ids.length} selected project${ids.length === 1 ? '' : 's'} and all uploaded documents.`,
+          confirmText: `Delete (${ids.length})`
+        });
+        if (!ok) return;
 
-        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
         if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `Deleting (${ids.length})...`; }
         try {
           for (const pid of ids) {
@@ -8260,10 +8522,9 @@
             if (lastUploadedProjectCode === pid) lastUploadedProjectCode = '';
           }
           liveNotifications = liveNotifications.filter((n) => !ids.includes(n.projectId) && DEMO_PROJECTS[n.projectId]);
+          renderDashboard();
           if (window.DocCheckDB && window.DocCheckDB.isReady()) {
             await syncFromSupabase(false);
-          } else {
-            renderDashboard();
           }
           if (ids.includes(activeProjectId)) {
             const nextProjId = Object.keys(DEMO_PROJECTS)[0] || '';
@@ -8275,12 +8536,12 @@
               switchView('projects');
             }
           }
-          syncBulkBarsUI();
           showToast(`Deleted ${ids.length} project(s).`);
         } catch (err) {
           showToast(`Bulk delete error: ${err && err.message ? err.message : 'Check permissions'}`);
         } finally {
-          if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = origHtml; }
+          if (triggerBtn) triggerBtn.disabled = false;
+          syncBulkBarsUI();
         }
       }
 
@@ -8317,7 +8578,12 @@
         if (!projectId) return;
         const p = DEMO_PROJECTS[projectId];
         const label = p ? `${p.name} (${projectId})` : projectId;
-        if (!window.confirm(`Delete project "${label}"? This removes the project and all its documents.`)) return;
+        const ok = await askConfirmDelete({
+          title: `Delete ${projectId}?`,
+          message: `Remove "${label}" and all of its documents permanently?`,
+          confirmText: 'Delete Project'
+        });
+        if (!ok) return;
 
         const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
         if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = '…'; }
@@ -8335,11 +8601,10 @@
           }
           delete DEMO_PROJECTS[projectId];
           liveNotifications = liveNotifications.filter((n) => n.projectId !== projectId && DEMO_PROJECTS[n.projectId]);
+          renderDashboard();
 
           if (window.DocCheckDB && window.DocCheckDB.isReady()) {
             await syncFromSupabase(false);
-          } else {
-            renderDashboard();
           }
           if (activeProjectId === projectId) {
             const nextId = Object.keys(DEMO_PROJECTS)[0] || '';
@@ -8366,7 +8631,7 @@
           goBackView();
           return;
         }
-        if (e.target.closest('.proj-select-wrap')) {
+        if (e.target.closest('.proj-select-wrap, [data-select-project]')) {
           e.stopPropagation();
           return;
         }
@@ -9956,10 +10221,14 @@ ${scClose}
           if (p) {
             p.overrideApproved = true;
             markProjectReviewed(p.id, true);
-            if (window.DocCheckDB && window.DocCheckDB.isReady()) window.DocCheckDB.approveProject(p.id);
             renderDashboard();
             loadProject(activeProjectId);
             showToast(`PASSED: ${p.name} approved.`);
+            if (window.DocCheckDB && window.DocCheckDB.isReady()) {
+              window.DocCheckDB.approveProject(p.id)
+                .then(() => syncFromSupabase(false))
+                .catch((err) => showToast(`Approve sync warning: ${err && err.message ? err.message : 'Check network'}`));
+            }
           }
         }
       });
@@ -10081,6 +10350,17 @@ ${scClose}
         loadDoc('DOC-01');
         initIcons();
         await syncFromSupabase(false);
+        if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.subscribeLiveUpdates === 'function') {
+          window.DocCheckDB.subscribeLiveUpdates(() => {
+            if (!document.hidden) syncFromSupabase(false);
+          });
+        }
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) syncFromSupabase(false);
+        });
+        setInterval(() => {
+          if (!document.hidden && !autoVerifyLoopActive) syncFromSupabase(false);
+        }, 20000);
         const h = window.location.hash.replace('#', '');
         const startView = (h && NAV_MAP[h] !== undefined && h !== 'documents') ? h : 'overview';
         viewHistoryStack[0] = { view: startView, projectId: activeProjectId || '', documentId: activeDocId || '' };

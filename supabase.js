@@ -121,6 +121,7 @@
         clientName: row.client_name,
         client: `${row.submitter_type} · ${row.client_name}`,
         submitted: submittedStr,
+        submittedAt: row.submitted_at || '',
         subtitle: `${row.submitter_type}: ${row.client_name} · Submitted ${submittedStr}`,
         amountPair: 'Pending AI',
         authority: 'Pending AI',
@@ -717,6 +718,7 @@
     if (!projRow) return;
 
     const { data: docRows } = await sb.from('documents').select('id, storage_path').eq('project_id', projRow.id);
+    const docIds = (docRows || []).map((d) => d.id).filter(Boolean);
     const pathsToDelete = new Set((docRows || []).map((d) => d.storage_path).filter(Boolean));
 
     // Also sweep storage folder & extracted subfolder for complete cleanup
@@ -737,6 +739,9 @@
 
     const { error: delNotifErr } = await sb.from('notifications').delete().eq('project_id', projRow.id);
     if (delNotifErr) throw delNotifErr;
+    if (docIds.length) {
+      try { await sb.from('notifications').delete().in('document_id', docIds); } catch {}
+    }
     try { await sb.from('notifications').delete().ilike('message', `%(${projectCode})%`); } catch {}
 
     const { error: delDocErr } = await sb.from('documents').delete().eq('project_id', projRow.id);
@@ -745,12 +750,36 @@
     if (delProjErr) throw delProjErr;
   }
 
+  function subscribeLiveUpdates(onChange) {
+    const sb = getClient();
+    if (!sb || typeof sb.channel !== 'function' || typeof onChange !== 'function') return null;
+    let timer = null;
+    const trigger = (payload) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        try { onChange(payload); } catch {}
+      }, 350);
+    };
+    const channel = sb
+      .channel('doccheck-live-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, trigger)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, trigger)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, trigger)
+      .subscribe();
+    return () => {
+      if (timer) clearTimeout(timer);
+      try { sb.removeChannel(channel); } catch {}
+    };
+  }
+
   global.DocCheckDB = {
     SUPABASE_URL,
     STORAGE_BUCKET,
     isReady,
     getClient,
     fetchAll,
+    subscribeLiveUpdates,
     createProjectAndUpload,
     replaceProjectDocument,
     addProjectDocuments,
