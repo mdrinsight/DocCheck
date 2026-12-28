@@ -207,10 +207,10 @@
         if (/date|time|timing|chronolog|precede|before|after|sequence/.test(lbl)) {
           const chkText = (docChecks && docChecks.dates && docChecks.dates.s !== 'passed' && docChecks.dates.text)
             || findRuleText(/date|time|chronolog|order|precede|sequence|rule-04/i)
-            || 'Document date/timestamp is out of order (Quotation -> Invoice -> Purchase).';
+            || 'Document date/timestamp is out of order (Quotation -> Purchase Order -> Invoice).';
           return {
             desc: chkText,
-            fix: 'Fix the date/timestamp on this document so order is Quotation → Invoice → Purchase.'
+            fix: 'Fix the date/timestamp on this document so order is Quotation → Purchase Order → Invoice.'
           };
         }
         if (/amount|total|mismatch|price|cost|sum|\$|usd|inr|eur/.test(lbl)) {

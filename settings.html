@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DocCheck — Automated Document Verification Dashboard">
+  <title>DocCheck — Settings</title>
+
+  <!-- Marzoft Typography: Plus Jakarta Sans + Manrope + Newsreader Italic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+
+  <!-- Instant Marzoft Theme Persistence (Prevents flash on load) -->
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem('doccheck-theme') || 'light';
+        const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = mode === 'system' ? (sysDark ? 'dark' : 'light') : mode;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+      } catch { }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body data-active-view="settings" data-nav-dock="top">
+
+  <div id="navDockOverlay" class="dock-guides-overlay" hidden aria-hidden="true">
+    <div class="dock-zone dock-zone--top" data-dock-zone="top">Dock Top</div>
+    <div class="dock-zone dock-zone--left" data-dock-zone="left">Dock Left</div>
+    <div class="dock-zone dock-zone--right" data-dock-zone="right">Dock Right</div>
+  </div>
+
+  <!-- =========================================================================
+       MARZOFT FLOATING CAPSULE NAVIGATION (DRAGGABLE TO TOP / LEFT / RIGHT)
+       ========================================================================= -->
+  <header class="past-nav-header" id="siteHeader">
+    <div class="past-nav-pill" id="navPill">
+      <div class="past-nav-glass" aria-hidden="true">
+        <div id="nav-edge-timeline" class="nav-edge-timeline" hidden>
+          <span id="nav-edge-timeline-fill" class="nav-edge-timeline__fill"></span>
+        </div>
+      </div>
+      <nav class="past-navbar" aria-label="Main navigation">
+        <div class="nav-left-cluster">
+          <button type="button" id="navBackBtn" class="nav-orb-btn" data-nav-back="1"
+            aria-label="Go Back" title="Go Back" hidden>
+            <i class="lucide-icon" data-lucide="arrow-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="navDragHandle" class="nav-drag-handle"
+            title="Drag to move nav (Top, Left, or Right)" aria-label="Drag navigation bar to Top, Left, or Right">
+            <i class="lucide-icon" data-lucide="grip-vertical" aria-hidden="true"></i>
+          </button>
+          <a href="overview.html" class="past-nav-brand" data-view-target="overview">
+            <span>DocCheck<i aria-hidden="true"></i></span>
+          </a>
+        </div>
+
+        <div class="past-nav-links">
+          <a href="overview.html" id="nav-overview" class="past-nav-link" data-view-target="overview">Overview</a>
+          <a href="projects.html" id="nav-projects" class="past-nav-link" data-view-target="projects">Projects</a>
+          <a href="attention.html" id="nav-attention" class="past-nav-link" data-view-target="attention">
+            Attention <span class="nav-alert-pill" data-badge-count="attention">0</span>
+          </a>
+          <a href="settings.html" id="nav-settings" class="past-nav-link is-current" data-view-target="settings" aria-current="page">Settings</a>
+        </div>
+
+        <div id="navNotificationsPane" class="nav-notifications-pane" aria-label="Notifications panel" hidden>
+          <div class="nav-notif-header">
+            <div class="nav-notif-title">
+              <strong>Notifications</strong>
+              <span id="nav-notif-count-chip" class="tag-chip tag-chip--blue">0 Alerts</span>
+            </div>
+            <div class="nav-notif-head-actions">
+              <button type="button" id="nav-notif-mark-read" class="btn btn--ghost btn--xs">Clear</button>
+              <button type="button" id="nav-notif-close" class="btn btn--secondary btn--xs">← Menu</button>
+            </div>
+          </div>
+          <ul id="nav-notifications-list" class="nav-notif-list"></ul>
+          <div class="nav-notif-footer">
+            <button type="button" class="btn btn--ghost btn--xs" data-view-target="notifications">Open Full Log
+              →</button>
+          </div>
+        </div>
+
+        <div class="past-nav-actions">
+          <button type="button" id="navDockCycleBtn" class="nav-orb-btn" title="Move Nav: Top / Left / Right"
+            aria-label="Switch nav dock position">
+            <i class="lucide-icon" data-lucide="layout-panel-left" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" id="themeToggle" class="theme-toggle-btn" title="Switch Theme (Light / Dark / System)"
+            aria-label="Toggle theme">
+            <i class="lucide-icon" data-lucide="sun" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" id="nav-ai-pill" class="nav-ai-pill" hidden
+            title="Background AI verification progress — click to view">
+            <span class="nav-ai-dot" aria-hidden="true"></span>
+            <span id="nav-ai-pill-text">AI Checking</span>
+            <span class="nav-ai-track" aria-hidden="true"><span id="nav-ai-pill-fill"></span></span>
+          </button>
+
+          <button type="button" id="topbar-notifications-btn" class="nav-orb-btn" aria-label="Notifications"
+            aria-expanded="false" aria-controls="navNotificationsPane">
+            <i class="lucide-icon" data-lucide="bell" aria-hidden="true"></i>
+            <span id="topbar-notification-badge" class="orb-dot" data-unread-count="0" hidden>0</span>
+          </button>
+
+          <button type="button" id="topbar-upload-btn" class="past-nav-project" data-view-target="upload">
+            <i class="lucide-icon" data-lucide="plus" aria-hidden="true"></i>
+            <span>Submit Project</span>
+          </button>
+
+          <button type="button" id="mobile-menu-btn" class="nav-orb-btn nav-mobile-toggle" aria-label="Toggle menu"
+            aria-expanded="false">
+            <i class="lucide-icon" data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Navigation Drawer (Exact Match to PC Menu) -->
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
+      <a href="overview.html" data-view-target="overview"><span>Overview</span></a>
+      <a href="projects.html" data-view-target="projects"><span>Projects</span></a>
+      <a href="attention.html" data-view-target="attention">
+        <span>Attention</span>
+        <span class="nav-alert-pill" data-badge-count="attention">0</span>
+      </a>
+      <a href="settings.html" class="is-current" data-view-target="settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= -->
+  <main id="main-content" class="app-main" tabindex="-1">
+    <input type="file" id="pd-file-action-input" class="sr-only" tabindex="-1" aria-hidden="true">
+
+<section id="view-settings" class="view-panel" data-view="settings" aria-labelledby="settings-heading" hidden>
+      <div class="view-header">
+        <div>
+          <h1 id="settings-heading" class="view-title">Settings</h1>
+          <p class="view-subtitle">Workspace display, AI models, approved authorities, and verification rules — all
+            organized in one place.</p>
+        </div>
+      </div>
+
+      <div class="settings-shell">
+        <aside class="settings-nav" id="settings-subtabs" role="tablist" aria-label="Settings sections">
+          <span class="settings-nav__label">Settings Menu</span>
+          <button type="button" class="settings-nav-btn is-active" role="tab" aria-selected="true"
+            data-settings-tab="general">
+            <span>General &amp; Display</span>
+          </button>
+          <button type="button" class="settings-nav-btn" role="tab" aria-selected="false" data-settings-tab="models">
+            <span>AI Models</span>
+            <span id="settings-models-tab-pill" class="settings-nav-count">Auto</span>
+          </button>
+          <button type="button" class="settings-nav-btn" role="tab" aria-selected="false"
+            data-settings-tab="authorities">
+            <span>Authorities</span>
+            <span id="settings-auth-tab-count" class="settings-nav-count">3</span>
+          </button>
+          <button type="button" class="settings-nav-btn" role="tab" aria-selected="false" data-settings-tab="rules">
+            <span>AI Rules</span>
+            <span id="settings-ai-rules-tab-count" class="settings-nav-count">5</span>
+          </button>
+        </aside>
+
+        <div class="settings-main">
+          <!-- 1. General & Display -->
+          <div id="settings-tab-general" class="settings-section-stack" data-settings-panel="general">
+            <form id="settings-form" class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">General &amp; Display Settings</h2>
+                  <p class="card-subtitle">Customize theme, navbar placement, workspace title, and verification
+                    automation.</p>
+                </div>
+                <button type="submit" id="settings-save-btn" class="btn btn--primary btn--sm">Save Settings</button>
+              </div>
+
+              <div class="setting-options-grid">
+                <div class="setting-option-box">
+                  <div class="setting-option-box__head">
+                    <strong>Theme Appearance</strong>
+                    <span>Choose light, dark, or match your device</span>
+                  </div>
+                  <div class="segmented-group" role="group" aria-label="Theme appearance">
+                    <button type="button" class="segmented-btn" data-setting-theme="light">Light</button>
+                    <button type="button" class="segmented-btn" data-setting-theme="dark">Dark</button>
+                    <button type="button" class="segmented-btn" data-setting-theme="system">Auto</button>
+                  </div>
+                </div>
+
+                <div class="setting-option-box" id="setting-dock-box">
+                  <div class="setting-option-box__head">
+                    <strong>Menu Position</strong>
+                    <span>Place navigation bar at top, left, or right</span>
+                  </div>
+                  <div class="segmented-group" role="group" aria-label="Menu dock position">
+                    <button type="button" class="segmented-btn" data-setting-dock="top">Top</button>
+                    <button type="button" class="segmented-btn" data-setting-dock="left">Left</button>
+                    <button type="button" class="segmented-btn" data-setting-dock="right">Right</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label for="settings-org-name" class="form-label">Workspace Name</label>
+                <input type="text" id="settings-org-name" class="text-input" value="DocCheck Workspace">
+              </div>
+
+              <div class="switch-list">
+                <label class="switch-row" for="settings-auto-check">
+                  <div class="switch-row__copy">
+                    <strong>Auto-verify uploaded batches</strong>
+                    <span>Run AI document classification, OCR, and rule verification immediately after upload</span>
+                  </div>
+                  <span class="switch-toggle">
+                    <input type="checkbox" id="settings-auto-check" checked>
+                    <span class="switch-slider"></span>
+                  </span>
+                </label>
+
+                <label class="switch-row" for="settings-auto-extract-zip">
+                  <div class="switch-row__copy">
+                    <strong>Auto-extract ZIP &amp; folder bundles</strong>
+                    <span>Unpack archive files and folders automatically into project documents</span>
+                  </div>
+                  <span class="switch-toggle">
+                    <input type="checkbox" id="settings-auto-extract-zip" checked>
+                    <span class="switch-slider"></span>
+                  </span>
+                </label>
+
+                <label class="switch-row" for="settings-email-alerts">
+                  <div class="switch-row__copy">
+                    <strong>Urgent red alerts until reviewed</strong>
+                    <span>Keep failed and review-needed project alerts red until an admin opens and reviews them</span>
+                  </div>
+                  <span class="switch-toggle">
+                    <input type="checkbox" id="settings-email-alerts" checked>
+                    <span class="switch-slider"></span>
+                  </span>
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <!-- 2. AI Models -->
+          <div id="settings-tab-models" class="settings-section-stack" data-settings-panel="models" hidden>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI Verification Models <span id="settings-active-model-badge"
+                      class="tag-chip tag-chip--blue">Auto</span></h2>
+                  <p class="card-subtitle">Select which Gemini model checks submitted documents and inspect available
+                    models.</p>
+                </div>
+                <button type="button" id="btn-refresh-models" class="btn btn--secondary btn--xs">Check Live
+                  Models</button>
+              </div>
+              <div class="form-group" style="margin-bottom:14px;">
+                <label for="settings-ai-model" class="form-label">Active AI Verification Model</label>
+                <select id="settings-ai-model" class="select-input"></select>
+              </div>
+              <div id="settings-available-models-list" class="models-grid"></div>
+            </div>
+          </div>
+
+          <!-- 3. Approved Authorities -->
+          <div id="settings-tab-authorities" class="settings-section-stack" data-settings-panel="authorities" hidden>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Approved Authority List</h2>
+                  <p class="card-subtitle">Authority names and designations matched against incoming documents.</p>
+                </div>
+                <button type="button" id="btn-add-authority" class="btn btn--primary btn--sm">+ Add Authority</button>
+              </div>
+
+              <section id="authority-editor-panel"
+                style="margin-bottom:16px;padding:16px;background:var(--bg-offwhite);border:1px solid var(--border-light);border-radius:10px;"
+                hidden>
+                <h3 class="card-title" style="margin-bottom:12px;">Add Approved Authority &amp; Designation</h3>
+                <form id="authority-form" class="form-grid">
+                  <div class="form-group">
+                    <label for="auth-name-input" class="form-label">Authority Name</label>
+                    <input type="text" id="auth-name-input" class="text-input" placeholder="e.g., Priya Nair" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="auth-seal-input" class="form-label">Approved Designation</label>
+                    <input type="text" id="auth-seal-input" class="text-input" placeholder="e.g., Procurement Director"
+                      required>
+                  </div>
+                  <div class="form-actions form-group--full">
+                    <button type="button" class="btn btn--ghost btn--sm"
+                      data-action="cancel-authority-form">Cancel</button>
+                    <button type="submit" class="btn btn--primary btn--sm">Save Authority</button>
+                  </div>
+                </form>
+              </section>
+
+              <div class="table-responsive">
+                <table id="authorities-table" class="data-table">
+                  <caption class="sr-only">Approved authority names and designations</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Authority Name</th>
+                      <th scope="col">Approved Designation</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="authorities-tbody">
+                    <tr>
+                      <td><span class="mono-id">AUTH-01</span></td>
+                      <td><strong>R. Patel</strong></td>
+                      <td>Procurement Director</td>
+                      <td><span class="status-badge status-badge--passed">Approved</span></td>
+                      <td><button type="button" class="btn btn--ghost btn--xs"
+                          data-action="toggle-auth-status">Toggle</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. AI Verification Rules -->
+          <div id="settings-tab-rules" class="settings-section-stack" data-settings-panel="rules" hidden>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI Verification Rules <span id="ai-rules-count-badge"
+                      class="tag-chip tag-chip--blue">5 Active</span></h2>
+                  <p class="card-subtitle">Add, pause, or remove rules checked by the AI on every submitted project
+                    batch.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="btn-reset-ai-rules" class="btn btn--ghost btn--xs">Restore Defaults</button>
+                  <button type="button" id="btn-toggle-rule-editor" class="btn btn--primary btn--sm">+ Add Rule</button>
+                </div>
+              </div>
+
+              <section id="ai-rule-editor-panel"
+                style="margin-bottom:16px;padding:16px;background:var(--bg-offwhite);border:1px solid var(--border-light);border-radius:10px;"
+                hidden>
+                <h3 class="card-title" style="margin-bottom:12px;">Add Verification Rule to AI</h3>
+                <form id="ai-rule-form" class="form-grid">
+                  <div class="form-group">
+                    <label for="ai-rule-title" class="form-label">Rule Title</label>
+                    <input type="text" id="ai-rule-title" class="text-input" placeholder="e.g., Tax / VAT Number Match (or let AI suggest)">
+                  </div>
+                  <div class="form-group">
+                    <label for="ai-rule-severity" class="form-label">Action if Violated</label>
+                    <select id="ai-rule-severity" class="select-input">
+                      <option value="failed">Mark FAILED &amp; Notify Admin for Review</option>
+                      <option value="review">Flag NEEDS REVIEW &amp; Notify Admin</option>
+                    </select>
+                  </div>
+                  <div class="form-group form-group--full">
+                    <label for="ai-rule-desc" class="form-label">AI Verification Instruction <span style="font-weight:500;color:var(--text-muted);">(Press Enter to check what AI understands)</span></label>
+                    <input type="text" id="ai-rule-desc" class="text-input"
+                      placeholder="Type rule &amp; press Enter — AI will explain what it understands and ask Yes / No" required>
+                  </div>
+                  <div id="ai-rule-preview-box" class="ai-rule-preview" hidden aria-live="polite"></div>
+                  <div class="form-actions form-group--full">
+                    <button type="button" class="btn btn--ghost btn--sm" id="btn-cancel-rule-form">Cancel</button>
+                    <button type="button" class="btn btn--secondary btn--sm" id="btn-check-rule-ai">Test with AI (Enter)</button>
+                    <button type="submit" id="btn-submit-ai-rule" class="btn btn--primary btn--sm" hidden>+ Add Rule to AI</button>
+                  </div>
+                </form>
+              </section>
+
+              <div id="ai-rules-list" class="ai-rules-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="dc-confirm-modal" class="dc-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="dc-confirm-title" hidden>
+    <div class="dc-confirm-card">
+      <h3 id="dc-confirm-title" class="dc-confirm-title">Delete Project?</h3>
+      <p id="dc-confirm-msg" class="dc-confirm-msg">This removes the project and all its documents.</p>
+      <div class="dc-confirm-actions">
+        <button type="button" id="dc-confirm-cancel" class="btn btn--secondary btn--sm">Cancel</button>
+        <button type="button" id="dc-confirm-ok" class="btn btn--primary btn--sm" style="background:var(--red-solid);border-color:var(--red-solid);">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="supabase.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

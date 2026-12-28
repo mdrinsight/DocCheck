@@ -14,48 +14,94 @@
   const RETIRED_MODELS = new Set([
     'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
-    'gemini-3.5-flash',
-    'gemini-3.6-flash',
-    'gemini-3.7-flash',
-    'gemini-3.8-flash',
     'gemini-2.5-pro',
-    'gemini-3.1-pro-preview',
-    'gemini-pro-latest',
-    'gemini-flash-latest',
-    'gemini-flash-lite-latest'
+    'gemini-2.0-flash',
+    'gemini-2.0-flash-lite',
+    'gemini-1.5-flash',
+    'gemini-1.5-pro'
   ]);
+
+  const LIVE_MODELS_CACHE_KEY = 'doccheck-live-models-cache';
 
   const AVAILABLE_MODELS = [
     {
       id: 'auto',
       name: 'Auto (Recommended)',
-      subtitle: 'Uses Gemini 3 Flash first for accurate OCR, dates & bounding boxes, with automatic Flash-Lite backup',
+      subtitle: 'Uses standard Gemini 3.5 / 3 Flash first for accurate OCR, dates & bounding boxes, with automatic Flash-Lite backup',
       badge: 'Default',
+      tier: 'flash',
       isFallbackPool: true
     },
     {
+      id: 'gemini-3.5-flash',
+      name: 'Gemini 3.5 Flash',
+      subtitle: 'Verified standard non-Lite Gemini 3.5 Flash — full multimodal OCR, date logic & bbox alignment',
+      badge: 'Recommended',
+      tier: 'flash',
+      available: true,
+      status: 200
+    },
+    {
       id: 'gemini-3-flash-preview',
-      name: 'gemini-3-flash-preview',
-      subtitle: 'Verified Gemini 3 Flash — best multimodal OCR, rule logic, chronology & red circle alignment',
-      badge: 'Recommended'
+      name: 'Gemini 3 Flash Preview',
+      subtitle: 'Gemini 3 Flash — high-accuracy multimodal vision & rule reasoning (falls back cleanly if rate-limited)',
+      badge: 'Flash',
+      tier: 'flash'
+    },
+    {
+      id: 'gemini-3.6-flash',
+      name: 'Gemini 3.6 Flash',
+      subtitle: 'Standard non-Lite Gemini 3.6 Flash multimodal model',
+      badge: 'Flash',
+      tier: 'flash'
+    },
+    {
+      id: 'gemini-3.7-flash',
+      name: 'Gemini 3.7 Flash',
+      subtitle: 'Standard non-Lite Gemini 3.7 Flash multimodal model',
+      badge: 'Flash',
+      tier: 'flash'
+    },
+    {
+      id: 'gemini-3.8-flash',
+      name: 'Gemini 3.8 Flash',
+      subtitle: 'Standard non-Lite Gemini 3.8 Flash multimodal model',
+      badge: 'Flash',
+      tier: 'flash'
+    },
+    {
+      id: 'gemini-3.1-pro-preview',
+      name: 'Gemini 3.1 Pro Preview',
+      subtitle: 'Deep reasoning Pro model (uses Pro tier quota when enabled on key)',
+      badge: 'Pro',
+      tier: 'pro'
     },
     {
       id: 'gemini-3.5-flash-lite',
-      name: 'gemini-3.5-flash-lite',
-      subtitle: 'Verified fast Gemini 3.5 Flash-Lite backup model (~1s response)',
-      badge: 'Fast'
+      name: 'Gemini 3.5 Flash-Lite',
+      subtitle: 'Verified fast Gemini 3.5 Flash-Lite backup model (~1-2s response)',
+      badge: 'Fast',
+      tier: 'lite',
+      available: true,
+      status: 200
     },
     {
       id: 'gemini-3.1-flash-lite',
-      name: 'gemini-3.1-flash-lite',
+      name: 'Gemini 3.1 Flash-Lite',
       subtitle: 'Verified stable Gemini 3.1 Flash-Lite backup model',
-      badge: 'Fast'
+      badge: 'Fast',
+      tier: 'lite',
+      available: true,
+      status: 200
     },
     {
       id: 'gemini-3.1-flash-lite-preview',
-      name: 'gemini-3.1-flash-lite-preview',
+      name: 'Gemini 3.1 Flash-Lite Preview',
       subtitle: 'Verified low-latency Gemini 3.1 Flash-Lite Preview backup',
-      badge: 'Fast'
+      badge: 'Fast',
+      tier: 'lite',
+      available: true,
+      status: 200
     }
   ];
 
@@ -166,23 +212,23 @@
       const out = await postVerifyProject({
         projectCode,
         model: chosen === 'auto' ? undefined : chosen
-      }, 60000);
+      }, 90000);
       const elapsedMs = (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()) - t0;
       recordVerifyTiming(out && out.modelUsed ? out.modelUsed : chosen, baseSec, elapsedMs);
       if (chosen === 'auto') recordVerifyTiming('auto', baseSec, elapsedMs);
       return out;
     } catch (firstErr) {
-      // Automatic 1-time retry using verified fast backup model
+      // Automatic 1-time retry: prefer standard non-Lite Flash before Lite backup
       const shouldRetry = !firstErr.status || firstErr.status >= 500 || firstErr.status === 429 || firstErr.status === 408;
       if (!shouldRetry) throw firstErr;
       await new Promise((r) => setTimeout(r, 450));
-      const fallbackModel = (chosen === 'auto' || chosen === 'gemini-3-flash-preview')
+      const fallbackModel = (chosen === 'gemini-3.5-flash')
         ? 'gemini-3.5-flash-lite'
-        : 'gemini-3-flash-preview';
+        : 'gemini-3.5-flash';
       const out = await postVerifyProject({
         projectCode,
         model: fallbackModel
-      }, 50000);
+      }, 75000);
       return out;
     }
   }
@@ -220,7 +266,7 @@
     }
   }
 
-  async function listAvailableModels() {
+  async function listAvailableModels(probe = true) {
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-project`, {
         method: 'POST',
@@ -229,18 +275,37 @@
           apikey: SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
         },
-        body: JSON.stringify({ action: 'list-models' })
+        body: JSON.stringify({ action: 'list-models', probe: probe !== false })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && Array.isArray(data.models) && data.models.length > 0) {
-        return { source: 'live', models: data.models };
+        const usable = data.models.filter((m) => m && m.id && !RETIRED_MODELS.has(m.id) && m.status !== 404);
+        if (usable.length > 0) {
+          try { localStorage.setItem(LIVE_MODELS_CACHE_KEY, JSON.stringify(usable)); } catch {}
+          return { source: 'live', models: usable };
+        }
       }
     } catch {}
-    return { source: 'built-in', models: AVAILABLE_MODELS };
+    return { source: 'built-in', models: getInitialModelsList().filter((m) => m.id !== 'auto') };
+  }
+
+  function getInitialModelsList() {
+    try {
+      const raw = localStorage.getItem(LIVE_MODELS_CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (Array.isArray(cached) && cached.length > 0) {
+          const clean = cached.filter((m) => m && m.id && m.id !== 'auto' && !RETIRED_MODELS.has(m.id) && m.status !== 404);
+          if (clean.length > 0) return [AVAILABLE_MODELS[0], ...clean];
+        }
+      }
+    } catch {}
+    return AVAILABLE_MODELS;
   }
 
   global.DocCheckAI = {
     AVAILABLE_MODELS,
+    getInitialModelsList,
     getPreferredModel,
     setPreferredModel,
     estimateVerifySeconds,
