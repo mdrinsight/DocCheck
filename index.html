@@ -8343,7 +8343,7 @@
         initIcons();
       }
 
-      let insp = { page: 1, total: 1, zoom: 1, _appliedZoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '', dlSelectedAnnIds: new Set() };
+      let insp = { page: 1, total: 1, zoom: 1, _appliedZoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], visualRectsByAnnId: {}, renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '', dlSelectedAnnIds: new Set() };
       function syncZoomSelect(z) {
         const sel = document.getElementById('inspector-zoom-level');
         if (!sel) return;
@@ -8526,7 +8526,8 @@
           const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
           const fontH = Math.hypot(tx[2], tx[3]) || 14;
           const x = tx[4];
-          const yTop = tx[5] - fontH * 0.9;
+          const yTop = tx[5] - fontH * 0.80;
+          const yMid = tx[5] - fontH * 0.30;
           const w = it.width > 0 ? (it.width * scale) : Math.max(18, rawStr.length * fontH * 0.52);
           const st = it.fontName && styles[it.fontName] ? styles[it.fontName] : null;
           rawTokens.push({
@@ -8534,16 +8535,17 @@
             trimStr,
             trimOffset,
             top: (yTop / viewport.height) * 100,
+            midY: (yMid / viewport.height) * 100,
             left: (x / viewport.width) * 100,
             right: ((x + w) / viewport.width) * 100,
-            height: ((fontH * 1.15) / viewport.height) * 100,
+            height: ((fontH * 1.04) / viewport.height) * 100,
             fontFamily: (st && st.fontFamily) || 'sans-serif'
           });
         });
 
         const groupedLines = [];
         rawTokens.forEach((tk) => {
-          const match = groupedLines.find((g) => Math.abs(g.top - tk.top) < 0.85);
+          const match = groupedLines.find((g) => Math.abs(g.midY - tk.midY) < 0.58);
           if (match) {
             match.tokens.push(tk);
             match.top = Math.min(match.top, tk.top);
@@ -8553,6 +8555,7 @@
           } else {
             groupedLines.push({
               top: tk.top,
+              midY: tk.midY,
               left: tk.left,
               right: tk.right,
               height: tk.height,
@@ -8608,8 +8611,18 @@
         const kws = [];
         const annObj = (annOrLabel && typeof annOrLabel === 'object') ? annOrLabel : null;
         const label = annObj ? (annObj.label || '') : String(annOrLabel || '');
-        if (annObj && annObj.matchedText) kws.push(String(annObj.matchedText).trim());
-        if (annObj && annObj.errorNote) kws.push(String(annObj.errorNote).trim());
+        const matchedTxt = annObj && annObj.matchedText ? String(annObj.matchedText).trim() : '';
+        const errNoteTxt = annObj && annObj.errorNote ? String(annObj.errorNote).trim() : '';
+        if (matchedTxt) {
+          kws.push(matchedTxt);
+          const stripped = matchedTxt.replace(/\([^()]*\)\s*$/, '').trim();
+          if (stripped && stripped.length >= 3) kws.push(stripped);
+        }
+        if (errNoteTxt) {
+          kws.push(errNoteTxt);
+          const strippedNote = errNoteTxt.replace(/\([^()]*\)\s*$/, '').trim();
+          if (strippedNote && strippedNote.length >= 3) kws.push(strippedNote);
+        }
         const l = String(label || '').toLowerCase();
         if (/amount|total|mismatch|price|\$/i.test(l) && d && d.total && d.total !== 'Pending AI Read') {
           kws.push(d.total, d.total.replace(/\.00$/, ''));
@@ -8625,9 +8638,13 @@
           const m = d.seal.match(/[—(]\s*([^)]+)/);
           if (m && m[1]) kws.push(m[1].trim());
         }
-        const numHits = String(label || '').match(/[\$€£]?\d[\d,.]{1,}/g) || [];
-        numHits.forEach((n) => kws.push(n, n.replace(/^[\$€£]/, '')));
-        String(label || '').split(/[^a-zA-Z0-9]+/).forEach((w) => {
+        const combinedHint = `${label} ${matchedTxt} ${errNoteTxt}`;
+        const numHits = combinedHint.match(/(?:INR|USD|EUR|GBP|AED|SGD|[\$€£₹])?\s*\d[\d,.]{1,}/gi) || [];
+        numHits.forEach((n) => {
+          const t = n.trim();
+          kws.push(t, t.replace(/^[\$€£₹]\s*/, ''), t.replace(/\.00$/, ''));
+        });
+        combinedHint.split(/[^a-zA-Z0-9]+/).forEach((w) => {
           if (w.length >= 5 && !/^(error|check|match|issue|found|wrong|valid|invalid|should|mismatch|document|invoice|quotation|purchase|gatestamp|total|amount|authority|designation|approved|timing|before|after|super)$/i.test(w)) kws.push(w);
         });
         return [...new Set(kws.filter((k) => k && k.length >= 3))];
@@ -8700,6 +8717,181 @@
         return null;
       }
 
+      function buildVisualInkSnaps(sourceEl, annotations, page = 1) {
+        const out = {};
+        const list = Array.isArray(annotations) ? annotations.filter((a) => (!a.page || Number(a.page) === Number(page)) && Array.isArray(a.bbox) && a.bbox.length === 4) : [];
+        if (!sourceEl || !list.length) return out;
+        try {
+          const srcW = sourceEl.naturalWidth || sourceEl.width || 0;
+          const srcH = sourceEl.naturalHeight || sourceEl.height || 0;
+          if (!srcW || !srcH) return out;
+          const scale = srcW > 720 ? (720 / srcW) : 1;
+          const W = Math.max(120, Math.round(srcW * scale));
+          const H = Math.max(160, Math.round(srcH * scale));
+          const scanCanvas = document.createElement('canvas');
+          scanCanvas.width = W;
+          scanCanvas.height = H;
+          const sctx = scanCanvas.getContext('2d', { willReadFrequently: true });
+          sctx.fillStyle = '#FFFFFF';
+          sctx.fillRect(0, 0, W, H);
+          sctx.drawImage(sourceEl, 0, 0, W, H);
+          const data = sctx.getImageData(0, 0, W, H).data;
+          const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+          const maxGapPx = Math.max(4, Math.round((20 / 1000) * W));
+
+          list.forEach((a) => {
+            const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
+            if (![ymin, xmin, ymax, xmax].every(Number.isFinite) || ymax <= ymin || xmax <= xmin) return;
+            const winY0 = Math.floor((clamp(ymin - 85, 0, 1000) / 1000) * H);
+            const winY1 = Math.ceil((clamp(ymax + 85, 0, 1000) / 1000) * H);
+            const winX0 = Math.floor((clamp(xmin - 90, 0, 1000) / 1000) * W);
+            const winX1 = Math.ceil((clamp(xmax + 90, 0, 1000) / 1000) * W);
+            const scanX0 = Math.floor((clamp(xmin - 220, 0, 1000) / 1000) * W);
+            const scanX1 = Math.ceil((clamp(xmax + 220, 0, 1000) / 1000) * W);
+            if (winY1 <= winY0 || winX1 <= winX0 || scanX1 <= scanX0) return;
+
+            const lumas = [];
+            for (let y = winY0; y < winY1; y += 3) {
+              for (let x = winX0; x < winX1; x += 3) {
+                const off = (y * W + x) * 4;
+                lumas.push(0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2]);
+              }
+            }
+            if (!lumas.length) return;
+            lumas.sort((p, q) => p - q);
+            const bgLuma = lumas[Math.floor(lumas.length * 0.85)] || 248;
+            const inkThresh = Math.min(bgLuma - 36, bgLuma * 0.82);
+
+            const rowHasInk = new Uint8Array(winY1 - winY0);
+            const winW = Math.max(1, winX1 - winX0);
+            for (let y = winY0; y < winY1; y++) {
+              let dark = 0;
+              let curRun = 0;
+              let maxRun = 0;
+              for (let x = winX0; x < winX1; x++) {
+                const off = (y * W + x) * 4;
+                const luma = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+                if (luma < inkThresh) {
+                  dark++;
+                  curRun++;
+                  if (curRun > maxRun) maxRun = curRun;
+                } else {
+                  curRun = 0;
+                }
+              }
+              const isSolidRule = maxRun > winW * 0.65 && dark <= maxRun + 4;
+              if (dark >= 2 && !isSolidRule) rowHasInk[y - winY0] = 1;
+            }
+
+            const bands = [];
+            let inB = false;
+            let bStart = 0;
+            let gapCount = 0;
+            for (let i = 0; i < rowHasInk.length; i++) {
+              if (rowHasInk[i]) {
+                if (!inB) { inB = true; bStart = winY0 + i; }
+                gapCount = 0;
+              } else if (inB) {
+                gapCount++;
+                if (gapCount > 1) {
+                  bands.push([bStart, winY0 + i - gapCount]);
+                  inB = false;
+                }
+              }
+            }
+            if (inB) bands.push([bStart, winY1 - 1]);
+
+            const boxCenterY = (ymin + ymax) / 2;
+            let bestRect = null;
+            let bestScore = -Infinity;
+
+            bands.forEach(([py0, py1]) => {
+              const uTop = (py0 / H) * 1000;
+              const uBot = ((py1 + 1) / H) * 1000;
+              const uH = uBot - uTop;
+              if (uH < 4 || uH > 120) return;
+
+              const colInk = new Uint8Array(scanX1 - scanX0);
+              for (let x = scanX0; x < scanX1; x++) {
+                for (let y = py0; y <= py1; y++) {
+                  const off = (y * W + x) * 4;
+                  const luma = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+                  if (luma < inkThresh) { colInk[x - scanX0] = 1; break; }
+                }
+              }
+              const segs = [];
+              let inS = false;
+              let sStart = 0;
+              let sGap = 0;
+              for (let i = 0; i < colInk.length; i++) {
+                if (colInk[i]) {
+                  if (!inS) { inS = true; sStart = scanX0 + i; }
+                  sGap = 0;
+                } else if (inS) {
+                  sGap++;
+                  if (sGap > maxGapPx) {
+                    segs.push([sStart, scanX0 + i - sGap + 1]);
+                    inS = false;
+                  }
+                }
+              }
+              if (inS) segs.push([sStart, scanX1]);
+
+              const allOverlapping = segs.filter(([sx0, sx1]) => {
+                const uL = (sx0 / W) * 1000;
+                const uR = (sx1 / W) * 1000;
+                return Math.min(xmax, uR) > Math.max(xmin, uL);
+              });
+              const candidates = [...segs];
+              if (allOverlapping.length > 1) {
+                candidates.push([allOverlapping[0][0], allOverlapping[allOverlapping.length - 1][1]]);
+              }
+
+              candidates.forEach(([sx0, sx1]) => {
+                const uL = (sx0 / W) * 1000;
+                const uR = (sx1 / W) * 1000;
+                const hInter = Math.max(0, Math.min(xmax, uR) - Math.max(xmin, uL));
+                if (hInter <= 0) return;
+                const hUnion = Math.max(xmax, uR) - Math.min(xmin, uL);
+                const hIoU = hInter / Math.max(1, hUnion);
+                const vOverlap = Math.max(0, Math.min(ymax, uBot) - Math.max(ymin, uTop));
+                const yDist = Math.abs((uTop + uBot) / 2 - boxCenterY);
+
+                let score = hIoU * 100;
+                if (vOverlap > 0) score += (vOverlap / Math.max(1, ymax - ymin)) * 45;
+                score -= yDist * 0.45;
+                if (uL >= xmin - 16 && uR <= xmax + 16) score += 12;
+                if ((uR - uL) < 12 && (xmax - xmin) > 40) score -= 25;
+
+                // Preserve partial-line horizontal sub-slices when bbox already overlaps the target line
+                let finalL = uL;
+                let finalR = uR;
+                if (vOverlap > 0 && uL < xmin - 35 && (xmax - xmin) / Math.max(1, uR - uL) < 0.72) {
+                  finalL = Math.max(uL, xmin - 8);
+                  finalR = Math.min(uR, xmax + 8);
+                  score = Math.max(score, 80 + (vOverlap / Math.max(1, ymax - ymin)) * 40);
+                }
+
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestRect = {
+                    top: uTop / 10,
+                    left: finalL / 10,
+                    width: Math.max(1.2, (finalR - finalL) / 10),
+                    height: Math.max(0.8, uH / 10)
+                  };
+                }
+              });
+            });
+
+            if (bestRect && bestScore >= 25) {
+              out[a.id] = bestRect;
+            }
+          });
+        } catch { }
+        return out;
+      }
+
       function resolveDocAnnotationRects(d, textLines, opts = {}) {
         const anns = d && Array.isArray(d.annotations) ? d.annotations : [];
         const page = Number(opts.page) || 1;
@@ -8707,6 +8899,7 @@
         const highlightMode = opts.highlightMode || 'all';
         const selectedAnnId = opts.selectedAnnId || null;
         const selectedIds = opts.selectedIds instanceof Set ? opts.selectedIds : null;
+        const visualRects = opts.visualRects && typeof opts.visualRects === 'object' ? opts.visualRects : null;
         const forceShowAll = Boolean(opts.forceShowAll);
         const pageAnns = anns.filter((a) => !a.page || Number(a.page) === page);
         const lines = Array.isArray(textLines) ? textLines : [];
@@ -8722,10 +8915,18 @@
           { top: 62, left: 8, width: 82, height: 6 }
         ];
         const isBox = shapeMode === 'box';
-        const padX = isBox ? 0.75 : 1.75;
-        const padY = isBox ? 0.32 : 0.42;
-        const minW = isBox ? 7 : 9;
-        const minH = isBox ? 2.4 : 2.9;
+        const padX = isBox ? 0.68 : 1.45;
+        const padY = isBox ? 0.24 : 0.32;
+        const minW = isBox ? 6 : 8;
+        const minH = isBox ? 1.85 : 2.15;
+
+        const centerWrapRect = (rawTop, rawLeft, rawW, rawH, px, py, mw, mh) => {
+          const targetW = Math.min(98, Math.max(mw, rawW + px * 2));
+          const targetH = Math.min(42, Math.max(mh, rawH + py * 2));
+          const left = Math.max(0.5, Math.min(99 - targetW, (rawLeft + rawW / 2) - targetW / 2));
+          const top = Math.max(0.5, Math.min(99 - targetH, (rawTop + rawH / 2) - targetH / 2));
+          return { top, left, width: targetW, height: targetH };
+        };
 
         const findBestTextHit = (a, kws) => {
           if (!lines.length || !kws.length) return null;
@@ -8733,13 +8934,17 @@
           if (Array.isArray(a.bbox) && a.bbox.length === 4) {
             bboxYMid = (Number(a.bbox[0]) + Number(a.bbox[2])) / 20;
           }
+          const matchedClean = String(a.matchedText || '').replace(/\([^()]*\)\s*$/, '').trim().toLowerCase();
+          const errClean = String(a.errorNote || '').replace(/\([^()]*\)\s*$/, '').trim().toLowerCase();
           let best = null;
           let bestScore = 0;
           lines.forEach((tr) => {
-            const lower = tr.text.toLowerCase();
+            const lower = tr.text.toLowerCase().replace(/\s+/g, ' ');
             let s = 0;
+            if (matchedClean.length >= 4 && lower.includes(matchedClean)) s += 28;
+            if (errClean.length >= 3 && lower.includes(errClean)) s += 18;
             kws.forEach((k) => {
-              const kl = k.toLowerCase();
+              const kl = k.toLowerCase().replace(/\s+/g, ' ');
               if (lower.includes(kl)) s += Math.min(10, kl.length);
             });
             if (s > 0 && /\([^()]*\b(error|mismatch|missing|invalid|unapproved|unauthorized|not\s+in|before|after|exceed|late|fail|wrong|warning|discrepancy|expired|conflict|rejected)\b[^()]*\)/i.test(tr.text)) {
@@ -8769,14 +8974,11 @@
           let badgeMode = 'left';
           const kws = extractDocKeywords(a, d);
           const textHit = findBestTextHit(a, kws);
+          const visHit = !textHit && visualRects && visualRects[a.id] ? visualRects[a.id] : null;
           if (textHit) {
-            // Outer red circle/box wraps the FULL error line so users see full context
-            const top = Math.max(0.8, textHit.top - padY);
-            const left = Math.max(0.8, textHit.left - padX);
-            const width = Math.min(98 - left, Math.max(minW, textHit.width + padX * 2));
-            const height = Math.min(42, Math.max(minH, textHit.height + padY * 2));
-            rect = { top, left, width, height };
-            badgeMode = (left + width < 91) ? 'right' : (left >= 5 ? 'left' : 'top');
+            // Outer red circle/box wraps the FULL error line symmetrically centered on text
+            rect = centerWrapRect(textHit.top, textHit.left, textHit.width, textHit.height, padX, padY, minW, minH);
+            badgeMode = (rect.left + rect.width < 91) ? 'right' : (rect.left >= 5 ? 'left' : 'top');
 
             // Inner red-ink filter covers ONLY the error note / wrong value inside the circle
             const subSpan = findErrorSubSpan(textHit.text, a.label, d, kws);
@@ -8802,30 +9004,29 @@
                 rightInkPad = Math.min(0.22, Math.max(0.04, gapRight * 0.42));
               }
 
-              const inkLeft = Math.max(left, subRect.left - leftInkPad);
-              const inkWidth = Math.max(1.0, Math.min(left + width - inkLeft, subRect.width + leftInkPad + rightInkPad));
-              const relLeft = Math.max(0, ((inkLeft - left) / width) * 100);
-              const relWidth = Math.max(2, Math.min(100 - relLeft, (inkWidth / width) * 100));
+              const inkLeft = Math.max(rect.left, subRect.left - leftInkPad);
+              const inkWidth = Math.max(1.0, Math.min(rect.left + rect.width - inkLeft, subRect.width + leftInkPad + rightInkPad));
+              const relLeft = Math.max(0, ((inkLeft - rect.left) / rect.width) * 100);
+              const relWidth = Math.max(2, Math.min(100 - relLeft, (inkWidth / rect.width) * 100));
               inkStyle = { leftPct: relLeft, widthPct: relWidth };
             }
+          } else if (visHit) {
+            // Visually snapped directly onto rendered ink pixels (rasterized PDFs & scanned images)
+            const vPadX = isBox ? 0.72 : 1.55;
+            const vPadY = isBox ? 0.30 : 0.40;
+            rect = centerWrapRect(visHit.top, visHit.left, visHit.width, visHit.height, vPadX, vPadY, minW, minH);
+            badgeMode = (rect.left + rect.width < 91) ? 'right' : (rect.left >= 5 ? 'left' : 'top');
           } else if (Array.isArray(a.bbox) && a.bbox.length === 4) {
             const [ymin, xmin, ymax, xmax] = a.bbox.map(Number);
             const rawTop = Math.max(0, ymin / 10);
             const rawLeft = Math.max(0, xmin / 10);
             const rawW = Math.max(3, (xmax - xmin) / 10);
-            const rawH = Math.max(1.5, (ymax - ymin) / 10);
-            const bPadX = isBox ? 1.15 : 2.15;
-            const bPadY = isBox ? 0.55 : 0.75;
-            const bMinW = isBox ? 8 : 11;
-            const bMinH = isBox ? 2.7 : 3.3;
-            const top = Math.max(0.8, rawTop - bPadY);
-            const left = Math.max(0.8, rawLeft - bPadX);
-            rect = {
-              top,
-              left,
-              width: Math.min(98 - left, Math.max(bMinW, rawW + bPadX * 2)),
-              height: Math.min(98 - top, Math.max(bMinH, rawH + bPadY * 2))
-            };
+            const rawH = Math.max(1.2, (ymax - ymin) / 10);
+            const bPadX = isBox ? 0.85 : 1.65;
+            const bPadY = isBox ? 0.32 : 0.44;
+            const bMinW = isBox ? 7 : 9;
+            const bMinH = isBox ? 2.1 : 2.5;
+            rect = centerWrapRect(rawTop, rawLeft, rawW, rawH, bPadX, bPadY, bMinW, bMinH);
             badgeMode = (rect.left + rect.width < 91) ? 'right' : (rect.left >= 5 ? 'left' : 'top');
           }
           if (!rect) {
@@ -8879,7 +9080,7 @@
 
         const annEntries = anns.map((a) => ({
           label: String(a.label || ''),
-          kws: extractDocKeywords(a.label, d)
+          kws: extractDocKeywords(a, d)
         }));
 
         return src.split('\n').map((line) => {
@@ -8934,7 +9135,8 @@
           page: insp.page,
           shapeMode: insp.shapeMode,
           highlightMode: insp.highlightMode,
-          selectedAnnId: insp.selectedAnnId
+          selectedAnnId: insp.selectedAnnId,
+          visualRects: insp.visualRectsByAnnId
         });
 
         layer.innerHTML = renderAnnotationMarkersHtml(resolved, shapeMode, insp.highlightMode, insp.selectedAnnId);
@@ -8958,6 +9160,9 @@
 
         const textContent = await page.getTextContent();
         insp.pageTextRects = buildGroupedPdfLines(textContent, viewport, scale);
+        insp.visualRectsByAnnId = insp.pageTextRects.length
+          ? {}
+          : buildVisualInkSnaps(canvas, insp.docData && insp.docData.annotations, pageNum);
         renderDocAnnotations(insp.docData);
       }
 
@@ -9036,6 +9241,7 @@
         }
         insp.pdfDoc = null;
         insp.pageTextRects = [];
+        insp.visualRectsByAnnId = {};
 
         if (!d || !d.storagePath || !window.DocCheckDB || !window.DocCheckDB.isReady()) {
           renderDocAnnotations(d);
@@ -9084,14 +9290,25 @@
 
           if (imgExts.includes(ext)) {
             await new Promise((resolve, reject) => {
+              let triedNoCors = false;
+              imgEl.crossOrigin = 'anonymous';
               imgEl.onload = resolve;
-              imgEl.onerror = reject;
+              imgEl.onerror = (err) => {
+                if (!triedNoCors) {
+                  triedNoCors = true;
+                  imgEl.removeAttribute('crossorigin');
+                  imgEl.src = signedUrl;
+                  return;
+                }
+                reject(err);
+              };
               imgEl.src = signedUrl;
             });
             if (seq !== insp.renderSeq) return;
             fallback.hidden = true;
             mediaWrap.hidden = false;
             imgEl.hidden = false;
+            insp.visualRectsByAnnId = buildVisualInkSnaps(imgEl, d.annotations, 1);
             renderDocAnnotations(d);
             return;
           }
@@ -10435,6 +10652,7 @@
                   shapeMode: insp.shapeMode,
                   highlightMode: activeMode,
                   selectedAnnId: insp.selectedAnnId,
+                  visualRects: insp.visualRectsByAnnId,
                   forceShowAll: insp.highlightMode === 'none'
                 });
                 instantMarksCount = resolved.length;
@@ -10448,6 +10666,7 @@
               shapeMode: insp.shapeMode,
               highlightMode: activeMode,
               selectedAnnId: insp.selectedAnnId,
+              visualRects: insp.visualRectsByAnnId,
               forceShowAll: insp.highlightMode === 'none'
             });
             instantMarksCount = resolved.length;
@@ -10482,6 +10701,7 @@
             lineSubSpanToRect,
             extractDocKeywords,
             findErrorSubSpan,
+            buildVisualInkSnaps,
             resolveDocAnnotationRects,
             renderAnnotationMarkersHtml,
             renderHighlightableText,
@@ -10565,7 +10785,8 @@ function showRawFallback(msg){
         await page.render({canvasContext:c.getContext('2d'),viewport:viewport}).promise;
         var tc=await page.getTextContent();
         var lines=buildGroupedPdfLines(tc,viewport,scale);
-        var res=resolveDocAnnotationRects(cfg.docData,lines,{page:p,shapeMode:cfg.shapeMode,highlightMode:cfg.highlightMode,selectedAnnId:cfg.selectedAnnId,forceShowAll:cfg.forceShowAll});
+        var visRects=lines.length?null:buildVisualInkSnaps(c,cfg.docData&&cfg.docData.annotations,p);
+        var res=resolveDocAnnotationRects(cfg.docData,lines,{page:p,shapeMode:cfg.shapeMode,highlightMode:cfg.highlightMode,selectedAnnId:cfg.selectedAnnId,visualRects:visRects,forceShowAll:cfg.forceShowAll});
         markCount+=res.resolved.length;
         var mHtml=renderAnnotationMarkersHtml(res.resolved,res.shapeMode,cfg.highlightMode,cfg.selectedAnnId);
         htmlList.push('<div class="page-frame"><img src="'+c.toDataURL('image/png')+'" alt="Page '+p+'" /><div class="annotation-layer">'+mHtml+'</div>'+(pdf.numPages>1?'<span class="page-tag">Page '+p+' / '+pdf.numPages+'</span>':'')+'</div>');
@@ -10739,12 +10960,14 @@ ${scClose}
         const ctx = canvas.getContext('2d');
         const cw = canvas.width;
         const ch = canvas.height;
+        const visualRects = (pageLines && pageLines.length) ? null : buildVisualInkSnaps(canvas, d && d.annotations, pageNum);
         const { resolved, shapeMode } = resolveDocAnnotationRects(d, pageLines, {
           page: pageNum,
           shapeMode: opts.shapeMode || insp.shapeMode || 'circle',
           highlightMode: 'all',
           selectedAnnId: '',
           selectedIds: opts.selectedIds instanceof Set ? opts.selectedIds : null,
+          visualRects,
           forceShowAll: true
         });
         const isBox = shapeMode === 'box';
@@ -10836,7 +11059,7 @@ ${scClose}
             id: a.id,
             idx: idx + 1,
             label: String(a.label || ''),
-            kws: extractDocKeywords(a.label, d)
+            kws: extractDocKeywords(a, d)
           }))
           .filter((entry) => !hasFilter || selectedIds.has(entry.id));
 
@@ -12103,8 +12326,8 @@ ${scClose}
         renderAvailableModels();
         renderAuthorities();
         renderDashboard();
-        loadProject('PRJ-01');
-        loadDoc('DOC-01');
+        loadProject(DEMO_PROJECTS['PRJ-01'] ? 'PRJ-01' : '');
+        loadDoc(DEMO_DOCS['DOC-01'] ? 'DOC-01' : '');
         initIcons();
         await syncFromSupabase(false);
         if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.subscribeLiveUpdates === 'function') {
