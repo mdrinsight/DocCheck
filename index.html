@@ -624,7 +624,7 @@
       gap: 6px;
       height: 30px;
       padding: 0 10px;
-      max-width: 156px;
+      max-width: 165px;
       border-radius: 999px;
       border: 1px solid var(--blue-border);
       background: var(--blue-soft);
@@ -4731,16 +4731,43 @@
       }
 
       .past-navbar {
-        padding: 0 8px 0 11px;
-        gap: 5px;
+        padding: 0 8px 0 10px;
+        gap: 6px;
       }
 
       .past-nav-brand {
-        font-size: 0.92rem;
+        font-size: 0.9rem;
+        flex-shrink: 0;
       }
 
       .nav-left-cluster {
-        gap: 6px;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .past-nav-actions {
+        gap: 4px;
+        flex: 0 1 auto;
+        min-width: 0;
+        justify-content: flex-end;
+      }
+
+      .theme-toggle-btn,
+      .nav-orb-btn {
+        width: 29px;
+        height: 29px;
+      }
+
+      .theme-toggle-btn svg,
+      .nav-orb-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .past-nav-project {
+        width: 29px;
+        height: 29px;
+        min-height: 29px;
       }
 
       .card {
@@ -4874,6 +4901,13 @@
 
       .project-row-title {
         font-size: 0.87rem;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
       .attention-item {
@@ -4895,19 +4929,41 @@
         font-size: 1.45rem;
       }
 
+      body[data-nav-dock="top"].is-nav-ai-active .app-main,
+      body[data-nav-dock="left"].is-nav-ai-active .app-main,
+      body[data-nav-dock="right"].is-nav-ai-active .app-main {
+        padding-top: 112px !important;
+      }
+
+      body[data-nav-dock] .past-nav-pill.is-ai-active .past-nav-glass,
+      .past-nav-pill.is-ai-active .past-nav-glass {
+        border-radius: 20px;
+      }
+
+      body[data-nav-dock] .past-nav-pill.is-ai-active .past-navbar,
+      .past-nav-pill.is-ai-active .past-navbar {
+        align-items: flex-start;
+        padding: 9px 10px 42px;
+      }
+
       .nav-ai-pill {
-        max-width: 98px;
-        height: 28px;
-        padding: 0 7px;
-        font-size: 9.5px;
-        gap: 4px;
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 9px;
+        max-width: none;
+        width: auto;
+        height: 26px;
+        padding: 0 12px;
+        font-size: 10.5px;
+        line-height: 1.2;
+        gap: 5px;
+        justify-content: center;
       }
 
       .nav-ai-dot {
-        width: 8px;
-        height: 8px;
-      }
-        font-size: 1.48rem;
+        width: 7px;
+        height: 7px;
       }
 
       .pd-recheck-cluster {
@@ -5016,9 +5072,47 @@
       }
 
       .past-nav-project {
-        width: 34px;
+        width: 29px;
+        height: 29px;
+        min-height: 29px;
         padding: 0;
         justify-content: center;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .past-navbar {
+        padding: 0 6px 0 8px;
+        gap: 4px;
+      }
+
+      .past-nav-brand {
+        font-size: 0.86rem;
+      }
+
+      .nav-left-cluster {
+        gap: 4px;
+      }
+
+      .past-nav-actions {
+        gap: 3px;
+      }
+
+      .theme-toggle-btn,
+      .nav-orb-btn,
+      .past-nav-project {
+        width: 27px;
+        height: 27px;
+        min-height: 27px;
+      }
+
+      .nav-ai-pill {
+        left: 8px;
+        right: 8px;
+        bottom: 7px;
+        height: 24px;
+        padding: 0 8px;
+        font-size: 9.5px;
       }
     }
 
@@ -6943,6 +7037,7 @@
       }
 
       function renderNavbarAiPill() {
+        const navPillEl = document.getElementById('navPill');
         const pill = document.getElementById('nav-ai-pill');
         const txt = document.getElementById('nav-ai-pill-text');
         const fill = document.getElementById('nav-ai-pill-fill');
@@ -6951,15 +7046,21 @@
         if (pill) pill.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
         if (edgeBar) edgeBar.classList.remove('is-done-pass', 'is-done-fail', 'is-done-review');
 
+        const setActiveFlag = (on) => {
+          if (navPillEl && navPillEl.classList) navPillEl.classList.toggle('is-ai-active', Boolean(on));
+          if (document.body && document.body.classList) document.body.classList.toggle('is-nav-ai-active', Boolean(on));
+        };
+
         if (aiBgJobs.size > 0) {
           const firstKey = aiBgJobs.keys().next().value;
           const snap = getAiJobSnapshot(firstKey);
           const countPrefix = aiBgJobs.size > 1 ? `${aiBgJobs.size} AI · ` : '';
           const pct = snap ? snap.pct : 25;
+          setActiveFlag(true);
           if (pill && txt && fill) {
             pill.hidden = false;
             pill.dataset.jobProject = firstKey;
-            txt.textContent = snap ? `${countPrefix}${aiBgJobs.size > 1 ? snap.shortLabel : snap.pillText}` : 'AI Checking...';
+            txt.textContent = snap ? `${countPrefix}${snap.pillText}` : 'AI Checking...';
             fill.style.width = `${pct}%`;
           }
           if (edgeBar && edgeFill) {
@@ -6974,12 +7075,19 @@
             ? 'is-done-pass'
             : (aiBgFlash.status === 'FAILED' ? 'is-done-fail' : 'is-done-review');
           const stShort = aiBgFlash.status === 'PASSED' ? '✓ Pass' : (aiBgFlash.status === 'FAILED' ? '✕ Fail' : '! Review');
+          const isMobileScreen = typeof window !== 'undefined' && window.innerWidth <= 640;
+          setActiveFlag(!isMobileScreen);
           if (pill && txt && fill) {
-            pill.hidden = false;
-            pill.dataset.jobProject = aiBgFlash.projectCode || '';
-            pill.classList.add(stCls);
-            txt.textContent = `${aiBgFlash.projectCode} · ${stShort}`;
-            fill.style.width = '100%';
+            if (isMobileScreen) {
+              pill.hidden = true;
+              pill.dataset.jobProject = '';
+            } else {
+              pill.hidden = false;
+              pill.dataset.jobProject = aiBgFlash.projectCode || '';
+              pill.classList.add(stCls);
+              txt.textContent = `${aiBgFlash.projectCode} · ${stShort}`;
+              fill.style.width = '100%';
+            }
           }
           if (edgeBar && edgeFill) {
             edgeBar.hidden = false;
@@ -6989,6 +7097,7 @@
           return;
         }
 
+        setActiveFlag(false);
         if (pill) {
           pill.hidden = true;
           pill.dataset.jobProject = '';
@@ -7070,8 +7179,10 @@
         tickAiProgressUi();
       }
 
-      function finishAiJob(projectCode, { status, error } = {}) {
+      function finishAiJob(projectCode, { status, name, error } = {}) {
         if (!projectCode) return;
+        const prevJob = aiBgJobs.get(projectCode);
+        const flashName = name || (prevJob && prevJob.name) || (DEMO_PROJECTS[projectCode] && DEMO_PROJECTS[projectCode].name) || '';
         aiBgJobs.delete(projectCode);
         activeVerifyInFlight.delete(projectCode);
         if (aiBgJobs.size === 0 && aiBgTickerId) {
@@ -7079,7 +7190,7 @@
           aiBgTickerId = null;
         }
         if (status) {
-          aiBgFlash = { projectCode, status: String(status).toUpperCase(), error: Boolean(error) };
+          aiBgFlash = { projectCode, name: flashName, status: String(status).toUpperCase(), error: Boolean(error) };
           if (aiBgFlashTimer) clearTimeout(aiBgFlashTimer);
           aiBgFlashTimer = setTimeout(() => {
             aiBgFlash = null;
