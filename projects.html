@@ -184,8 +184,10 @@
             <span id="projects-select-count-label">Select Projects</span>
           </label>
           <div id="projects-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
+            <select id="projects-bulk-model-select" class="select-input select-input--xs dc-bulk-model-select" data-model-sync="1" aria-label="AI model for bulk recheck" title="Select AI model"></select>
+            <button type="button" id="projects-bulk-recheck-btn" class="btn btn--primary btn--xs" data-recheck-mode="master" title="High models · Deep micro-error check (has limits)">Master Recheck</button>
+            <button type="button" id="projects-bulk-fast-btn" class="btn btn--secondary btn--xs" data-recheck-mode="fast" title="Capable fast models · Regular check (no daily limit)">Fast Recheck</button>
             <button type="button" id="projects-bulk-clear-btn" class="btn btn--ghost btn--xs">Clear</button>
-            <button type="button" id="projects-bulk-recheck-btn" class="btn btn--primary btn--xs">Recheck AI</button>
             <button type="button" id="projects-bulk-delete-btn" class="btn btn--primary btn--xs" style="background:var(--red-solid);border-color:var(--red-solid);">Delete Selected</button>
           </div>
         </div>

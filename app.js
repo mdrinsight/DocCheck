@@ -13,7 +13,7 @@
     settings: 'settings.html'
   };
 
-  const SHARED_SUBVIEWS_HTML = "<!-- =======================================================================\r\n         VIEW 4: DOCUMENTS REPOSITORY (MAX MINIMAL)\r\n         ======================================================================= -->\r\n    <section id=\"view-documents\" class=\"view-panel\" data-view=\"documents\" aria-labelledby=\"documents-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"documents-heading\" class=\"view-title\">Submitted Documents</h1>\r\n          <p class=\"view-subtitle\">Automatically classified by AI as Quotation, Invoice, Purchase, or Gatestamp.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--primary btn--sm\" data-view-target=\"upload\">+ Upload Files / ZIP</button>\r\n      </div>\r\n\r\n      <div class=\"card\">\r\n        <div class=\"filter-bar\">\r\n          <div class=\"filter-pills\" id=\"documents-tab-pills\">\r\n            <button type=\"button\" class=\"filter-pill is-active\" data-doc-filter=\"all\">All</button>\r\n            <button type=\"button\" class=\"filter-pill\" data-doc-filter=\"failed\">Failed Only</button>\r\n            <button type=\"button\" class=\"filter-pill\" data-doc-filter=\"passed\">Passed</button>\r\n          </div>\r\n          <div class=\"search-field\">\r\n            <label for=\"documents-search-input\" class=\"sr-only\">Search file, folder, ZIP, or project</label>\r\n            <i class=\"lucide-icon search-field__icon\" data-lucide=\"search\" aria-hidden=\"true\"></i>\r\n            <input type=\"search\" id=\"documents-search-input\" class=\"search-field__input\"\r\n              placeholder=\"Search file, folder, .zip, or project...\">\r\n            <button type=\"button\" id=\"documents-search-clear\" class=\"search-field__clear\" aria-label=\"Clear search\" hidden>&times;</button>\r\n            <button type=\"button\" id=\"documents-search-submit\" class=\"search-field__submit\" aria-label=\"Search\">Search</button>\r\n          </div>\r\n        </div>\r\n\r\n        <div id=\"documents-tbody\" class=\"projects-grid\"></div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 5: FAILED DOCUMENTS (MAX MINIMAL + PER-DOCUMENT REPLACE)\r\n         ======================================================================= -->\r\n    <section id=\"view-failed-documents\" class=\"view-panel\" data-view=\"failed-documents\"\r\n      aria-labelledby=\"failed-docs-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"failed-docs-heading\" class=\"view-title\">Failed Documents</h1>\r\n          <p class=\"view-subtitle\">Documents marked FAILED by AI — inspect errors or replace any specific file below.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--secondary btn--sm\" data-nav-back=\"1\">← Back</button>\r\n      </div>\r\n\r\n      <div class=\"card\">\r\n        <div id=\"failed-docs-tbody\" class=\"projects-grid\"></div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 6: SUBMIT PROJECT / UPLOAD DOCUMENTS\r\n         ======================================================================= -->\r\n    <section id=\"view-upload\" class=\"view-panel\" data-view=\"upload\" aria-labelledby=\"upload-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"upload-heading\" class=\"view-title\">Submit Project</h1>\r\n          <p class=\"view-subtitle\">Upload 5, 15, or more documents individually or as a ZIP archive. AI extracts and\r\n            verifies automatically.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--ghost btn--sm\" data-nav-back=\"1\">← Back</button>\r\n      </div>\r\n\r\n      <div class=\"upload-layout\">\r\n        <form id=\"upload-project-form\" class=\"card upload-form-card\">\r\n          <div class=\"card-header\">\r\n            <h2 class=\"card-title\">1. Project Details</h2>\r\n            <span class=\"tag-chip tag-chip--blue\">Customer / Employee</span>\r\n          </div>\r\n          <div class=\"form-grid\">\r\n            <div class=\"form-group form-group--full\">\r\n              <label for=\"upload-project-name\" class=\"form-label\">Project Name</label>\r\n              <input type=\"text\" id=\"upload-project-name\" class=\"text-input\" placeholder=\"e.g., Riverview Solar Plant\"\r\n                required>\r\n            </div>\r\n            <div class=\"form-group\">\r\n              <label for=\"upload-submitter-type\" class=\"form-label\">Submitted By</label>\r\n              <select id=\"upload-submitter-type\" class=\"select-input\">\r\n                <option value=\"customer\">Customer</option>\r\n                <option value=\"employee\">Company Employee</option>\r\n              </select>\r\n            </div>\r\n            <div class=\"form-group\">\r\n              <label for=\"upload-client-name\" class=\"form-label\">Customer / Employee Name</label>\r\n              <input type=\"text\" id=\"upload-client-name\" class=\"text-input\" placeholder=\"e.g., GreenGrid Corp.\"\r\n                required>\r\n            </div>\r\n            <div class=\"form-group form-group--full\"\r\n              style=\"padding:12px;background:var(--bg-offwhite);border:1px solid var(--border-light);border-radius:10px;font-size:0.82rem;color:var(--text-slate);\">\r\n              <strong>Mandatory Documents Required:</strong> Quotation · Invoice · Purchase · Gatestamp\r\n            </div>\r\n          </div>\r\n        </form>\r\n\r\n        <section id=\"upload-live-result-card\" class=\"card upload-live-result\" aria-live=\"polite\" hidden>\r\n          <div class=\"upload-result-head\">\r\n            <div style=\"min-width:0;flex:1 1 180px;\">\r\n              <div class=\"eyebrow-row\" style=\"margin-bottom:4px;\">\r\n                <span class=\"tag-chip tag-chip--blue\">Latest Submission</span>\r\n                <span id=\"upload-result-code\" class=\"mono-id\">—</span>\r\n                <span id=\"upload-result-model\" class=\"tag-chip\">AI</span>\r\n              </div>\r\n              <h2 id=\"upload-result-title\" class=\"card-title\" style=\"overflow-wrap:anywhere;\">Verification Result</h2>\r\n            </div>\r\n            <div class=\"upload-result-score-wrap\">\r\n              <span id=\"upload-result-score\" class=\"upload-result-score\">—</span>\r\n              <span id=\"upload-result-badge\" class=\"status-badge status-badge--info\">PENDING</span>\r\n            </div>\r\n          </div>\r\n\r\n          <progress id=\"upload-result-bar\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          <p id=\"upload-result-note\" class=\"pd-status-note\">Waiting for verification...</p>\r\n\r\n          <div id=\"upload-result-measuring\" class=\"pd-measuring-grid\"></div>\r\n          <ul id=\"upload-result-checklist\" class=\"checklist-items\"></ul>\r\n\r\n          <div class=\"pd-hero-foot\">\r\n            <div class=\"pd-hero-foot-actions\">\r\n              <button type=\"button\" id=\"upload-result-recheck-btn\" class=\"btn btn--secondary btn--xs\">Recheck AI</button>\r\n              <button type=\"button\" id=\"upload-result-inspect-btn\" class=\"btn btn--secondary btn--xs\"\r\n                data-view-target=\"inspector\">Inspect Docs</button>\r\n              <button type=\"button\" id=\"upload-result-open-btn\" class=\"btn btn--primary btn--xs\"\r\n                data-view-target=\"project-detail\">Full Project →</button>\r\n            </div>\r\n            <button type=\"button\" id=\"upload-result-rules-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n              aria-controls=\"upload-result-rules-wrap\">Show Rules ▾</button>\r\n          </div>\r\n\r\n          <div id=\"upload-result-rules-wrap\" hidden>\r\n            <ul id=\"upload-result-rules-list\" class=\"rules-summary-list\"></ul>\r\n          </div>\r\n        </section>\r\n\r\n        <div class=\"upload-right-col\">\r\n          <div class=\"card\">\r\n            <div class=\"card-header\">\r\n              <h2 class=\"card-title\">2. Upload Documents, Folders, or ZIP</h2>\r\n              <span class=\"tag-chip\">Files · Folders · All Types</span>\r\n            </div>\r\n            <div id=\"upload-dropzone\" class=\"dropzone\" role=\"region\" aria-label=\"Upload dropzone\" tabindex=\"0\">\r\n              <input type=\"file\" id=\"upload-file-input\" class=\"sr-only\" multiple>\r\n              <input type=\"file\" id=\"upload-folder-input\" class=\"sr-only\" webkitdirectory directory multiple>\r\n              <input type=\"file\" id=\"upload-zip-input\" class=\"sr-only\" accept=\".zip,application/zip\">\r\n              <div class=\"dropzone__icon\" aria-hidden=\"true\"><i class=\"lucide-icon\" data-lucide=\"cloud-upload\"></i>\r\n              </div>\r\n              <h3 class=\"dropzone__title\">Drop scanned documents, folders, or ZIP here</h3>\r\n              <p class=\"dropzone__hint\">Whether individual files, entire folders, or ZIP archives, AI unpacks, reads via\r\n                OCR, and verifies every file automatically.</p>\r\n              <div class=\"dropzone__actions\">\r\n                <button type=\"button\" id=\"btn-select-files\" class=\"btn btn--primary btn--sm\">Select Files</button>\r\n                <button type=\"button\" id=\"btn-upload-folder\" class=\"btn btn--secondary btn--sm\">Upload Folder</button>\r\n                <button type=\"button\" id=\"btn-upload-zip\" class=\"btn btn--secondary btn--sm\">Upload ZIP</button>\r\n              </div>\r\n              <p id=\"supported-formats-info\" class=\"dropzone__formats\">Supports all document &amp; image formats (PDF,\r\n                Word, Excel, PowerPoint, Scans/Images, CSV, TXT), Folders, and ZIP archives</p>\r\n            </div>\r\n          </div>\r\n\r\n          <section id=\"selected-documents-panel\" class=\"card\" aria-labelledby=\"selected-docs-heading\">\r\n            <div class=\"card-header\">\r\n              <h2 id=\"selected-docs-heading\" class=\"card-title\">Selected Queue <span id=\"selected-docs-count-pill\"\r\n                  class=\"tag-chip tag-chip--blue\">0 Ready</span></h2>\r\n              <div style=\"display:flex;gap:8px;flex-wrap:wrap;\">\r\n                <button type=\"button\" id=\"btn-clear-selected\" class=\"btn btn--ghost btn--sm\">Clear</button>\r\n                <button type=\"button\" id=\"btn-start-upload\" class=\"btn btn--primary btn--sm\">Upload &amp;\r\n                  Verify</button>\r\n              </div>\r\n            </div>\r\n            <ul id=\"selected-documents-list\" class=\"selected-file-list\"></ul>\r\n          </section>\r\n\r\n          <section id=\"upload-progress-container\" class=\"card\">\r\n            <div class=\"card-header\">\r\n              <div>\r\n                <h2 class=\"card-title\">Upload &amp; AI Status</h2>\r\n                <p id=\"upload-progress-status\" class=\"card-subtitle\">Ready — AI handles ZIP extraction, OCR reading, and\r\n                  rule checks automatically.</p>\r\n              </div>\r\n              <span id=\"upload-progress-badge\" class=\"status-badge status-badge--info\">Ready</span>\r\n            </div>\r\n            <progress id=\"upload-overall-progress\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          </section>\r\n        </div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 7: PROJECT DETAILS WORKSPACE (EXTREME MINIMALIST)\r\n         ======================================================================= -->\r\n    <section id=\"view-project-detail\" class=\"view-panel\" data-view=\"project-detail\"\r\n      aria-labelledby=\"project-detail-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" class=\"btn btn--ghost btn--xs\" data-nav-back=\"1\">← Back</button>\r\n            <span id=\"project-detail-code-badge\" class=\"mono-id\">—</span>\r\n          </div>\r\n          <h1 id=\"project-detail-heading\" class=\"view-title\">No Project Selected</h1>\r\n          <p id=\"project-detail-subtitle\" class=\"view-subtitle\">Submit or open a project to view its 4 mandatory\r\n            document checks.</p>\r\n        </div>\r\n        <div class=\"view-actions pd-header-actions\">\r\n          <button type=\"button\" id=\"pd-mark-reviewed-btn\" class=\"btn btn--secondary btn--sm\" hidden>Mark\r\n            Reviewed</button>\r\n          <button type=\"button\" id=\"pd-inspect-first-btn\" class=\"btn btn--primary btn--sm\"\r\n            data-view-target=\"inspector\">Inspect Docs</button>\r\n          <button type=\"button\" class=\"btn btn--secondary btn--sm\" data-view-target=\"upload\">+ New</button>\r\n          <button type=\"button\" id=\"pd-delete-project-btn\" class=\"icon-btn icon-btn--danger\"\r\n            aria-label=\"Delete Project\" title=\"Delete Project\"><i class=\"lucide-icon\" data-lucide=\"trash-2\"></i></button>\r\n        </div>\r\n      </div>\r\n\r\n      <article class=\"card pd-hero-card\">\r\n        <div class=\"pd-hero-top\">\r\n          <div class=\"pd-score-cluster\">\r\n            <div class=\"pd-score-row\">\r\n              <span id=\"pd-score-value\" class=\"pd-score-num\">0%</span>\r\n              <span id=\"pd-status-badge\" class=\"status-badge status-badge--info\">READY</span>\r\n            </div>\r\n            <span id=\"pd-score-caption\" class=\"pd-score-caption\">Waiting for project</span>\r\n          </div>\r\n          <div id=\"pd-recheck-controls\" class=\"pd-recheck-cluster\" hidden>\r\n            <label for=\"pd-recheck-model-select\" class=\"sr-only\">AI Model for Recheck</label>\r\n            <select id=\"pd-recheck-model-select\" class=\"select-input select-input--sm\" title=\"Choose AI model\"></select>\r\n            <button type=\"button\" id=\"pd-run-ai-btn\" class=\"btn btn--secondary btn--sm\">Recheck AI</button>\r\n          </div>\r\n        </div>\r\n\r\n        <div class=\"pd-progress-wrap\">\r\n          <progress id=\"pd-score-bar\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          <p id=\"pd-status-note\" class=\"pd-status-note\">No project loaded yet.</p>\r\n        </div>\r\n\r\n        <div class=\"pd-hero-foot\">\r\n          <div id=\"pd-override-actions\" class=\"pd-hero-foot-actions\" hidden>\r\n            <button type=\"button\" class=\"btn btn--primary btn--xs\" data-action=\"approve-project\">✓ Approve</button>\r\n            <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"request-correction\">Ask Fix</button>\r\n          </div>\r\n          <button type=\"button\" id=\"pd-toggle-meta-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n            aria-controls=\"pd-meta-collapse\">Info &amp; Details ▾</button>\r\n        </div>\r\n\r\n        <div id=\"pd-meta-collapse\" class=\"pd-meta-collapse\" hidden>\r\n          <dl class=\"pd-meta-grid\">\r\n            <div class=\"pd-meta-cell\"><dt>Project ID</dt><dd id=\"pd-code\" class=\"mono-id\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Submitted By</dt><dd id=\"pd-client\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Submitted</dt><dd id=\"pd-submitted\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>AI Model</dt><dd id=\"pd-model-used\" class=\"mono-id\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Mandatory</dt><dd id=\"pd-mandatory-count\">0 / 4</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Quote / Inv</dt><dd id=\"pd-amount-pair\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Date Order</dt><dd id=\"pd-authority\">—</dd></div>\r\n          </dl>\r\n        </div>\r\n      </article>\r\n\r\n      <div class=\"pd-stack-col\">\r\n        <section class=\"card\">\r\n          <div class=\"card-header\">\r\n            <h2 class=\"card-title\">Documents Check</h2>\r\n            <div style=\"display:flex;align-items:center;gap:6px;flex-wrap:wrap;\">\r\n              <button type=\"button\" id=\"pd-add-files-btn\" class=\"btn btn--secondary btn--xs\">+ Add File</button>\r\n              <span id=\"pd-mandatory-badge\" class=\"tag-chip tag-chip--blue\">4 / 4 Checked</span>\r\n            </div>\r\n          </div>\r\n          <div id=\"pd-doc-measuring\" class=\"pd-measuring-grid\" aria-label=\"Document and mandatory checks measuring\"></div>\r\n          <ul id=\"pd-mandatory-checklist\" class=\"checklist-items\"></ul>\r\n        </section>\r\n\r\n        <section class=\"card\" id=\"pd-rules-card\">\r\n          <div class=\"pd-rules-summary-row\">\r\n            <div>\r\n              <h2 class=\"card-title\">AI Rule Breakdown</h2>\r\n              <p id=\"pd-rules-summary-note\" class=\"pd-rules-summary-note\">Tap Show Rules to view every AI verification check.</p>\r\n            </div>\r\n            <button type=\"button\" id=\"pd-toggle-rules-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n              aria-controls=\"pd-rules-breakdown-wrap\">Show Rules ▾</button>\r\n          </div>\r\n          <div id=\"pd-rules-breakdown-wrap\" style=\"margin-top:11px;\" hidden>\r\n            <ul id=\"pd-rules-breakdown\" class=\"rules-summary-list\"></ul>\r\n          </div>\r\n        </section>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 8: DOCUMENT INSPECTOR (RED BOX & CIRCLE OVERLAYS)\r\n         ======================================================================= -->\r\n    <section id=\"view-inspector\" class=\"view-panel\" data-view=\"inspector\" data-document-id=\"DOC-01\"\r\n      aria-labelledby=\"inspector-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" id=\"inspector-back-project-btn\" class=\"btn btn--ghost btn--xs\"\r\n              data-nav-back=\"1\">← Back</button>\r\n            <span id=\"inspector-doc-id-badge\" class=\"mono-id\">—</span>\r\n            <span id=\"inspector-format-badge\" class=\"tag-chip tag-chip--blue\">No file</span>\r\n            <span id=\"inspector-model-badge\" class=\"tag-chip\">Model: —</span>\r\n          </div>\r\n          <h1 id=\"inspector-heading\" class=\"view-title\">No Document Selected</h1>\r\n          <p class=\"view-subtitle\">Upload a project to inspect scanned documents and red box/circle highlights.</p>\r\n        </div>\r\n        <div class=\"view-actions\">\r\n          <select id=\"inspector-doc-selector\" class=\"select-input select-input--sm\"\r\n            aria-label=\"Switch document\"></select>\r\n          <span id=\"inspector-overall-badge\" class=\"status-badge status-badge--info\">READY</span>\r\n        </div>\r\n      </div>\r\n\r\n      <div class=\"inspector-layout\">\r\n        <div class=\"card inspector-viewer\">\r\n          <div class=\"inspector-toolbar\">\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-prev-page\" class=\"icon-btn\" aria-label=\"Previous page\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"chevron-left\" aria-hidden=\"true\"></i></button>\r\n              <input type=\"number\" id=\"inspector-current-page\" class=\"page-input\" value=\"1\" min=\"1\" max=\"2\"\r\n                aria-label=\"Page number\">\r\n              <span style=\"font-size:0.8rem;color:var(--text-muted);\">of <strong\r\n                  id=\"inspector-total-pages\">2</strong></span>\r\n              <button type=\"button\" id=\"inspector-next-page\" class=\"icon-btn\" aria-label=\"Next page\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"chevron-right\" aria-hidden=\"true\"></i></button>\r\n            </div>\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-zoom-out\" class=\"icon-btn\" aria-label=\"Zoom out\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"zoom-out\" aria-hidden=\"true\"></i></button>\r\n              <select id=\"inspector-zoom-level\" class=\"select-input select-input--xs\" aria-label=\"Zoom level\">\r\n                <option value=\"0.5\">50%</option>\r\n                <option value=\"0.75\">75%</option>\r\n                <option value=\"1\" selected>100%</option>\r\n                <option value=\"1.25\">125%</option>\r\n                <option value=\"1.5\">150%</option>\r\n                <option value=\"2\">200%</option>\r\n                <option value=\"2.5\">250%</option>\r\n                <option value=\"3\">300%</option>\r\n                <option value=\"4\">400%</option>\r\n                <option value=\"5\">500%</option>\r\n                <option value=\"7.5\">750%</option>\r\n                <option value=\"10\">1000%</option>\r\n              </select>\r\n              <button type=\"button\" id=\"inspector-zoom-in\" class=\"icon-btn\" aria-label=\"Zoom in\"><i class=\"lucide-icon\"\r\n                  data-lucide=\"zoom-in\" aria-hidden=\"true\"></i></button>\r\n              <button type=\"button\" id=\"inspector-zoom-fit\" class=\"btn btn--ghost btn--xs\">Reset</button>\r\n            </div>\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-toggle-circles\" class=\"btn btn--secondary btn--xs is-active\">Error\r\n                Circles</button>\r\n              <button type=\"button\" id=\"inspector-toggle-boxes\" class=\"btn btn--secondary btn--xs\">Boxes</button>\r\n              <div id=\"inspector-dl-wrap\" class=\"dc-dl-wrap\" hidden>\r\n                <button type=\"button\" id=\"inspector-download-file-btn\" class=\"btn btn--secondary btn--xs\"\r\n                  aria-haspopup=\"menu\" aria-expanded=\"false\">Download ▾</button>\r\n                <div id=\"inspector-download-menu\" class=\"dc-dl-menu\" role=\"menu\" hidden>\r\n                  <button type=\"button\" id=\"inspector-dl-original-btn\" class=\"dc-dl-item\" role=\"menuitem\">\r\n                    <span class=\"dc-dl-dot dc-dl-dot--clean\" aria-hidden=\"true\"></span>\r\n                    <span><strong>Without Errors (Original)</strong><small>Original file without red\r\n                        marks</small></span>\r\n                  </button>\r\n                  <div id=\"inspector-dl-err-section\" class=\"dc-dl-err-section\" hidden>\r\n                    <div class=\"dc-dl-err-head\">\r\n                      <span>Errors to include</span>\r\n                      <div style=\"display:flex;gap:4px;\">\r\n                        <button type=\"button\" id=\"inspector-dl-all-btn\" class=\"dc-dl-err-toggle\">All</button>\r\n                        <button type=\"button\" id=\"inspector-dl-none-btn\" class=\"dc-dl-err-toggle\">None</button>\r\n                      </div>\r\n                    </div>\r\n                    <div id=\"inspector-dl-err-list\" class=\"dc-dl-err-list\"></div>\r\n                  </div>\r\n                  <button type=\"button\" id=\"inspector-dl-with-errors-btn\" class=\"dc-dl-item\" role=\"menuitem\">\r\n                    <span class=\"dc-dl-dot dc-dl-dot--red\" aria-hidden=\"true\"></span>\r\n                    <span><strong id=\"inspector-dl-err-title\">Download With Errors</strong><small\r\n                        id=\"inspector-dl-err-sub\">Includes red circles/boxes &amp; badges</small></span>\r\n                  </button>\r\n                </div>\r\n              </div>\r\n              <a id=\"inspector-open-file-link\" href=\"#\" target=\"_blank\" class=\"btn btn--ghost btn--xs\"\r\n                hidden>Open File ↗</a>\r\n            </div>\r\n          </div>\r\n\r\n          <div id=\"inspector-error-bar\" class=\"insp-error-bar\" hidden>\r\n            <div id=\"inspector-err-pills\" class=\"insp-err-pills\"></div>\r\n            <div id=\"inspector-err-callout\" class=\"insp-err-callout\" hidden></div>\r\n          </div>\r\n\r\n          <div id=\"document-preview-viewport\" class=\"document-viewport\">\r\n            <div id=\"document-zoom-spacer\" class=\"document-zoom-spacer\">\r\n              <div id=\"document-canvas-stage\" class=\"document-stage\">\r\n              <div id=\"doc-real-media-wrap\" class=\"doc-real-media-wrap\" hidden>\r\n                <canvas id=\"doc-real-pdf-canvas\" class=\"doc-real-canvas\" hidden></canvas>\r\n                <img id=\"doc-real-img\" class=\"doc-real-img\" alt=\"Uploaded document preview\" hidden>\r\n                <pre id=\"doc-real-text-preview\" class=\"doc-real-text\" hidden></pre>\r\n              </div>\r\n              <div id=\"doc-fallback-surface\" class=\"document-page-surface\">\r\n                <div class=\"document-sheet\">\r\n                  <div class=\"document-sheet__header\">\r\n                    <div>\r\n                      <strong id=\"sheet-issuer-title\">NO DOCUMENT LOADED</strong>\r\n                      <p style=\"font-size:0.78rem;color:var(--text-muted);\">Uploaded Document Preview</p>\r\n                    </div>\r\n                    <span id=\"sheet-doc-ref\" class=\"mono-id\" style=\"text-align:right;\">—<br>Page <span\r\n                        id=\"sheet-page-label\">1 / 1</span></span>\r\n                  </div>\r\n                  <p><strong>Project:</strong> <span id=\"sheet-project-line\">Upload a project batch first</span></p>\r\n                  <div class=\"document-sheet__totals\">\r\n                    <span>Extracted Amount:</span>\r\n                    <strong id=\"sheet-total-line\">—</strong>\r\n                  </div>\r\n                  <div class=\"document-sheet__stamp\">\r\n                    <strong id=\"sheet-stamp-label\">—</strong>\r\n                    <span>Authority Name &amp; Designation</span>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n\r\n              <div id=\"document-annotation-layer\" class=\"annotation-layer\"></div>\r\n            </div>\r\n            </div>\r\n          </div>\r\n\r\n          <div class=\"inspector-viewer__footer\">\r\n            <div>\r\n              <span style=\"margin-right:12px;\"><span class=\"legend-swatch legend-swatch--circle\"></span>Red Circle =\r\n                Flagged Error on Document</span>\r\n              <span><span class=\"legend-swatch legend-swatch--box\"></span>Red Box = Highlight Region</span>\r\n            </div>\r\n            <span id=\"inspector-ocr-footer-note\">AI &amp; OCR Confidence: Pending</span>\r\n          </div>\r\n        </div>\r\n\r\n        <div>\r\n          <div class=\"inspector-tabs\" role=\"tablist\">\r\n            <button type=\"button\" class=\"inspector-tab-btn is-active\" data-inspector-tab=\"issues\">Issues &amp;\r\n              Fix</button>\r\n            <button type=\"button\" class=\"inspector-tab-btn\" data-inspector-tab=\"extracted\">Extracted Info</button>\r\n            <button type=\"button\" class=\"inspector-tab-btn\" data-inspector-tab=\"markers\">Highlights</button>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-issues\" class=\"inspector-side-stack\" data-tab-panel=\"issues\">\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Errors Found</h2>\r\n                <div style=\"display:flex;align-items:center;gap:6px;flex-wrap:wrap;\">\r\n                  <button type=\"button\" id=\"inspector-highlight-all-btn\"\r\n                    class=\"btn btn--secondary btn--xs is-active\">Highlight All</button>\r\n                  <span id=\"inspector-issues-badge\" class=\"status-badge status-badge--failed\">FAILED</span>\r\n                </div>\r\n              </div>\r\n              <div id=\"inspector-issues-list\" class=\"inspector-side-stack\">\r\n                <div class=\"issue-card\">\r\n                  <strong>Quotation &amp; Invoice Amount Mismatch</strong>\r\n                  <p>Invoice total ($48,200.00) does not match Quotation ($45,000.00).</p>\r\n                  <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"focus-annotation\"\r\n                    data-target=\"annotation-box-01\">Show Red Box</button>\r\n                </div>\r\n                <div class=\"issue-card\">\r\n                  <strong>Same-Day Timing Order Error</strong>\r\n                  <p>Dec 22 Invoice (10:15 AM) precedes Quotation (02:30 PM). Order must be Quotation → Invoice →\r\n                    Purchase.</p>\r\n                  <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"focus-annotation\"\r\n                    data-target=\"annotation-circle-01\">Show Red Circle</button>\r\n                </div>\r\n              </div>\r\n            </section>\r\n\r\n            <section id=\"inspector-suggestion-card\" class=\"card suggestion-card\" hidden>\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Suggested Correction</h2>\r\n              </div>\r\n              <p id=\"suggested-correction-body\" style=\"font-size:0.84rem;color:var(--text-slate);margin-bottom:12px;\">\r\n                Upload a corrected Invoice matching the Quotation amount ($45,000.00) with a timestamp after Quotation\r\n                (Dec 22, 02:30 PM).\r\n              </p>\r\n              <div style=\"display:flex;gap:8px;flex-wrap:wrap;\">\r\n                <button type=\"button\" class=\"btn btn--primary btn--xs\" data-action=\"send-correction-request\">Notify\r\n                  Submitter</button>\r\n                <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"accept-with-note\">Approve\r\n                  Override</button>\r\n              </div>\r\n            </section>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-extracted\" class=\"inspector-side-stack\" data-tab-panel=\"extracted\" hidden>\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">AI Extracted Info</h2>\r\n                <span id=\"inspector-ocr-badge\" class=\"tag-chip tag-chip--blue\">95% OCR</span>\r\n              </div>\r\n              <dl class=\"kv-list\">\r\n                <div>\r\n                  <dt>Detected Type</dt>\r\n                  <dd id=\"ex-doc-type\">Invoice</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Reference No.</dt>\r\n                  <dd id=\"ex-ref-no\" class=\"mono-id\">INV-004</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Issuer</dt>\r\n                  <dd id=\"ex-issuer\">SolarBuild Contractors</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Date &amp; Time</dt>\r\n                  <dd id=\"ex-issue-date\" class=\"text-danger\">2026-12-22 10:15 AM</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Invoice Amount</dt>\r\n                  <dd id=\"ex-total-amount\" class=\"text-danger\">$48,200.00</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Quotation Amount</dt>\r\n                  <dd id=\"ex-expected-amount\" class=\"text-success\">$45,000.00</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Authority &amp; Designation</dt>\r\n                  <dd id=\"ex-authority-seal\">J. Miller — Site Supervisor</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Verified By Model</dt>\r\n                  <dd id=\"ex-model-used\" class=\"mono-id\">—</dd>\r\n                </div>\r\n              </dl>\r\n            </section>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-markers\" class=\"inspector-side-stack\" data-tab-panel=\"markers\" hidden>\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Document Highlights</h2>\r\n              </div>\r\n              <div id=\"inspector-highlights-list\" class=\"inspector-side-stack\"></div>\r\n            </section>\r\n          </div>\r\n\r\n      <!-- 5 Verification Rule Cards -->\r\n      <section class=\"card\" aria-labelledby=\"verification-results-heading\">\r\n        <div class=\"card-header\">\r\n          <div>\r\n            <h2 id=\"verification-results-heading\" class=\"card-title\">Document Verification Results</h2>\r\n            <p class=\"card-subtitle\">Automated AI checks applied to this document.</p>\r\n          </div>\r\n          <span id=\"inspector-results-badge\" class=\"status-badge status-badge--failed\">FAILED</span>\r\n        </div>\r\n        <div class=\"verification-checks-grid\">\r\n          <div id=\"check-mandatory-documents\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Mandatory Document Check</span><span\r\n                class=\"status-badge status-badge--passed\">PASSED</span></div>\r\n            <p>Classified as mandatory type Invoice; all 4 mandatory types exist in PRJ-01.</p>\r\n          </div>\r\n          <div id=\"check-authority-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Authority &amp; Designation</span><span\r\n                class=\"status-badge status-badge--review\">NEEDS REVIEW</span></div>\r\n            <p>Authority \"J. Miller — Site Supervisor\" requires verification against approved authority list.</p>\r\n          </div>\r\n          <div id=\"check-amount-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Amount (Quotation vs Invoice)</span><span\r\n                class=\"status-badge status-badge--failed\">FAILED</span></div>\r\n            <p>Invoice total ($48,200.00) does not match Quotation ($45,000.00).</p>\r\n          </div>\r\n          <div id=\"check-date-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Dates &amp; Same-Day Timing</span><span\r\n                class=\"status-badge status-badge--failed\">FAILED</span></div>\r\n            <p>Order must be Quotation → Purchase Order → Invoice. Dec 22 10:15 AM precedes 02:30 PM.</p>\r\n          </div>\r\n          <div id=\"check-additional-checks\" class=\"check-card check-card--wide\">\r\n            <div class=\"check-card__head\"><span>OCR &amp; Quality Check</span><span\r\n                class=\"status-badge status-badge--passed\">PASSED</span></div>\r\n            <p>Extracted cleanly via AI &amp; OCR (95% confidence) with zero duplicate files.</p>\r\n          </div>\r\n        </div>\r\n      </section>\r\n        </div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 9: NOTIFICATIONS\r\n         ======================================================================= -->\r\n    <section id=\"view-notifications\" class=\"view-panel\" data-view=\"notifications\"\r\n      aria-labelledby=\"notifications-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" class=\"btn btn--ghost btn--xs\" data-nav-back=\"1\">← Back</button>\r\n          </div>\r\n          <h1 id=\"notifications-heading\" class=\"view-title\">Administrator Notifications</h1>\r\n          <p class=\"view-subtitle\">Failed projects and rule errors automatically notify the admin here for review.</p>\r\n        </div>\r\n        <button type=\"button\" id=\"btn-mark-all-read\" class=\"btn btn--secondary btn--sm\">Mark All Read</button>\r\n      </div>\r\n\r\n      <ul id=\"notifications-list\" class=\"notifications-feed\"></ul>\r\n    </section>";
+  const SHARED_SUBVIEWS_HTML = "<!-- =======================================================================\r\n         VIEW 4: DOCUMENTS REPOSITORY (MAX MINIMAL)\r\n         ======================================================================= -->\r\n    <section id=\"view-documents\" class=\"view-panel\" data-view=\"documents\" aria-labelledby=\"documents-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"documents-heading\" class=\"view-title\">Submitted Documents</h1>\r\n          <p class=\"view-subtitle\">Automatically classified by AI as Quotation, Invoice, Purchase, or Gatestamp.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--primary btn--sm\" data-view-target=\"upload\">+ Upload Files / ZIP</button>\r\n      </div>\r\n\r\n      <div class=\"card\">\r\n        <div class=\"filter-bar\">\r\n          <div class=\"filter-pills\" id=\"documents-tab-pills\">\r\n            <button type=\"button\" class=\"filter-pill is-active\" data-doc-filter=\"all\">All</button>\r\n            <button type=\"button\" class=\"filter-pill\" data-doc-filter=\"failed\">Failed Only</button>\r\n            <button type=\"button\" class=\"filter-pill\" data-doc-filter=\"passed\">Passed</button>\r\n          </div>\r\n          <div class=\"search-field\">\r\n            <label for=\"documents-search-input\" class=\"sr-only\">Search file, folder, ZIP, or project</label>\r\n            <i class=\"lucide-icon search-field__icon\" data-lucide=\"search\" aria-hidden=\"true\"></i>\r\n            <input type=\"search\" id=\"documents-search-input\" class=\"search-field__input\"\r\n              placeholder=\"Search file, folder, .zip, or project...\">\r\n            <button type=\"button\" id=\"documents-search-clear\" class=\"search-field__clear\" aria-label=\"Clear search\" hidden>&times;</button>\r\n            <button type=\"button\" id=\"documents-search-submit\" class=\"search-field__submit\" aria-label=\"Search\">Search</button>\r\n          </div>\r\n        </div>\r\n\r\n        <div id=\"documents-tbody\" class=\"projects-grid\"></div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 5: FAILED DOCUMENTS (MAX MINIMAL + PER-DOCUMENT REPLACE)\r\n         ======================================================================= -->\r\n    <section id=\"view-failed-documents\" class=\"view-panel\" data-view=\"failed-documents\"\r\n      aria-labelledby=\"failed-docs-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"failed-docs-heading\" class=\"view-title\">Failed Documents</h1>\r\n          <p class=\"view-subtitle\">Documents marked FAILED by AI — inspect errors or replace any specific file below.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--secondary btn--sm\" data-nav-back=\"1\">← Back</button>\r\n      </div>\r\n\r\n      <div class=\"card\">\r\n        <div id=\"failed-docs-tbody\" class=\"projects-grid\"></div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 6: SUBMIT PROJECT / UPLOAD DOCUMENTS\r\n         ======================================================================= -->\r\n    <section id=\"view-upload\" class=\"view-panel\" data-view=\"upload\" aria-labelledby=\"upload-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <h1 id=\"upload-heading\" class=\"view-title\">Submit Project</h1>\r\n          <p class=\"view-subtitle\">Upload 5, 15, or more documents individually or as a ZIP archive. AI extracts and\r\n            verifies automatically.</p>\r\n        </div>\r\n        <button type=\"button\" class=\"btn btn--ghost btn--sm\" data-nav-back=\"1\">← Back</button>\r\n      </div>\r\n\r\n      <div class=\"upload-layout\">\r\n        <form id=\"upload-project-form\" class=\"card upload-form-card\">\r\n          <div class=\"card-header\">\r\n            <h2 class=\"card-title\">1. Project Details</h2>\r\n            <span class=\"tag-chip tag-chip--blue\">Customer / Employee</span>\r\n          </div>\r\n          <div class=\"form-grid\">\r\n            <div class=\"form-group form-group--full\">\r\n              <label for=\"upload-project-name\" class=\"form-label\">Project Name</label>\r\n              <input type=\"text\" id=\"upload-project-name\" class=\"text-input\" placeholder=\"e.g., Riverview Solar Plant\"\r\n                required>\r\n            </div>\r\n            <div class=\"form-group\">\r\n              <label for=\"upload-submitter-type\" class=\"form-label\">Submitted By</label>\r\n              <select id=\"upload-submitter-type\" class=\"select-input\">\r\n                <option value=\"customer\">Customer</option>\r\n                <option value=\"employee\">Company Employee</option>\r\n              </select>\r\n            </div>\r\n            <div class=\"form-group\">\r\n              <label for=\"upload-client-name\" class=\"form-label\">Customer / Employee Name</label>\r\n              <input type=\"text\" id=\"upload-client-name\" class=\"text-input\" placeholder=\"e.g., GreenGrid Corp.\"\r\n                required>\r\n            </div>\r\n            <div class=\"form-group form-group--full dc-upload-ai-box\">\r\n              <div>\r\n                <label for=\"upload-ai-model-select\" class=\"form-label\">AI Model</label>\r\n                <select id=\"upload-ai-model-select\" class=\"select-input select-input--sm\" data-model-sync=\"1\" aria-label=\"Select AI model for upload\"></select>\r\n              </div>\r\n              <div>\r\n                <label for=\"upload-check-mode-select\" class=\"form-label\">Verification Depth</label>\r\n                <select id=\"upload-check-mode-select\" class=\"select-input select-input--sm\" aria-label=\"Verification depth\">\r\n                  <option value=\"standard\">Standard Audit (All Rules + Micro Details)</option>\r\n                  <option value=\"master\">Master Audit (Deep Micro Check)</option>\r\n                  <option value=\"fast\">Quick Check (Fast Regular Rules)</option>\r\n                </select>\r\n              </div>\r\n            </div>\r\n            <div class=\"form-group form-group--full\"\r\n              style=\"padding:10px 12px;background:var(--bg-offwhite);border:1px solid var(--border-light);border-radius:10px;font-size:0.8rem;color:var(--text-slate);\">\r\n              <strong>Mandatory Documents Required:</strong> Quotation · Invoice · Purchase · Gatestamp\r\n            </div>\r\n          </div>\r\n        </form>\r\n\r\n        <section id=\"upload-live-result-card\" class=\"card upload-live-result\" aria-live=\"polite\" hidden>\r\n          <div class=\"upload-result-head\">\r\n            <div style=\"min-width:0;flex:1 1 180px;\">\r\n              <div class=\"eyebrow-row\" style=\"margin-bottom:4px;\">\r\n                <span class=\"tag-chip tag-chip--blue\">Latest Submission</span>\r\n                <span id=\"upload-result-code\" class=\"mono-id\">—</span>\r\n                <span id=\"upload-result-model\" class=\"tag-chip\">AI</span>\r\n              </div>\r\n              <h2 id=\"upload-result-title\" class=\"card-title\" style=\"overflow-wrap:anywhere;\">Verification Result</h2>\r\n            </div>\r\n            <div class=\"upload-result-score-wrap\">\r\n              <span id=\"upload-result-score\" class=\"upload-result-score\">—</span>\r\n              <span id=\"upload-result-badge\" class=\"status-badge status-badge--info\">PENDING</span>\r\n            </div>\r\n          </div>\r\n\r\n          <progress id=\"upload-result-bar\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          <p id=\"upload-result-note\" class=\"pd-status-note\">Waiting for verification...</p>\r\n\r\n          <div id=\"upload-result-measuring\" class=\"pd-measuring-grid\"></div>\r\n          <ul id=\"upload-result-checklist\" class=\"checklist-items\"></ul>\r\n\r\n          <div class=\"pd-hero-foot\">\r\n            <div class=\"pd-hero-foot-actions\">\r\n              <select id=\"upload-recheck-model-select\" class=\"select-input select-input--xs dc-inline-model-select\" data-model-sync=\"1\" aria-label=\"AI model for recheck\" title=\"Select AI model\"></select>\r\n              <button type=\"button\" id=\"upload-result-recheck-btn\" class=\"btn btn--primary btn--xs\" title=\"Deep micro-error audit using chosen model (or High first if Auto)\">Master Recheck</button>\r\n              <button type=\"button\" id=\"upload-result-fast-btn\" class=\"btn btn--secondary btn--xs\" title=\"Fast regular rule check (uses Capable Fast Auto when on Auto)\">Fast Recheck</button>\r\n              <button type=\"button\" id=\"upload-result-inspect-btn\" class=\"btn btn--secondary btn--xs\"\r\n                data-view-target=\"inspector\">Inspect Docs</button>\r\n              <button type=\"button\" id=\"upload-result-open-btn\" class=\"btn btn--primary btn--xs\"\r\n                data-view-target=\"project-detail\">Full Project →</button>\r\n            </div>\r\n            <button type=\"button\" id=\"upload-result-rules-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n              aria-controls=\"upload-result-rules-wrap\">Show Rules ▾</button>\r\n          </div>\r\n\r\n          <div id=\"upload-result-rules-wrap\" hidden>\r\n            <ul id=\"upload-result-rules-list\" class=\"rules-summary-list\"></ul>\r\n          </div>\r\n        </section>\r\n\r\n        <div class=\"upload-right-col\">\r\n          <div class=\"card\">\r\n            <div class=\"card-header\">\r\n              <h2 class=\"card-title\">2. Upload Documents, Folders, or ZIP</h2>\r\n              <span class=\"tag-chip\">Files · Folders · All Types</span>\r\n            </div>\r\n            <div id=\"upload-dropzone\" class=\"dropzone\" role=\"region\" aria-label=\"Upload dropzone\" tabindex=\"0\">\r\n              <input type=\"file\" id=\"upload-file-input\" class=\"sr-only\" multiple>\r\n              <input type=\"file\" id=\"upload-folder-input\" class=\"sr-only\" webkitdirectory directory multiple>\r\n              <input type=\"file\" id=\"upload-zip-input\" class=\"sr-only\" accept=\".zip,application/zip\">\r\n              <div class=\"dropzone__icon\" aria-hidden=\"true\"><i class=\"lucide-icon\" data-lucide=\"cloud-upload\"></i>\r\n              </div>\r\n              <h3 class=\"dropzone__title\">Drop scanned documents, folders, or ZIP here</h3>\r\n              <p class=\"dropzone__hint\">Whether individual files, entire folders, or ZIP archives, AI unpacks, reads via\r\n                OCR, and verifies every file automatically.</p>\r\n              <div class=\"dropzone__actions\">\r\n                <button type=\"button\" id=\"btn-select-files\" class=\"btn btn--primary btn--sm\">Select Files</button>\r\n                <button type=\"button\" id=\"btn-upload-folder\" class=\"btn btn--secondary btn--sm\">Upload Folder</button>\r\n                <button type=\"button\" id=\"btn-upload-zip\" class=\"btn btn--secondary btn--sm\">Upload ZIP</button>\r\n              </div>\r\n              <p id=\"supported-formats-info\" class=\"dropzone__formats\">Supports all document &amp; image formats (PDF,\r\n                Word, Excel, PowerPoint, Scans/Images, CSV, TXT), Folders, and ZIP archives</p>\r\n            </div>\r\n          </div>\r\n\r\n          <section id=\"selected-documents-panel\" class=\"card\" aria-labelledby=\"selected-docs-heading\">\r\n            <div class=\"card-header\">\r\n              <h2 id=\"selected-docs-heading\" class=\"card-title\">Selected Queue <span id=\"selected-docs-count-pill\"\r\n                  class=\"tag-chip tag-chip--blue\">0 Ready</span></h2>\r\n              <div style=\"display:flex;gap:8px;flex-wrap:wrap;\">\r\n                <button type=\"button\" id=\"btn-clear-selected\" class=\"btn btn--ghost btn--sm\">Clear</button>\r\n                <button type=\"button\" id=\"btn-start-upload\" class=\"btn btn--primary btn--sm\">Upload &amp;\r\n                  Verify</button>\r\n              </div>\r\n            </div>\r\n            <ul id=\"selected-documents-list\" class=\"selected-file-list\"></ul>\r\n          </section>\r\n\r\n          <section id=\"upload-progress-container\" class=\"card\">\r\n            <div class=\"card-header\">\r\n              <div>\r\n                <h2 class=\"card-title\">Upload &amp; AI Status</h2>\r\n                <p id=\"upload-progress-status\" class=\"card-subtitle\">Ready — AI handles ZIP extraction, OCR reading, and\r\n                  rule checks automatically.</p>\r\n              </div>\r\n              <span id=\"upload-progress-badge\" class=\"status-badge status-badge--info\">Ready</span>\r\n            </div>\r\n            <progress id=\"upload-overall-progress\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          </section>\r\n        </div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 7: PROJECT DETAILS WORKSPACE (EXTREME MINIMALIST)\r\n         ======================================================================= -->\r\n    <section id=\"view-project-detail\" class=\"view-panel\" data-view=\"project-detail\"\r\n      aria-labelledby=\"project-detail-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" class=\"btn btn--ghost btn--xs\" data-nav-back=\"1\">← Back</button>\r\n            <span id=\"project-detail-code-badge\" class=\"mono-id\">—</span>\r\n          </div>\r\n          <h1 id=\"project-detail-heading\" class=\"view-title\">No Project Selected</h1>\r\n          <p id=\"project-detail-subtitle\" class=\"view-subtitle\">Submit or open a project to view its 4 mandatory\r\n            document checks.</p>\r\n        </div>\r\n        <div class=\"view-actions pd-header-actions\">\r\n          <button type=\"button\" id=\"pd-mark-reviewed-btn\" class=\"btn btn--secondary btn--sm\" hidden>Mark\r\n            Reviewed</button>\r\n          <button type=\"button\" id=\"pd-inspect-first-btn\" class=\"btn btn--primary btn--sm\"\r\n            data-view-target=\"inspector\">Inspect Docs</button>\r\n          <button type=\"button\" class=\"btn btn--secondary btn--sm\" data-view-target=\"upload\">+ New</button>\r\n          <button type=\"button\" id=\"pd-delete-project-btn\" class=\"icon-btn icon-btn--danger\"\r\n            aria-label=\"Delete Project\" title=\"Delete Project\"><i class=\"lucide-icon\" data-lucide=\"trash-2\"></i></button>\r\n        </div>\r\n      </div>\r\n\r\n      <article class=\"card pd-hero-card\">\r\n        <div class=\"pd-hero-top\">\r\n          <div class=\"pd-score-cluster\">\r\n            <div class=\"pd-score-row\">\r\n              <span id=\"pd-score-value\" class=\"pd-score-num\">0%</span>\r\n              <span id=\"pd-status-badge\" class=\"status-badge status-badge--info\">READY</span>\r\n            </div>\r\n            <span id=\"pd-score-caption\" class=\"pd-score-caption\">Waiting for project</span>\r\n          </div>\r\n          <div id=\"pd-recheck-controls\" class=\"pd-recheck-cluster\" hidden>\r\n            <label for=\"pd-recheck-model-select\" class=\"sr-only\">AI Model for Recheck</label>\r\n            <select id=\"pd-recheck-model-select\" class=\"select-input select-input--sm\" data-model-sync=\"1\" title=\"Choose AI model\"></select>\r\n            <button type=\"button\" id=\"pd-run-ai-btn\" class=\"btn btn--primary btn--sm\" title=\"Deep micro-error audit using chosen model (or High first if Auto)\">Master Recheck</button>\r\n            <button type=\"button\" id=\"pd-run-fast-btn\" class=\"btn btn--secondary btn--sm\" title=\"Fast regular rule check (uses Capable Fast Auto when on Auto)\">Fast Recheck</button>\r\n          </div>\r\n        </div>\r\n\r\n        <div class=\"pd-progress-wrap\">\r\n          <progress id=\"pd-score-bar\" class=\"progress-bar\" value=\"0\" max=\"100\"></progress>\r\n          <p id=\"pd-status-note\" class=\"pd-status-note\">No project loaded yet.</p>\r\n        </div>\r\n\r\n        <div class=\"pd-hero-foot\">\r\n          <div id=\"pd-override-actions\" class=\"pd-hero-foot-actions\" hidden>\r\n            <button type=\"button\" class=\"btn btn--primary btn--xs\" data-action=\"approve-project\">✓ Approve</button>\r\n            <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"request-correction\">Ask Fix</button>\r\n          </div>\r\n          <button type=\"button\" id=\"pd-toggle-meta-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n            aria-controls=\"pd-meta-collapse\">Info &amp; Details ▾</button>\r\n        </div>\r\n\r\n        <div id=\"pd-meta-collapse\" class=\"pd-meta-collapse\" hidden>\r\n          <dl class=\"pd-meta-grid\">\r\n            <div class=\"pd-meta-cell\"><dt>Project ID</dt><dd id=\"pd-code\" class=\"mono-id\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Submitted By</dt><dd id=\"pd-client\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Submitted</dt><dd id=\"pd-submitted\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>AI Model</dt><dd id=\"pd-model-used\" class=\"mono-id\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Mandatory</dt><dd id=\"pd-mandatory-count\">0 / 4</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Quote / Inv</dt><dd id=\"pd-amount-pair\">—</dd></div>\r\n            <div class=\"pd-meta-cell\"><dt>Date Order</dt><dd id=\"pd-authority\">—</dd></div>\r\n          </dl>\r\n        </div>\r\n      </article>\r\n\r\n      <div class=\"pd-stack-col\">\r\n        <section class=\"card\">\r\n          <div class=\"card-header\">\r\n            <h2 class=\"card-title\">Documents Check</h2>\r\n            <div style=\"display:flex;align-items:center;gap:6px;flex-wrap:wrap;\">\r\n              <button type=\"button\" id=\"pd-add-files-btn\" class=\"btn btn--secondary btn--xs\">+ Add File</button>\r\n              <span id=\"pd-mandatory-badge\" class=\"tag-chip tag-chip--blue\">4 / 4 Checked</span>\r\n            </div>\r\n          </div>\r\n          <div id=\"pd-doc-measuring\" class=\"pd-measuring-grid\" aria-label=\"Document and mandatory checks measuring\"></div>\r\n          <ul id=\"pd-mandatory-checklist\" class=\"checklist-items\"></ul>\r\n        </section>\r\n\r\n        <section class=\"card\" id=\"pd-rules-card\">\r\n          <div class=\"pd-rules-summary-row\">\r\n            <div>\r\n              <h2 class=\"card-title\">AI Rule Breakdown</h2>\r\n              <p id=\"pd-rules-summary-note\" class=\"pd-rules-summary-note\">Tap Show Rules to view every AI verification check.</p>\r\n            </div>\r\n            <button type=\"button\" id=\"pd-toggle-rules-btn\" class=\"pd-details-toggle\" aria-expanded=\"false\"\r\n              aria-controls=\"pd-rules-breakdown-wrap\">Show Rules ▾</button>\r\n          </div>\r\n          <div id=\"pd-rules-breakdown-wrap\" style=\"margin-top:11px;\" hidden>\r\n            <ul id=\"pd-rules-breakdown\" class=\"rules-summary-list\"></ul>\r\n          </div>\r\n        </section>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 8: DOCUMENT INSPECTOR (RED BOX & CIRCLE OVERLAYS)\r\n         ======================================================================= -->\r\n    <section id=\"view-inspector\" class=\"view-panel\" data-view=\"inspector\" data-document-id=\"DOC-01\"\r\n      aria-labelledby=\"inspector-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" id=\"inspector-back-project-btn\" class=\"btn btn--ghost btn--xs\"\r\n              data-nav-back=\"1\">← Back</button>\r\n            <span id=\"inspector-doc-id-badge\" class=\"mono-id\">—</span>\r\n            <span id=\"inspector-format-badge\" class=\"tag-chip tag-chip--blue\">No file</span>\r\n            <span id=\"inspector-model-badge\" class=\"tag-chip\">Model: —</span>\r\n          </div>\r\n          <h1 id=\"inspector-heading\" class=\"view-title\">No Document Selected</h1>\r\n          <p class=\"view-subtitle\">Upload a project to inspect scanned documents and red box/circle highlights.</p>\r\n        </div>\r\n        <div class=\"view-actions\">\r\n          <select id=\"inspector-doc-selector\" class=\"select-input select-input--sm\"\r\n            aria-label=\"Switch document\"></select>\r\n          <span id=\"inspector-overall-badge\" class=\"status-badge status-badge--info\">READY</span>\r\n        </div>\r\n      </div>\r\n\r\n      <div class=\"inspector-layout\">\r\n        <div class=\"card inspector-viewer\">\r\n          <div class=\"inspector-toolbar\">\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-prev-page\" class=\"icon-btn\" aria-label=\"Previous page\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"chevron-left\" aria-hidden=\"true\"></i></button>\r\n              <input type=\"number\" id=\"inspector-current-page\" class=\"page-input\" value=\"1\" min=\"1\" max=\"2\"\r\n                aria-label=\"Page number\">\r\n              <span style=\"font-size:0.8rem;color:var(--text-muted);\">of <strong\r\n                  id=\"inspector-total-pages\">2</strong></span>\r\n              <button type=\"button\" id=\"inspector-next-page\" class=\"icon-btn\" aria-label=\"Next page\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"chevron-right\" aria-hidden=\"true\"></i></button>\r\n            </div>\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-zoom-out\" class=\"icon-btn\" aria-label=\"Zoom out\"><i\r\n                  class=\"lucide-icon\" data-lucide=\"zoom-out\" aria-hidden=\"true\"></i></button>\r\n              <select id=\"inspector-zoom-level\" class=\"select-input select-input--xs\" aria-label=\"Zoom level\">\r\n                <option value=\"0.5\">50%</option>\r\n                <option value=\"0.75\">75%</option>\r\n                <option value=\"1\" selected>100%</option>\r\n                <option value=\"1.25\">125%</option>\r\n                <option value=\"1.5\">150%</option>\r\n                <option value=\"2\">200%</option>\r\n                <option value=\"2.5\">250%</option>\r\n                <option value=\"3\">300%</option>\r\n                <option value=\"4\">400%</option>\r\n                <option value=\"5\">500%</option>\r\n                <option value=\"7.5\">750%</option>\r\n                <option value=\"10\">1000%</option>\r\n              </select>\r\n              <button type=\"button\" id=\"inspector-zoom-in\" class=\"icon-btn\" aria-label=\"Zoom in\"><i class=\"lucide-icon\"\r\n                  data-lucide=\"zoom-in\" aria-hidden=\"true\"></i></button>\r\n              <button type=\"button\" id=\"inspector-zoom-fit\" class=\"btn btn--ghost btn--xs\" title=\"Fit full page to viewer\">Fit</button>\r\n            </div>\r\n            <div class=\"inspector-toolbar__group\">\r\n              <button type=\"button\" id=\"inspector-toggle-circles\" class=\"btn btn--secondary btn--xs is-active\">Error\r\n                Circles</button>\r\n              <button type=\"button\" id=\"inspector-toggle-boxes\" class=\"btn btn--secondary btn--xs\">Boxes</button>\r\n              <div id=\"inspector-dl-wrap\" class=\"dc-dl-wrap\" hidden>\r\n                <button type=\"button\" id=\"inspector-download-file-btn\" class=\"btn btn--secondary btn--xs\"\r\n                  aria-haspopup=\"menu\" aria-expanded=\"false\">Download ▾</button>\r\n                <div id=\"inspector-download-menu\" class=\"dc-dl-menu\" role=\"menu\" hidden>\r\n                  <button type=\"button\" id=\"inspector-dl-original-btn\" class=\"dc-dl-item\" role=\"menuitem\">\r\n                    <span class=\"dc-dl-dot dc-dl-dot--clean\" aria-hidden=\"true\"></span>\r\n                    <span><strong>Without Errors (Original)</strong><small>Original file without red\r\n                        marks</small></span>\r\n                  </button>\r\n                  <div id=\"inspector-dl-err-section\" class=\"dc-dl-err-section\" hidden>\r\n                    <div class=\"dc-dl-err-head\">\r\n                      <span>Errors to include</span>\r\n                      <div style=\"display:flex;gap:4px;\">\r\n                        <button type=\"button\" id=\"inspector-dl-all-btn\" class=\"dc-dl-err-toggle\">All</button>\r\n                        <button type=\"button\" id=\"inspector-dl-none-btn\" class=\"dc-dl-err-toggle\">None</button>\r\n                      </div>\r\n                    </div>\r\n                    <div id=\"inspector-dl-err-list\" class=\"dc-dl-err-list\"></div>\r\n                  </div>\r\n                  <button type=\"button\" id=\"inspector-dl-with-errors-btn\" class=\"dc-dl-item\" role=\"menuitem\">\r\n                    <span class=\"dc-dl-dot dc-dl-dot--red\" aria-hidden=\"true\"></span>\r\n                    <span><strong id=\"inspector-dl-err-title\">Download With Errors</strong><small\r\n                        id=\"inspector-dl-err-sub\">Includes red circles/boxes &amp; badges</small></span>\r\n                  </button>\r\n                </div>\r\n              </div>\r\n              <a id=\"inspector-open-file-link\" href=\"#\" target=\"_blank\" class=\"btn btn--ghost btn--xs\"\r\n                hidden>Open File ↗</a>\r\n            </div>\r\n          </div>\r\n\r\n          <div id=\"inspector-error-bar\" class=\"insp-error-bar\" hidden>\r\n            <div id=\"inspector-err-pills\" class=\"insp-err-pills\"></div>\r\n            <div id=\"inspector-err-callout\" class=\"insp-err-callout\" hidden></div>\r\n          </div>\r\n\r\n          <div id=\"document-preview-viewport\" class=\"document-viewport\">\r\n            <div id=\"document-zoom-spacer\" class=\"document-zoom-spacer\">\r\n              <div id=\"document-canvas-stage\" class=\"document-stage\">\r\n              <div id=\"doc-real-media-wrap\" class=\"doc-real-media-wrap\" hidden>\r\n                <canvas id=\"doc-real-pdf-canvas\" class=\"doc-real-canvas\" hidden></canvas>\r\n                <img id=\"doc-real-img\" class=\"doc-real-img\" alt=\"Uploaded document preview\" hidden>\r\n                <pre id=\"doc-real-text-preview\" class=\"doc-real-text\" hidden></pre>\r\n              </div>\r\n              <div id=\"doc-fallback-surface\" class=\"document-page-surface\">\r\n                <div class=\"document-sheet\">\r\n                  <div class=\"document-sheet__header\">\r\n                    <div>\r\n                      <strong id=\"sheet-issuer-title\">NO DOCUMENT LOADED</strong>\r\n                      <p style=\"font-size:0.78rem;color:var(--text-muted);\">Uploaded Document Preview</p>\r\n                    </div>\r\n                    <span id=\"sheet-doc-ref\" class=\"mono-id\" style=\"text-align:right;\">—<br>Page <span\r\n                        id=\"sheet-page-label\">1 / 1</span></span>\r\n                  </div>\r\n                  <p><strong>Project:</strong> <span id=\"sheet-project-line\">Upload a project batch first</span></p>\r\n                  <div class=\"document-sheet__totals\">\r\n                    <span>Extracted Amount:</span>\r\n                    <strong id=\"sheet-total-line\">—</strong>\r\n                  </div>\r\n                  <div class=\"document-sheet__stamp\">\r\n                    <strong id=\"sheet-stamp-label\">—</strong>\r\n                    <span>Authority Name &amp; Designation</span>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n\r\n              <div id=\"document-annotation-layer\" class=\"annotation-layer\"></div>\r\n            </div>\r\n            </div>\r\n          </div>\r\n\r\n          <div class=\"inspector-viewer__footer\">\r\n            <div>\r\n              <span style=\"margin-right:12px;\"><span class=\"legend-swatch legend-swatch--circle\"></span>Red Circle =\r\n                Flagged Error on Document</span>\r\n              <span><span class=\"legend-swatch legend-swatch--box\"></span>Red Box = Highlight Region</span>\r\n            </div>\r\n            <span id=\"inspector-ocr-footer-note\">AI &amp; OCR Confidence: Pending</span>\r\n          </div>\r\n        </div>\r\n\r\n        <div>\r\n          <div class=\"inspector-tabs\" role=\"tablist\">\r\n            <button type=\"button\" class=\"inspector-tab-btn is-active\" data-inspector-tab=\"issues\">Issues &amp;\r\n              Fix</button>\r\n            <button type=\"button\" class=\"inspector-tab-btn\" data-inspector-tab=\"extracted\">Extracted Info</button>\r\n            <button type=\"button\" class=\"inspector-tab-btn\" data-inspector-tab=\"markers\">Highlights</button>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-issues\" class=\"inspector-side-stack\" data-tab-panel=\"issues\">\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Errors Found</h2>\r\n                <div style=\"display:flex;align-items:center;gap:6px;flex-wrap:wrap;\">\r\n                  <button type=\"button\" id=\"inspector-highlight-all-btn\"\r\n                    class=\"btn btn--secondary btn--xs is-active\">Highlight All</button>\r\n                  <span id=\"inspector-issues-badge\" class=\"status-badge status-badge--failed\">FAILED</span>\r\n                </div>\r\n              </div>\r\n              <div id=\"inspector-issues-list\" class=\"inspector-side-stack\">\r\n                <div class=\"issue-card\">\r\n                  <strong>Quotation &amp; Invoice Amount Mismatch</strong>\r\n                  <p>Invoice total ($48,200.00) does not match Quotation ($45,000.00).</p>\r\n                  <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"focus-annotation\"\r\n                    data-target=\"annotation-box-01\">Show Red Box</button>\r\n                </div>\r\n                <div class=\"issue-card\">\r\n                  <strong>Same-Day Timing Order Error</strong>\r\n                  <p>Dec 22 Invoice (10:15 AM) precedes Quotation (02:30 PM). Order must be Quotation → Invoice →\r\n                    Purchase.</p>\r\n                  <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"focus-annotation\"\r\n                    data-target=\"annotation-circle-01\">Show Red Circle</button>\r\n                </div>\r\n              </div>\r\n            </section>\r\n\r\n            <section id=\"inspector-suggestion-card\" class=\"card suggestion-card\" hidden>\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Suggested Correction</h2>\r\n              </div>\r\n              <p id=\"suggested-correction-body\" style=\"font-size:0.84rem;color:var(--text-slate);margin-bottom:12px;\">\r\n                Upload a corrected Invoice matching the Quotation amount ($45,000.00) with a timestamp after Quotation\r\n                (Dec 22, 02:30 PM).\r\n              </p>\r\n              <div style=\"display:flex;gap:8px;flex-wrap:wrap;\">\r\n                <button type=\"button\" class=\"btn btn--primary btn--xs\" data-action=\"send-correction-request\">Notify\r\n                  Submitter</button>\r\n                <button type=\"button\" class=\"btn btn--secondary btn--xs\" data-action=\"accept-with-note\">Approve\r\n                  Override</button>\r\n              </div>\r\n            </section>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-extracted\" class=\"inspector-side-stack\" data-tab-panel=\"extracted\" hidden>\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">AI Extracted Info</h2>\r\n                <span id=\"inspector-ocr-badge\" class=\"tag-chip tag-chip--blue\">95% OCR</span>\r\n              </div>\r\n              <dl class=\"kv-list\">\r\n                <div>\r\n                  <dt>Detected Type</dt>\r\n                  <dd id=\"ex-doc-type\">Invoice</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Reference No.</dt>\r\n                  <dd id=\"ex-ref-no\" class=\"mono-id\">INV-004</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Issuer</dt>\r\n                  <dd id=\"ex-issuer\">SolarBuild Contractors</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Date &amp; Time</dt>\r\n                  <dd id=\"ex-issue-date\" class=\"text-danger\">2026-12-22 10:15 AM</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Invoice Amount</dt>\r\n                  <dd id=\"ex-total-amount\" class=\"text-danger\">$48,200.00</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Quotation Amount</dt>\r\n                  <dd id=\"ex-expected-amount\" class=\"text-success\">$45,000.00</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Authority &amp; Designation</dt>\r\n                  <dd id=\"ex-authority-seal\">J. Miller — Site Supervisor</dd>\r\n                </div>\r\n                <div>\r\n                  <dt>Verified By Model</dt>\r\n                  <dd id=\"ex-model-used\" class=\"mono-id\">—</dd>\r\n                </div>\r\n              </dl>\r\n            </section>\r\n          </div>\r\n\r\n          <div id=\"inspector-tab-markers\" class=\"inspector-side-stack\" data-tab-panel=\"markers\" hidden>\r\n            <section class=\"card\">\r\n              <div class=\"card-header\">\r\n                <h2 class=\"card-title\">Document Highlights</h2>\r\n              </div>\r\n              <div id=\"inspector-highlights-list\" class=\"inspector-side-stack\"></div>\r\n            </section>\r\n          </div>\r\n\r\n      <!-- 5 Verification Rule Cards -->\r\n      <section class=\"card\" aria-labelledby=\"verification-results-heading\">\r\n        <div class=\"card-header\">\r\n          <div>\r\n            <h2 id=\"verification-results-heading\" class=\"card-title\">Document Verification Results</h2>\r\n            <p class=\"card-subtitle\">Automated AI checks applied to this document.</p>\r\n          </div>\r\n          <span id=\"inspector-results-badge\" class=\"status-badge status-badge--failed\">FAILED</span>\r\n        </div>\r\n        <div class=\"verification-checks-grid\">\r\n          <div id=\"check-mandatory-documents\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Mandatory Document Check</span><span\r\n                class=\"status-badge status-badge--passed\">PASSED</span></div>\r\n            <p>Classified as mandatory type Invoice; all 4 mandatory types exist in PRJ-01.</p>\r\n          </div>\r\n          <div id=\"check-authority-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Authority &amp; Designation</span><span\r\n                class=\"status-badge status-badge--review\">NEEDS REVIEW</span></div>\r\n            <p>Authority \"J. Miller — Site Supervisor\" requires verification against approved authority list.</p>\r\n          </div>\r\n          <div id=\"check-amount-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Amount (Quotation vs Invoice)</span><span\r\n                class=\"status-badge status-badge--failed\">FAILED</span></div>\r\n            <p>Invoice total ($48,200.00) does not match Quotation ($45,000.00).</p>\r\n          </div>\r\n          <div id=\"check-date-verification\" class=\"check-card\">\r\n            <div class=\"check-card__head\"><span>Dates &amp; Same-Day Timing</span><span\r\n                class=\"status-badge status-badge--failed\">FAILED</span></div>\r\n            <p>Order must be Quotation → Purchase Order → Invoice. Dec 22 10:15 AM precedes 02:30 PM.</p>\r\n          </div>\r\n          <div id=\"check-additional-checks\" class=\"check-card check-card--wide\">\r\n            <div class=\"check-card__head\"><span>OCR &amp; Quality Check</span><span\r\n                class=\"status-badge status-badge--passed\">PASSED</span></div>\r\n            <p>Extracted cleanly via AI &amp; OCR (95% confidence) with zero duplicate files.</p>\r\n          </div>\r\n        </div>\r\n      </section>\r\n        </div>\r\n      </div>\r\n    </section>\r\n\r\n    <!-- =======================================================================\r\n         VIEW 9: NOTIFICATIONS\r\n         ======================================================================= -->\r\n    <section id=\"view-notifications\" class=\"view-panel\" data-view=\"notifications\"\r\n      aria-labelledby=\"notifications-heading\" hidden>\r\n      <div class=\"view-header\">\r\n        <div>\r\n          <div class=\"eyebrow-row\">\r\n            <button type=\"button\" class=\"btn btn--ghost btn--xs\" data-nav-back=\"1\">← Back</button>\r\n          </div>\r\n          <h1 id=\"notifications-heading\" class=\"view-title\">Administrator Notifications</h1>\r\n          <p class=\"view-subtitle\">Failed projects and rule errors automatically notify the admin here for review.</p>\r\n        </div>\r\n        <button type=\"button\" id=\"btn-mark-all-read\" class=\"btn btn--secondary btn--sm\">Mark All Read</button>\r\n      </div>\r\n\r\n      <ul id=\"notifications-list\" class=\"notifications-feed\"></ul>\r\n    </section>\r\n\r\n    <div id=\"dc-recheck-popover\" class=\"dc-recheck-popover\" role=\"dialog\" aria-label=\"Recheck Project Options\" hidden>\r\n      <div class=\"dc-pop-head\">\r\n        <span id=\"dc-pop-title\" class=\"dc-pop-title\">Recheck Project</span>\r\n        <button type=\"button\" id=\"dc-pop-close-btn\" class=\"dc-pop-close\" aria-label=\"Close recheck menu\">&times;</button>\r\n      </div>\r\n      <div class=\"dc-pop-field\">\r\n        <label for=\"dc-popover-model-select\">Select AI Model</label>\r\n        <select id=\"dc-popover-model-select\" class=\"select-input select-input--sm\" data-model-sync=\"1\"></select>\r\n      </div>\r\n      <button type=\"button\" id=\"dc-pop-master-btn\" class=\"dc-pop-mode-btn dc-pop-mode-btn--master\">\r\n        <span class=\"dc-pop-mode-top\"><span>Master Recheck</span><span class=\"tag-chip tag-chip--blue\">Deep Micro</span></span>\r\n        <span class=\"dc-pop-mode-sub\">Finds micro errors too · Uses selected model (or High first on Auto)</span>\r\n      </button>\r\n      <button type=\"button\" id=\"dc-pop-fast-btn\" class=\"dc-pop-mode-btn\">\r\n        <span class=\"dc-pop-mode-top\"><span>Regular Recheck</span><span class=\"tag-chip\">Fast Regular</span></span>\r\n        <span class=\"dc-pop-mode-sub\">Standard document &amp; rule check · Uses selected model (or Capable Fast on Auto)</span>\r\n      </button>\r\n    </div>";
 
   function detectViewFromLocation() {
     const h = (window.location.hash || '').replace('#', '').trim();
@@ -877,7 +877,7 @@
         tickAiProgressUi();
       }
 
-      function finishAiJob(projectCode, { status, name, error } = {}) {
+      function finishAiJob(projectCode, { status, name, error, statusText } = {}) {
         if (!projectCode) return;
         const prevJob = aiBgJobs.get(projectCode);
         const flashName = name || (prevJob && prevJob.name) || (DEMO_PROJECTS[projectCode] && DEMO_PROJECTS[projectCode].name) || '';
@@ -886,6 +886,22 @@
         if (aiBgJobs.size === 0 && aiBgTickerId) {
           clearInterval(aiBgTickerId);
           aiBgTickerId = null;
+        }
+        if (lastUploadedProjectCode === projectCode) {
+          const upBar = document.getElementById('upload-overall-progress');
+          const upBadge = document.getElementById('upload-progress-badge');
+          const upStatus = document.getElementById('upload-progress-status');
+          const stUpper = String(status || 'NEEDS REVIEW').toUpperCase();
+          if (upBar) upBar.value = 100;
+          if (upBadge) {
+            upBadge.className = `status-badge ${error ? 'status-badge--review' : (stUpper === 'PASSED' ? 'status-badge--passed' : (stUpper === 'FAILED' ? 'status-badge--failed' : 'status-badge--review'))}`;
+            upBadge.textContent = error && statusText && /429|limit|quota/i.test(statusText) ? 'Limit (429)' : stUpper;
+          }
+          if (upStatus && statusText) {
+            upStatus.textContent = statusText;
+          } else if (upStatus && status) {
+            upStatus.textContent = `${projectCode}: ${stUpper}`;
+          }
         }
         if (status) {
           aiBgFlash = { projectCode, name: flashName, status: String(status).toUpperCase(), error: Boolean(error) };
@@ -1399,6 +1415,7 @@
               </div>
               <div class="project-row-actions">
                 <button type="button" class="icon-btn icon-btn--sm" data-toggle-card-details="1" aria-expanded="false" aria-label="Details" title="Show details">▾</button>
+                <button type="button" class="icon-btn icon-btn--sm" data-recheck-project="${escapeHtml(project.id)}" aria-label="Recheck ${escapeHtml(project.name)} with AI" title="Recheck options"><i class="lucide-icon" data-lucide="rotate-cw"></i></button>
                 <button type="button" class="btn ${status === 'failed' ? 'btn--primary' : 'btn--secondary'} btn--xs" data-view-target="${canInspect ? 'inspector' : 'project-detail'}" data-project-id="${project.id}" ${canInspect ? `data-document-id="${doc.id}"` : ''}>${canInspect ? 'Inspect' : 'Open'}</button>
                 <button type="button" class="btn btn--secondary btn--xs" data-doc-action="replace" data-project-code="${escapeHtml(project.id)}" data-doc-code="${escapeHtml(doc.id)}">Replace</button>
               </div>
@@ -2059,9 +2076,14 @@
           }
         }
         const recheckBtn = document.getElementById('upload-result-recheck-btn');
+        const fastUpBtn = document.getElementById('upload-result-fast-btn');
         if (recheckBtn) {
           recheckBtn.disabled = ev.checking;
-          recheckBtn.textContent = ev.checking ? 'Checking...' : (!ev.aiVerified ? 'Verify with AI' : 'Recheck AI');
+          recheckBtn.textContent = ev.checking ? 'Checking...' : 'Master Recheck';
+        }
+        if (fastUpBtn) {
+          fastUpBtn.disabled = ev.checking;
+          fastUpBtn.textContent = ev.checking ? 'Checking...' : 'Fast Recheck';
         }
 
         const rBtn = document.getElementById('upload-result-rules-btn');
@@ -2145,11 +2167,16 @@
 
         const recheckWrap = document.getElementById('pd-recheck-controls');
         const runAiBtn = document.getElementById('pd-run-ai-btn');
+        const runFastBtn = document.getElementById('pd-run-fast-btn');
         if (recheckWrap && runAiBtn) {
           recheckWrap.hidden = false;
           recheckWrap.style.display = 'flex';
           runAiBtn.disabled = ev.checking;
-          runAiBtn.textContent = ev.checking ? 'Checking...' : (!ev.aiVerified ? 'Verify with AI' : 'Recheck with AI');
+          runAiBtn.textContent = ev.checking ? 'Checking...' : 'Master Recheck';
+          if (runFastBtn) {
+            runFastBtn.disabled = ev.checking;
+            runFastBtn.textContent = ev.checking ? 'Checking...' : 'Fast Recheck';
+          }
         }
 
         const ovActs = document.getElementById('pd-override-actions');
@@ -2256,7 +2283,7 @@
         initIcons();
       }
 
-      let insp = { page: 1, total: 1, zoom: 1, _appliedZoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], visualRectsByAnnId: {}, renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '', dlSelectedAnnIds: new Set() };
+      let insp = { page: 1, total: 1, zoom: 1, autoFit: true, _appliedZoom: 1, pdfDoc: null, signedUrl: null, docData: null, pageTextRects: [], visualRectsByAnnId: {}, renderSeq: 0, shapeMode: 'circle', highlightMode: 'all', selectedAnnId: '', dlSelectedAnnIds: new Set() };
       function syncZoomSelect(z) {
         const sel = document.getElementById('inspector-zoom-level');
         if (!sel) return;
@@ -2272,6 +2299,57 @@
           sel.appendChild(match);
         }
         sel.value = match.value;
+      }
+
+      function computeAutoFitZoom() {
+        const vp = document.getElementById('document-preview-viewport');
+        const spacer = document.getElementById('document-zoom-spacer');
+        const stage = document.getElementById('document-canvas-stage');
+        if (!vp || !stage || window.innerWidth < 1121) return 1;
+        const vpStyle = getComputedStyle(vp);
+        const padW = (parseFloat(vpStyle.paddingLeft) || 16) + (parseFloat(vpStyle.paddingRight) || 16);
+        const padH = (parseFloat(vpStyle.paddingTop) || 14) + (parseFloat(vpStyle.paddingBottom) || 14);
+        const availW = Math.max(240, vp.clientWidth - padW - 4);
+        const availH = Math.max(220, vp.clientHeight - padH - 4);
+
+        const prevSpacerW = spacer ? spacer.style.width : '';
+        const prevSpacerH = spacer ? spacer.style.height : '';
+        const prevTransform = stage.style.transform;
+        const prevW = stage.style.width;
+        if (spacer) {
+          spacer.style.width = '';
+          spacer.style.height = '';
+        }
+        stage.style.transform = '';
+        stage.style.width = '';
+        const baseW = Math.max(320, stage.offsetWidth || 630);
+
+        const pdfCanvas = document.getElementById('doc-real-pdf-canvas');
+        const imgEl = document.getElementById('doc-real-img');
+        const textPre = document.getElementById('doc-real-text-preview');
+        let natH = stage.offsetHeight || 420;
+        let minZoom = 0.35;
+        if (pdfCanvas && !pdfCanvas.hidden && pdfCanvas.width > 0 && pdfCanvas.height > 0) {
+          natH = (pdfCanvas.height / pdfCanvas.width) * baseW;
+        } else if (imgEl && !imgEl.hidden && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          natH = (imgEl.naturalHeight / imgEl.naturalWidth) * baseW;
+        } else if (textPre && !textPre.hidden) {
+          minZoom = 0.78;
+        }
+        stage.style.transform = prevTransform;
+        stage.style.width = prevW;
+        if (spacer) {
+          spacer.style.width = prevSpacerW;
+          spacer.style.height = prevSpacerH;
+        }
+
+        const fit = Math.min(1, availW / baseW, availH / Math.max(1, natH));
+        return Math.max(minZoom, Math.min(1, Math.floor(fit * 100) / 100));
+      }
+
+      function fitInspectorToViewport(keepAutoFit = true) {
+        const z = computeAutoFitZoom();
+        setInspectorZoom(z, null, keepAutoFit);
       }
 
       function applyZoom(anchorClientPt) {
@@ -2297,8 +2375,10 @@
           ratioY = (vp.scrollTop + anchorLocalY) / Math.max(1, vp.scrollHeight);
         }
 
+        spacer.style.width = '';
+        spacer.style.height = '';
         stage.style.width = '';
-        if (insp.zoom > 1) {
+        if (Math.abs(insp.zoom - 1) > 0.005) {
           const baseW = stage.offsetWidth || 630;
           stage.style.width = `${baseW}px`;
           const baseH = stage.offsetHeight || 420;
@@ -2307,11 +2387,10 @@
           stage.style.transformOrigin = 'top left';
           stage.style.transform = `scale(${insp.zoom})`;
         } else {
-          const baseH = stage.offsetHeight || 0;
           spacer.style.width = '';
-          spacer.style.height = (insp.zoom < 1 && baseH) ? `${Math.ceil(baseH * insp.zoom)}px` : '';
+          spacer.style.height = '';
           stage.style.transformOrigin = 'top center';
-          stage.style.transform = insp.zoom === 1 ? '' : `scale(${insp.zoom})`;
+          stage.style.transform = '';
         }
 
         insp._appliedZoom = insp.zoom;
@@ -2319,7 +2398,7 @@
         vp.classList.toggle('is-pannable', canPan);
 
         if (zoomChanged) {
-          if (insp.zoom === 1 && !anchorClientPt) {
+          if (insp.autoFit || (insp.zoom <= 1 && !anchorClientPt)) {
             vp.scrollLeft = 0;
             vp.scrollTop = 0;
           } else {
@@ -2329,8 +2408,9 @@
         }
       }
 
-      function setInspectorZoom(nextZoom, anchorClientPt) {
-        insp.zoom = Math.max(0.5, Math.min(10, Number(nextZoom) || 1));
+      function setInspectorZoom(nextZoom, anchorClientPt, keepAutoFit = false) {
+        insp.autoFit = Boolean(keepAutoFit);
+        insp.zoom = Math.max(0.35, Math.min(10, Number(nextZoom) || 1));
         syncZoomSelect(insp.zoom);
         applyZoom(anchorClientPt);
       }
@@ -3053,7 +3133,8 @@
         });
 
         layer.innerHTML = renderAnnotationMarkersHtml(resolved, shapeMode, insp.highlightMode, insp.selectedAnnId);
-        applyZoom();
+        if (insp.autoFit) fitInspectorToViewport(true);
+        else applyZoom();
       }
 
       async function renderPdfPage(pageNum, seq) {
@@ -3294,6 +3375,7 @@
         activeDocId = id;
         insp.page = 1;
         insp.total = d.pages || 1;
+        insp.autoFit = true;
         insp.highlightMode = 'all';
         insp.selectedAnnId = '';
         document.getElementById('inspector-doc-id-badge').textContent = id;
@@ -3510,6 +3592,9 @@
         });
         updateBackButtonsUI(resolved);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (resolved === 'inspector' && insp.autoFit) {
+          requestAnimationFrame(() => fitInspectorToViewport(true));
+        }
       }
 
       window.addEventListener('popstate', (e) => {
@@ -3612,17 +3697,19 @@
         });
         const cnt = selectedProjectIds.size;
 
-        const updateBar = (barId, labelId, actionsId, allCbId, recheckBtnId, delBtnId, emptyLabel, listSelector) => {
+        const updateBar = (barId, labelId, actionsId, allCbId, recheckBtnId, fastBtnId, delBtnId, emptyLabel, listSelector) => {
           const bar = document.getElementById(barId);
           const lbl = document.getElementById(labelId);
           const acts = document.getElementById(actionsId);
           const allCb = document.getElementById(allCbId);
           const recBtn = document.getElementById(recheckBtnId);
+          const fBtn = document.getElementById(fastBtnId);
           const delBtn = document.getElementById(delBtnId);
           if (bar) bar.classList.toggle('has-selection', cnt > 0);
           if (lbl) lbl.textContent = cnt > 0 ? `${cnt} selected` : emptyLabel;
           if (acts) acts.style.display = cnt > 0 ? 'flex' : 'none';
-          if (recBtn && !recBtn.disabled) recBtn.textContent = `Recheck AI (${cnt})`;
+          if (recBtn && !recBtn.disabled) recBtn.textContent = `Master Recheck (${cnt})`;
+          if (fBtn && !fBtn.disabled) fBtn.textContent = `Fast Recheck (${cnt})`;
           if (delBtn && !delBtn.disabled) delBtn.textContent = `Delete (${cnt})`;
           if (allCb) {
             const visibleIds = Array.from(document.querySelectorAll(`${listSelector} [data-select-project]`))
@@ -3631,8 +3718,8 @@
             allCb.checked = visibleIds.length > 0 && visibleIds.every((id) => selectedProjectIds.has(id));
           }
         };
-        updateBar('projects-bulk-bar', 'projects-select-count-label', 'projects-bulk-actions', 'projects-select-all-cb', 'projects-bulk-recheck-btn', 'projects-bulk-delete-btn', 'Select Projects', '#projects-grid');
-        updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-recheck-btn', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
+        updateBar('projects-bulk-bar', 'projects-select-count-label', 'projects-bulk-actions', 'projects-select-all-cb', 'projects-bulk-recheck-btn', 'projects-bulk-fast-btn', 'projects-bulk-delete-btn', 'Select Projects', '#projects-grid');
+        updateBar('attention-bulk-bar', 'attention-select-count-label', 'attention-bulk-actions', 'attention-select-all-cb', 'attention-bulk-recheck-btn', 'attention-bulk-fast-btn', 'attention-bulk-delete-btn', 'Select Alerts', '#attention-queue-list');
       }
 
       function askConfirmDelete({ title, message, confirmText = 'Delete' }) {
@@ -3716,22 +3803,36 @@
         }
       }
 
-      async function handleBulkRecheckProjects(triggerBtn) {
+      async function handleBulkRecheckProjects(triggerBtn, mode = 'master') {
         const ids = Array.from(selectedProjectIds).filter((id) => DEMO_PROJECTS[id]);
         if (!ids.length) return;
         if (!window.DocCheckAI || typeof window.DocCheckAI.verifyProject !== 'function') {
           showToast('AI verifier is not loaded yet.');
           return;
         }
-        const siblingDelBtn = triggerBtn && triggerBtn.parentElement
-          ? triggerBtn.parentElement.querySelector('[id$="-bulk-delete-btn"]')
-          : null;
+        const actionsWrap = triggerBtn ? triggerBtn.parentElement : null;
+        const siblingDelBtn = actionsWrap ? actionsWrap.querySelector('[id$="-bulk-delete-btn"]') : null;
+        const siblingRecBtn = actionsWrap ? actionsWrap.querySelector('[id$="-bulk-recheck-btn"]') : null;
+        const siblingFastBtn = actionsWrap ? actionsWrap.querySelector('[id$="-bulk-fast-btn"]') : null;
+        const bulkModelSel = actionsWrap ? actionsWrap.querySelector('.dc-bulk-model-select') : null;
+        const rawBulkModel = bulkModelSel ? bulkModelSel.value : (window.DocCheckAI ? window.DocCheckAI.getPreferredModel() : 'auto');
+        let chosenBulkModel = rawBulkModel;
+        const isBulkPool = !chosenBulkModel || chosenBulkModel === 'auto' || chosenBulkModel === 'auto-high' || chosenBulkModel === 'auto-fast';
+        if (isBulkPool && mode === 'fast' && chosenBulkModel !== 'auto-fast') {
+          chosenBulkModel = 'auto-fast';
+        } else if (!isBulkPool) {
+          chosenBulkModel = rawBulkModel;
+        }
         if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `Rechecking 0/${ids.length}...`; }
         if (siblingDelBtn) siblingDelBtn.disabled = true;
+        if (siblingRecBtn && siblingRecBtn !== triggerBtn) siblingRecBtn.disabled = true;
+        if (siblingFastBtn && siblingFastBtn !== triggerBtn) siblingFastBtn.disabled = true;
+        if (bulkModelSel) bulkModelSel.disabled = true;
 
         let okCount = 0;
         let skipCount = 0;
         let failCount = 0;
+        const modeLabel = mode === 'master' ? 'Master Recheck' : 'Fast Recheck';
         try {
           for (let idx = 0; idx < ids.length; idx++) {
             const pid = ids[idx];
@@ -3740,15 +3841,16 @@
               skipCount++;
               continue;
             }
-            if (triggerBtn) triggerBtn.textContent = `Rechecking ${idx + 1}/${ids.length}...`;
+            if (triggerBtn) triggerBtn.textContent = `${mode === 'master' ? 'Master' : 'Fast'} ${idx + 1}/${ids.length}...`;
             autoRetryAttempted.add(pid);
-            const projMeta = computeDocProfile(proj.docs);
+            const projMeta = { ...computeDocProfile(proj.docs), mode };
             startAiJob(pid, {
               name: proj.name,
               fileCount: proj.docs.length,
               fileMeta: projMeta,
+              modelId: chosenBulkModel,
               batchLabel: `${idx + 1}/${ids.length}`,
-              phase: 'Bulk AI Recheck'
+              phase: `Bulk ${modeLabel}`
             });
             renderDashboard();
             try {
@@ -3757,7 +3859,7 @@
               if (window.DocCheckDB && window.DocCheckDB.isReady() && typeof window.DocCheckDB.clearProjectOverride === 'function') {
                 await window.DocCheckDB.clearProjectOverride(pid);
               }
-              const out = await window.DocCheckAI.verifyProject(pid, undefined, projMeta);
+              const out = await window.DocCheckAI.verifyProject(pid, chosenBulkModel, projMeta);
               const outSt = out && out.result && out.result.project_status;
               okCount++;
               await syncFromSupabase(false);
@@ -3777,19 +3879,23 @@
           const summaryParts = [];
           if (okCount) summaryParts.push(`${okCount} rechecked`);
           if (skipCount) summaryParts.push(`${skipCount} skipped (no files)`);
-          if (failCount) summaryParts.push(`${failCount} failed`);
-          showToast(`Bulk AI Recheck: ${summaryParts.join(', ') || 'done'}.`);
+          if (failCount) summaryParts.push(`${failCount} failed/limited`);
+          showToast(`Bulk ${modeLabel}: ${summaryParts.join(', ') || 'done'}.`);
         } finally {
           if (triggerBtn) triggerBtn.disabled = false;
           if (siblingDelBtn) siblingDelBtn.disabled = false;
+          if (siblingRecBtn) siblingRecBtn.disabled = false;
+          if (siblingFastBtn) siblingFastBtn.disabled = false;
+          if (bulkModelSel) bulkModelSel.disabled = false;
           syncBulkBarsUI();
         }
       }
 
-      const wireBulkControls = (allCbId, clearBtnId, recheckBtnId, delBtnId, listSelector) => {
+      const wireBulkControls = (allCbId, clearBtnId, recheckBtnId, fastBtnId, delBtnId, listSelector) => {
         const allCb = document.getElementById(allCbId);
         const clr = document.getElementById(clearBtnId);
         const rec = document.getElementById(recheckBtnId);
+        const fst = document.getElementById(fastBtnId);
         const del = document.getElementById(delBtnId);
         if (allCb) {
           allCb.addEventListener('change', () => {
@@ -3802,11 +3908,12 @@
           });
         }
         if (clr) clr.addEventListener('click', () => { selectedProjectIds.clear(); syncBulkBarsUI(); });
-        if (rec) rec.addEventListener('click', () => handleBulkRecheckProjects(rec));
+        if (rec) rec.addEventListener('click', () => handleBulkRecheckProjects(rec, 'master'));
+        if (fst) fst.addEventListener('click', () => handleBulkRecheckProjects(fst, 'fast'));
         if (del) del.addEventListener('click', () => handleBulkDeleteProjects(del));
       };
-      wireBulkControls('projects-select-all-cb', 'projects-bulk-clear-btn', 'projects-bulk-recheck-btn', 'projects-bulk-delete-btn', '#projects-grid');
-      wireBulkControls('attention-select-all-cb', 'attention-bulk-clear-btn', 'attention-bulk-recheck-btn', 'attention-bulk-delete-btn', '#attention-queue-list');
+      wireBulkControls('projects-select-all-cb', 'projects-bulk-clear-btn', 'projects-bulk-recheck-btn', 'projects-bulk-fast-btn', 'projects-bulk-delete-btn', '#projects-grid');
+      wireBulkControls('attention-select-all-cb', 'attention-bulk-clear-btn', 'attention-bulk-recheck-btn', 'attention-bulk-fast-btn', 'attention-bulk-delete-btn', '#attention-queue-list');
 
       document.addEventListener('change', (e) => {
         const cb = e.target.closest('[data-select-project]');
@@ -3866,7 +3973,77 @@
         }
       }
 
+      let popoverProjectId = '';
+      let popoverAnchorBtn = null;
+
+      function closeRecheckPopover() {
+        const pop = document.getElementById('dc-recheck-popover');
+        if (pop) pop.hidden = true;
+        popoverProjectId = '';
+        popoverAnchorBtn = null;
+      }
+
+      function openRecheckPopover(pid, anchorBtn) {
+        const pop = document.getElementById('dc-recheck-popover');
+        if (!pop) {
+          runRecheckForProject(pid, { btn: anchorBtn, mode: 'master', afterDone: () => { if (activeProjectId === pid) loadProject(pid); } });
+          return;
+        }
+        if (!pop.hidden && popoverProjectId === pid) {
+          closeRecheckPopover();
+          return;
+        }
+        popoverProjectId = pid;
+        popoverAnchorBtn = anchorBtn;
+        const proj = DEMO_PROJECTS[pid];
+        const titleEl = document.getElementById('dc-pop-title');
+        if (titleEl) titleEl.textContent = proj ? `Recheck ${pid} · ${proj.name}` : `Recheck ${pid}`;
+        const sel = document.getElementById('dc-popover-model-select');
+        if (sel && window.DocCheckAI) sel.value = window.DocCheckAI.getPreferredModel();
+        pop.hidden = false;
+
+        const rect = anchorBtn.getBoundingClientRect();
+        const pw = Math.max(240, pop.offsetWidth || Math.min(300, window.innerWidth - 20));
+        const ph = pop.offsetHeight || 220;
+        const left = Math.max(10, Math.min(window.innerWidth - pw - 10, rect.right - pw));
+        let top = rect.bottom + 6;
+        if (top + ph > window.innerHeight - 10) {
+          top = rect.top - ph - 6;
+        }
+        top = Math.max(10, Math.min(window.innerHeight - ph - 10, top));
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }
+
+      document.getElementById('dc-pop-close-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeRecheckPopover();
+      });
+      document.getElementById('dc-pop-master-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pid = popoverProjectId;
+        const btn = popoverAnchorBtn;
+        const modelSel = document.getElementById('dc-popover-model-select');
+        closeRecheckPopover();
+        if (pid) runRecheckForProject(pid, { btn, modelSel, mode: 'master', afterDone: () => { if (activeProjectId === pid) loadProject(pid); } });
+      });
+      document.getElementById('dc-pop-fast-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pid = popoverProjectId;
+        const btn = popoverAnchorBtn;
+        const modelSel = document.getElementById('dc-popover-model-select');
+        closeRecheckPopover();
+        if (pid) runRecheckForProject(pid, { btn, modelSel, mode: 'fast', afterDone: () => { if (activeProjectId === pid) loadProject(pid); } });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeRecheckPopover();
+      });
+
       document.addEventListener('click', (e) => {
+        const pop = document.getElementById('dc-recheck-popover');
+        if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-recheck-project]')) {
+          closeRecheckPopover();
+        }
         const backBtn = e.target.closest('[data-nav-back]');
         if (backBtn) {
           e.preventDefault();
@@ -3920,10 +4097,7 @@
         if (recheckBtn) {
           e.stopPropagation();
           const pid = recheckBtn.dataset.recheckProject;
-          runRecheckForProject(pid, {
-            btn: recheckBtn,
-            afterDone: () => { if (activeProjectId === pid) loadProject(pid); }
-          });
+          openRecheckPopover(pid, recheckBtn);
           return;
         }
         const delBtn = e.target.closest('[data-delete-project]');
@@ -4360,6 +4534,17 @@
         const projName = document.getElementById('upload-project-name').value.trim() || `Project Batch ${new Date().toLocaleTimeString()}`;
         const submitterType = document.getElementById('upload-submitter-type').value;
         const clientName = document.getElementById('upload-client-name').value.trim() || 'Company Submitter';
+        const uploadModelSel = document.getElementById('upload-ai-model-select');
+        const uploadModeSel = document.getElementById('upload-check-mode-select');
+        const rawUploadModel = uploadModelSel ? uploadModelSel.value : (window.DocCheckAI ? window.DocCheckAI.getPreferredModel() : 'auto');
+        const chosenUploadMode = uploadModeSel ? uploadModeSel.value : 'standard';
+        let chosenUploadModel = rawUploadModel;
+        const isUploadPool = !chosenUploadModel || chosenUploadModel === 'auto' || chosenUploadModel === 'auto-high' || chosenUploadModel === 'auto-fast';
+        if (isUploadPool && chosenUploadMode === 'fast') {
+          chosenUploadModel = 'auto-fast';
+        } else if (!chosenUploadModel) {
+          chosenUploadModel = 'auto';
+        }
         const filesToSend = queuedUploadFiles.length
           ? queuedUploadFiles.map((q) => q.file)
           : Array.from(selectedList.querySelectorAll('.selected-file-item__name')).map((el) => ({ name: el.textContent.trim() }));
@@ -4411,6 +4596,8 @@
             selectedList.innerHTML = '';
             updateQueueCount();
             document.getElementById('upload-project-form').reset();
+            if (uploadModelSel && chosenUploadModel) uploadModelSel.value = uploadModelSel.querySelector(`option[value="${CSS.escape(chosenUploadModel)}"]`) ? chosenUploadModel : (window.DocCheckAI ? window.DocCheckAI.getPreferredModel() : 'auto-high');
+            if (uploadModeSel && chosenUploadMode) uploadModeSel.value = chosenUploadMode;
 
             const pCode = res.projectRow.project_code;
             lastUploadedProjectCode = pCode;
@@ -4424,12 +4611,17 @@
             const canVerifyAI = autoVerifyOnUpload && Boolean(window.DocCheckAI && typeof window.DocCheckAI.verifyProject === 'function');
             if (canVerifyAI && res.uploadedDocs && res.uploadedDocs.length > 0) {
               autoRetryAttempted.add(pCode);
+              const uploadVerifyMeta = { ...uploadProfile, mode: chosenUploadMode };
+              const uploadPhaseLabel = chosenUploadMode === 'master'
+                ? 'Master Check (High Models)'
+                : (chosenUploadMode === 'fast' ? 'Fast Check (Capable Fast)' : (uploadProfile.hadZip ? 'Unpacking ZIP & verifying AI' : 'AI reading & checking rules'));
               startAiJob(pCode, {
                 name: projName,
                 fileCount: res.uploadedDocs.length,
-                fileMeta: uploadProfile,
+                fileMeta: uploadVerifyMeta,
+                modelId: chosenUploadModel,
                 floorPct: Math.max(24, uploadCarryPct),
-                phase: uploadProfile.hadZip ? 'Unpacking ZIP & verifying AI' : 'AI reading & checking rules'
+                phase: uploadPhaseLabel
               });
               await syncFromSupabase(false);
               renderUploadLiveResult(pCode);
@@ -4443,7 +4635,7 @@
               // Run AI verification asynchronously in background so user can navigate freely across all pages!
               (async () => {
                 try {
-                  const aiOut = await window.DocCheckAI.verifyProject(pCode, undefined, uploadProfile);
+                  const aiOut = await window.DocCheckAI.verifyProject(pCode, chosenUploadModel, uploadVerifyMeta);
                   const outSt = aiOut && aiOut.result && aiOut.result.project_status;
                   const modelUsed = (aiOut && aiOut.modelUsed) || '';
                   await syncFromSupabase(false);
@@ -4483,12 +4675,15 @@
                     }
                     showToast(`${pCode}: ${finalSt}${modelNote}`);
                   } else {
-                    finishAiJob(pCode, { status: 'NEEDS REVIEW', error: true });
+                    finishAiJob(pCode, { status: 'NEEDS REVIEW', error: true, statusText: aiErr.message });
                     if (lastUploadedProjectCode === pCode) {
+                      const isRateLimit = (aiErr && aiErr.status === 429) || /429|limit|quota/i.test(String(aiErr && aiErr.message || ''));
                       bar.value = 100;
                       badge.className = 'status-badge status-badge--review';
-                      badge.textContent = 'Needs Retry';
-                      status.textContent = `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — click Recheck AI below.`;
+                      badge.textContent = isRateLimit ? 'Limit (429)' : 'Needs Retry';
+                      status.textContent = isRateLimit
+                        ? `Saved ${pCode}. ${aiErr.message}`
+                        : `Saved ${pCode} to Supabase. AI step note: ${aiErr.message} — click Recheck below.`;
                       renderUploadLiveResult(pCode);
                     }
                     showToast(`${pCode} saved — AI note: ${aiErr.message}`);
@@ -5371,33 +5566,41 @@ ${scClose}
         });
       }
 
-      async function runRecheckForProject(projectCode, { btn, modelSel, noteEl, afterDone }) {
+      async function runRecheckForProject(projectCode, { btn, otherBtn, modelSel, mode = 'master', noteEl, afterDone }) {
         if (!projectCode || !window.DocCheckAI) return;
         const projRef = DEMO_PROJECTS[projectCode];
         if (!projRef || !Array.isArray(projRef.docs) || projRef.docs.length === 0) {
           showToast(`${projectCode} has no uploaded files to verify.`);
           return;
         }
-        const chosenModel = modelSel ? modelSel.value : undefined;
+        const rawSelModel = modelSel ? modelSel.value : window.DocCheckAI.getPreferredModel();
+        let chosenModel = rawSelModel;
+        const isPoolSel = !chosenModel || chosenModel === 'auto' || chosenModel === 'auto-high' || chosenModel === 'auto-fast';
+        if (isPoolSel && mode === 'fast') {
+          chosenModel = 'auto-fast';
+        } else if (!chosenModel) {
+          chosenModel = 'auto';
+        }
         const origHtml = btn ? btn.innerHTML : '';
         const isIconBtn = Boolean(btn && btn.classList && btn.classList.contains('icon-btn'));
         if (btn) {
           btn.disabled = true;
           btn.classList.add('is-rechecking');
           if (!isIconBtn) {
-            const wasPending = btn.textContent.toLowerCase().includes('verify with');
-            btn.textContent = wasPending ? 'Verifying...' : 'Rechecking...';
+            btn.textContent = mode === 'master' ? 'Master Checking...' : 'Fast Checking...';
           }
         }
+        if (otherBtn) otherBtn.disabled = true;
         if (modelSel) modelSel.disabled = true;
         autoRetryAttempted.add(projectCode);
-        const recheckProfile = computeDocProfile(projRef.docs);
+        const recheckProfile = { ...computeDocProfile(projRef.docs), mode };
+        const modeTag = mode === 'master' ? 'Master Check (High Models)' : 'Fast Check (Capable Fast)';
         startAiJob(projectCode, {
           name: projRef.name,
           fileCount: projRef.docs.length,
           fileMeta: recheckProfile,
           modelId: chosenModel,
-          phase: 'AI rechecking rules'
+          phase: modeTag
         });
         renderDashboard();
         let resolvedSt = 'NEEDS REVIEW';
@@ -5409,7 +5612,7 @@ ${scClose}
           }
           const out = await window.DocCheckAI.verifyProject(projectCode, chosenModel, recheckProfile);
           const outSt = out && out.result && out.result.project_status;
-          const mLabel = out && out.modelUsed ? ` (${out.modelUsed})` : '';
+          const mLabel = out && out.modelUsed ? ` · ${mode === 'master' ? 'Master' : 'Fast'} (${out.modelUsed})` : '';
           await syncFromSupabase(false);
           const syncedP = DEMO_PROJECTS[projectCode];
           const syncedEv = syncedP ? evaluateProject(syncedP) : null;
@@ -5422,13 +5625,14 @@ ${scClose}
               await window.DocCheckDB.markProjectNotificationsRead(projectCode).catch(() => {});
             }
           }
-          finishAiJob(projectCode, { status: resolvedSt });
+          finishAiJob(projectCode, { status: resolvedSt, statusText: `${projectCode}: ${resolvedSt}${mLabel}` });
+          const backupNote = out && out.highRateLimitedFallback ? ' (High models at 429 limit — ran Master audit on Capable Backup)' : '';
           showToast(resolvedSt === 'PASSED'
-            ? `${projectCode}: PASSED${mLabel} — cleared from Attention Required`
-            : `${projectCode}: ${resolvedSt}${mLabel}`);
+            ? `${projectCode}: PASSED${mLabel}${backupNote} — cleared from Attention Required`
+            : `${projectCode}: ${resolvedSt}${mLabel}${backupNote}`);
         } catch (err) {
-          finishAiJob(projectCode, { status: 'NEEDS REVIEW', error: true });
           const msg = err && err.message ? err.message : 'Check GEMINI_API_KEY in Supabase';
+          finishAiJob(projectCode, { status: 'NEEDS REVIEW', error: true, statusText: msg });
           if (noteEl) noteEl.textContent = `AI Error: ${msg}`;
           showToast(`AI note: ${msg}`);
         } finally {
@@ -5437,27 +5641,56 @@ ${scClose}
             btn.classList.remove('is-rechecking');
             if (isIconBtn && btn.isConnected) btn.innerHTML = origHtml;
           }
+          if (otherBtn) otherBtn.disabled = false;
           if (modelSel) modelSel.disabled = false;
           renderDashboard();
           if (afterDone) afterDone();
         }
       }
 
-      document.getElementById('pd-run-ai-btn').addEventListener('click', () => {
+      document.getElementById('pd-run-ai-btn')?.addEventListener('click', () => {
         runRecheckForProject(activeProjectId, {
           btn: document.getElementById('pd-run-ai-btn'),
+          otherBtn: document.getElementById('pd-run-fast-btn'),
           modelSel: document.getElementById('pd-recheck-model-select'),
+          mode: 'master',
+          noteEl: document.getElementById('pd-status-note'),
+          afterDone: () => loadProject(activeProjectId)
+        });
+      });
+
+      document.getElementById('pd-run-fast-btn')?.addEventListener('click', () => {
+        runRecheckForProject(activeProjectId, {
+          btn: document.getElementById('pd-run-fast-btn'),
+          otherBtn: document.getElementById('pd-run-ai-btn'),
+          modelSel: document.getElementById('pd-recheck-model-select'),
+          mode: 'fast',
           noteEl: document.getElementById('pd-status-note'),
           afterDone: () => loadProject(activeProjectId)
         });
       });
 
       const uploadRecheckBtn = document.getElementById('upload-result-recheck-btn');
+      const uploadFastBtn = document.getElementById('upload-result-fast-btn');
       if (uploadRecheckBtn) {
         uploadRecheckBtn.addEventListener('click', () => {
           runRecheckForProject(lastUploadedProjectCode, {
             btn: uploadRecheckBtn,
-            modelSel: null,
+            otherBtn: uploadFastBtn,
+            modelSel: document.getElementById('upload-recheck-model-select'),
+            mode: 'master',
+            noteEl: document.getElementById('upload-result-note'),
+            afterDone: () => renderUploadLiveResult(lastUploadedProjectCode)
+          });
+        });
+      }
+      if (uploadFastBtn) {
+        uploadFastBtn.addEventListener('click', () => {
+          runRecheckForProject(lastUploadedProjectCode, {
+            btn: uploadFastBtn,
+            otherBtn: uploadRecheckBtn,
+            modelSel: document.getElementById('upload-recheck-model-select'),
+            mode: 'fast',
             noteEl: document.getElementById('upload-result-note'),
             afterDone: () => renderUploadLiveResult(lastUploadedProjectCode)
           });
@@ -5589,7 +5822,7 @@ ${scClose}
         setInspectorZoom(Math.round((insp.zoom - step) * 100) / 100);
       });
       document.getElementById('inspector-zoom-fit').addEventListener('click', () => {
-        setInspectorZoom(1);
+        fitInspectorToViewport(true);
       });
       document.getElementById('inspector-zoom-level').addEventListener('change', (e) => {
         setInspectorZoom(Number(e.target.value));
@@ -5636,7 +5869,10 @@ ${scClose}
         }, { passive: false });
         window.addEventListener('resize', () => {
           const inspView = document.getElementById('view-inspector');
-          if (inspView && !inspView.hidden) applyZoom();
+          if (inspView && !inspView.hidden) {
+            if (insp.autoFit) fitInspectorToViewport(true);
+            else applyZoom();
+          }
         });
       }
       document.getElementById('inspector-toggle-boxes').addEventListener('click', () => {
@@ -6096,27 +6332,47 @@ ${scClose}
         : [];
 
       function getModelStatusTagHtml(m) {
-        if (m.id === 'auto') return '';
+        if (window.DocCheckAI && typeof window.DocCheckAI.getModelLimitInfo === 'function') {
+          const info = window.DocCheckAI.getModelLimitInfo(m);
+          if (!info || !info.pillText) return '';
+          if (m.id === 'auto' || m.id === 'auto-high') {
+            return `<span class="tag-chip" style="font-size:0.66rem;">${escapeHtml(info.pillText)}</span>`;
+          }
+          const cls = info.tone === 'green'
+            ? 'status-badge--passed'
+            : (info.tone === 'warn' ? 'status-badge--review' : 'status-badge--info');
+          return `<span class="status-badge ${cls}" style="padding:2px 7px;font-size:0.66rem;">${escapeHtml(info.pillText)}</span>`;
+        }
+        if (m.id === 'auto' || m.id === 'auto-high' || m.id === 'auto-fast') return '';
         if (m.available === true) return '<span class="status-badge status-badge--passed" style="padding:2px 7px;font-size:0.66rem;">Live ✓</span>';
         if (m.status === 429) return '<span class="status-badge status-badge--review" style="padding:2px 7px;font-size:0.66rem;">Quota Limit (429)</span>';
         if (m.status === 503 || m.status === 0) return '<span class="status-badge status-badge--review" style="padding:2px 7px;font-size:0.66rem;">High Demand</span>';
         return '';
       }
 
+      window.addEventListener('doccheck-quota-updated', () => {
+        renderAvailableModels();
+      });
+
       function renderAvailableModels() {
-        const selectEl = document.getElementById('settings-ai-model');
-        const recheckSelEl = document.getElementById('pd-recheck-model-select');
         const listEl = document.getElementById('settings-available-models-list');
         const badgeEl = document.getElementById('settings-active-model-badge');
         const tabPillEl = document.getElementById('settings-models-tab-pill');
         const preferred = window.DocCheckAI ? window.DocCheckAI.getPreferredModel() : 'auto';
-        if (badgeEl) badgeEl.textContent = preferred === 'auto' ? 'Auto' : preferred;
-        if (tabPillEl) tabPillEl.textContent = preferred === 'auto' ? 'Auto' : preferred.replace(/^gemini-/, '').slice(0, 14);
-        const optionsHtml = availableModelsCache.map((m) => (
-          `<option value="${escapeHtml(m.id)}"${m.id === preferred ? ' selected' : ''}>${escapeHtml(m.name || m.id)}${m.badge ? ` (${m.badge})` : ''}${m.status === 429 ? ' [Quota]' : ''}</option>`
-        )).join('');
-        if (selectEl) selectEl.innerHTML = optionsHtml;
-        if (recheckSelEl) recheckSelEl.innerHTML = optionsHtml;
+        const shortPref = preferred === 'auto-high'
+          ? 'High Auto'
+          : (preferred === 'auto-fast' ? 'Fast Auto' : (preferred === 'auto' ? 'Smart Auto' : preferred));
+        if (badgeEl) badgeEl.textContent = shortPref;
+        if (tabPillEl) tabPillEl.textContent = shortPref.replace(/^gemini-/, '').slice(0, 14);
+        const optionsHtml = (window.DocCheckAI && typeof window.DocCheckAI.buildModelOptionsHtml === 'function')
+          ? window.DocCheckAI.buildModelOptionsHtml(availableModelsCache, preferred)
+          : availableModelsCache.map((m) => (
+            `<option value="${escapeHtml(m.id)}"${m.id === preferred ? ' selected' : ''}>${escapeHtml(m.name || m.id)}${m.badge ? ` (${m.badge})` : ''}${m.status === 429 ? ' [Quota]' : ''}</option>`
+          )).join('');
+        document.querySelectorAll('[data-model-sync="1"], #settings-ai-model, #pd-recheck-model-select, #upload-ai-model-select, #upload-recheck-model-select, #projects-bulk-model-select, #attention-bulk-model-select, #dc-popover-model-select').forEach((selEl) => {
+          selEl.innerHTML = optionsHtml;
+          selEl.value = preferred;
+        });
         if (listEl) {
           listEl.innerHTML = availableModelsCache.map((m) => {
             const isActive = m.id === preferred;
@@ -6139,19 +6395,15 @@ ${scClose}
         }
       }
 
-      document.getElementById('settings-ai-model')?.addEventListener('change', (e) => {
-        if (window.DocCheckAI) window.DocCheckAI.setPreferredModel(e.target.value);
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-model-sync="1"], #settings-ai-model, #pd-recheck-model-select');
+        if (!sel) return;
+        if (window.DocCheckAI) window.DocCheckAI.setPreferredModel(sel.value);
         renderAvailableModels();
-        showToast(`AI model set to ${e.target.value}.`);
+        if (sel.id === 'settings-ai-model') {
+          showToast(`AI model set to ${sel.value}.`);
+        }
       });
-
-      const pdRecheckSel = document.getElementById('pd-recheck-model-select');
-      if (pdRecheckSel) {
-        pdRecheckSel.addEventListener('change', (e) => {
-          if (window.DocCheckAI) window.DocCheckAI.setPreferredModel(e.target.value);
-          renderAvailableModels();
-        });
-      }
 
       document.getElementById('settings-available-models-list')?.addEventListener('click', (e) => {
         const b = e.target.closest('[data-select-model]');
@@ -6168,21 +6420,20 @@ ${scClose}
         try {
           const res = await window.DocCheckAI.listAvailableModels(true);
           if (res && Array.isArray(res.models) && res.models.length) {
+            const topEntries = [
+              window.DocCheckAI.AUTO_SMART_ENTRY,
+              window.DocCheckAI.AUTO_HIGH_ENTRY,
+              window.DocCheckAI.AUTO_FAST_ENTRY
+            ].filter(Boolean);
             availableModelsCache = [
-              {
-                id: 'auto',
-                name: 'Auto (Recommended)',
-                subtitle: 'Uses standard non-Lite Gemini 3.5 / 3 Flash first, with automatic Flash-Lite backup',
-                badge: 'Default',
-                tier: 'flash'
-              },
-              ...res.models.filter((m) => m.id !== 'auto')
+              ...topEntries,
+              ...res.models.filter((m) => m.id !== 'auto' && m.id !== 'auto-high' && m.id !== 'auto-fast')
             ];
             renderAvailableModels();
             const liveCount = res.models.filter((m) => m.available === true).length;
             showToast(res.source === 'live'
-              ? `Found ${res.models.length} Gemini models (${liveCount} live now).`
-              : 'Showing built-in Gemini models (offline fallback).');
+              ? `Found ${res.models.length} curated Gemini models (${liveCount} live now).`
+              : 'Showing curated Gemini models (offline fallback).');
           }
         } finally {
           this.disabled = false;
